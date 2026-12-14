@@ -45,10 +45,10 @@
 
     /* 玻璃拟态面板 */
     .glass {
-      background: rgba(5, 11, 26, 0.66);
+      background: rgba(5, 11, 26, 0.68);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.26);
       box-shadow:
         0 10px 32px rgba(0, 0, 0, 0.52),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -60,7 +60,7 @@
         0 0 38px rgba(20, 151, 252, 0.35);
     }
 
-    /* 可崩塌 UI 元素基础过渡（用于 rm -rf * 物理坠落与回弹） */
+    /* 可崩塌 UI 元素过渡（用于 rm -rf * 物理坠落与回弹） */
     .collapsible-ui {
       transition: transform 0.9s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.65s ease, filter 0.35s ease;
       will-change: transform, opacity;
@@ -216,7 +216,7 @@
 
     /* CLI 终端抽屉 */
     #cli-drawer {
-      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, width 0.25s ease, height 0.25s ease, bottom 0.25s ease;
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, width 0.25s ease, bottom 0.25s ease;
       user-select: text;
     }
 
@@ -292,7 +292,7 @@
       SYSTEM DESTROYED
     </div>
     <div class="font-mono-code text-sm sm:text-lg text-amber-300 tracking-wider">
-      删库跑路成功 (进度 100%) // KERNEL PANIC 0xDEADBEEF
+      删库跑路成功 (0xDEADBEEF) // KERNEL PANIC
     </div>
     <div class="font-mono-code text-xs text-slate-400 mt-3">
       正在打包行李... 机票已出票...
@@ -301,11 +301,11 @@
 
   <!-- 整蛊还原霓虹弹窗 -->
   <div id="prank-toast" class="glass rounded-3xl px-7 py-6 sm:px-10 sm:py-8 text-center border-2 border-emerald-400/70 max-w-[90vw] shadow-[0_0_50px_rgba(16,185,129,0.45)]">
-    <div class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-sky-300 to-purple-300 mb-2">
+    <div class="text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-sky-300 to-purple-300 mb-2">
       😜 哈哈，逗你玩呢！
     </div>
     <p class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-md mx-auto">
-      已从赛博时光机快照瞬间还原系统 — 差点以为真要提桶跑路了吧？
+      所有数据完好无损，系统已自动满血复活～
     </p>
   </div>
 
@@ -313,17 +313,19 @@
        顶部 HUD：左上角品牌 / 中央标题 / 右上角快捷导航与 CLI 按钮
        ========================================================= -->
   <header class="fixed top-3 sm:top-5 left-3 right-3 sm:left-5 sm:right-5 z-20 flex items-start justify-between gap-2 pointer-events-none">
-    <!-- 左上角：品牌徽章 -->
-    <div class="collapsible-ui glass rounded-2xl px-3.5 py-2.5 pointer-events-auto flex flex-col gap-0.5 min-w-[170px]">
+    <!-- 左上角：品牌徽章与实时状态 -->
+    <div class="collapsible-ui glass rounded-2xl px-3.5 py-2.5 pointer-events-auto flex flex-col gap-0.5 min-w-[185px]">
       <div class="flex items-center gap-2">
         <span class="relative flex h-2.5 w-2.5">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
         </span>
-        <span class="font-orbitron text-xs sm:text-sm font-bold tracking-wider text-sky-100">OVOV // PERSONAL WEB</span>
+        <span class="font-orbitron text-xs sm:text-sm font-bold tracking-wider text-sky-100">OVOV // CORE</span>
       </div>
-      <div class="font-mono-code text-[10px] sm:text-[11px] text-sky-300/80 flex items-center gap-2">
-        <span>ovovco.github.io</span>
+      <div class="font-mono-code text-[10px] sm:text-[11px] text-sky-300/80 flex items-center gap-1.5">
+        <span id="hud-fps" class="text-emerald-300">60 FPS</span>
+        <span class="text-slate-600">|</span>
+        <span>9.6K PTS</span>
         <span class="text-slate-600">|</span>
         <span id="hud-mode" class="text-sky-200">流体光环</span>
       </div>
@@ -334,8 +336,8 @@
       <h1 class="font-orbitron text-2xl lg:text-3xl font-extrabold tracking-[0.18em] text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-blue-400 to-purple-400 hero-glow">
         Ovov Here!
       </h1>
-      <p class="font-mono-code text-[10.5px] tracking-[0.22em] text-sky-300/65 mt-1 uppercase">
-        9,600 GLSL PARTICLES · INTERACTIVE 3D SPACE
+      <p class="font-mono-code text-[10.5px] tracking-[0.2em] text-sky-300/65 mt-1">
+        Personal Web · Interactive 3D Space
       </p>
     </div>
 
@@ -345,7 +347,7 @@
         GitHub @ovovco
       </a>
       <a href="./404.html" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-medium text-amber-300 border border-amber-400/25 hidden sm:inline-flex items-center gap-1">
-        404 彩蛋页
+        404 演示
       </a>
       <button id="btn-cli-toggle" class="nav-btn relative px-3 py-1.5 sm:px-3.5 rounded-xl text-xs font-mono-code font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/45 flex items-center gap-1.5 shadow-[0_0_14px_rgba(16,185,129,0.28)]">
         <span>&gt;_</span>
@@ -395,7 +397,7 @@
 
       <!-- 鼠标力场切换 -->
       <button id="btn-force" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-medium border border-sky-400/25 text-sky-100">
-        力场: 排斥
+        排斥波
       </button>
 
       <!-- 超新星爆发 -->
@@ -433,10 +435,10 @@
       </div>
       <div class="flex items-center gap-1.5">
         <button id="cli-maximize" class="text-xs font-mono-code text-slate-400 hover:text-sky-300 px-2 py-0.5 rounded cursor-pointer" title="最大化 / 还原">
-          [▢]
+          [最大化]
         </button>
         <button id="cli-close" class="text-xs font-mono-code text-slate-400 hover:text-white px-2 py-0.5 rounded cursor-pointer">
-          [ESC / 关闭]
+          [关闭]
         </button>
       </div>
     </div>
@@ -481,1206 +483,204 @@
     import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
     // =========================================================
-    // 8. 超完整模拟 Linux CLI 终端（VFS + 管道 + 70+ 常用命令 + 整蛊彩蛋）
+    // 1. 全局配置与主题定义
     // =========================================================
-    const cliDrawer = document.getElementById('cli-drawer');
-    const cliOutput = document.getElementById('cli-output');
-    const cliForm = document.getElementById('cli-form');
-    const cliInput = document.getElementById('cli-input');
-    const cliPromptEl = document.getElementById('cli-prompt');
-    const cliTitlePathEl = document.getElementById('cli-title-path');
-    const cliChipsBar = document.getElementById('cli-chips-bar');
-    const dangerOverlay = document.getElementById('danger-overlay');
-    const destroyedOverlay = document.getElementById('destroyed-overlay');
-    const prankToast = document.getElementById('prank-toast');
-
-    let cliOpen = false;
-    let cliMaximized = false;
-    const cmdHistory = [];
-    let historyIdx = -1;
-    let activeStreamTimers = [];
-
-    function clearStreamTimers() {
-      activeStreamTimers.forEach((id) => clearInterval(id));
-      activeStreamTimers = [];
-    }
-
-    // 快捷命令分类配置
-    const CHIP_CATEGORIES = {
-      sys: [
-        { label: 'ls -la', cmd: 'ls -la', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-300' },
-        { label: 'tree', cmd: 'tree', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-300' },
-        { label: 'neofetch', cmd: 'neofetch', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
-        { label: 'top', cmd: 'top', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' },
-        { label: 'ps aux | grep nginx', cmd: 'ps aux | grep nginx', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-300' },
-        { label: 'df -h', cmd: 'df -h', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
-        { label: 'free -h', cmd: 'free -h', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
-        { label: 'git log', cmd: 'git log', cls: 'bg-purple-500/15 border-purple-400/35 text-purple-300' },
-        { label: 'docker ps', cmd: 'docker ps', cls: 'bg-blue-500/15 border-blue-400/35 text-blue-300' },
-        { label: 'cal', cmd: 'cal', cls: 'bg-slate-700/40 border-slate-500/40 text-slate-200' }
-      ],
-      net: [
-        { label: 'ip a', cmd: 'ip a', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-300' },
-        { label: 'ss -tulnp', cmd: 'ss -tulnp', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
-        { label: 'ping ovovco.github.io', cmd: 'ping ovovco.github.io', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
-        { label: 'ping 404', cmd: 'ping 404', cls: 'bg-orange-500/15 border-orange-400/35 text-orange-300' },
-        { label: 'tcpdump', cmd: 'tcpdump', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' },
-        { label: 'traceroute github.com', cmd: 'traceroute github.com', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-300' },
-        { label: 'dig ovovco.github.io', cmd: 'dig ovovco.github.io', cls: 'bg-purple-500/15 border-purple-400/35 text-purple-300' },
-        { label: 'iptables -L -n', cmd: 'iptables -L -n', cls: 'bg-rose-500/15 border-rose-400/35 text-rose-300' },
-        { label: 'curl -I ovovco.github.io', cmd: 'curl -I ovovco.github.io', cls: 'bg-teal-500/15 border-teal-400/35 text-teal-300' }
-      ],
-      three: [
-        { label: 'morph ring', cmd: 'morph ring', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-300' },
-        { label: 'morph globe', cmd: 'morph globe', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
-        { label: 'morph ovov', cmd: 'morph ovov', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-300' },
-        { label: 'morph core', cmd: 'morph core', cls: 'bg-purple-500/15 border-purple-400/35 text-purple-300' },
-        { label: 'theme matrix', cmd: 'theme matrix', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
-        { label: 'theme cyber', cmd: 'theme cyber', cls: 'bg-fuchsia-500/15 border-fuchsia-400/35 text-fuchsia-300' },
-        { label: 'boom', cmd: 'boom', cls: 'bg-rose-500/15 border-rose-400/35 text-rose-300' },
-        { label: 'gravity', cmd: 'gravity', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' }
-      ],
-      fun: [
-        { label: 'rm -rf * ⚠️', cmd: 'rm -rf *', cls: 'bg-rose-500/20 border-rose-500/60 text-rose-300 font-semibold' },
-        { label: 'hack', cmd: 'hack', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
-        { label: 'sl', cmd: 'sl', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' },
-        { label: 'disco', cmd: 'disco', cls: 'bg-fuchsia-500/15 border-fuchsia-400/35 text-fuchsia-300' },
-        { label: 'barrel', cmd: 'barrel', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-300' },
-        { label: 'cowsay', cmd: 'cowsay', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
-        { label: 'fortune', cmd: 'fortune', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-300' },
-        { label: 'coffee', cmd: 'coffee', cls: 'bg-orange-500/15 border-orange-400/35 text-orange-300' },
-        { label: 'matrix', cmd: 'matrix', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' }
-      ]
+    const PARTICLE_COUNT = 9600;
+    const MODE_NAMES = {
+      ring: '流体光环',
+      globe: '赛博地球',
+      ovov: 'OVOV 铭牌',
+      infinity: '无限星核'
     };
 
-    function renderChips(cat) {
-      cliChipsBar.innerHTML = '';
-      (CHIP_CATEGORIES[cat] || CHIP_CATEGORIES.sys).forEach((item) => {
-        const btn = document.createElement('button');
-        btn.className = `chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] border ${item.cls}`;
-        btn.textContent = item.label;
-        btn.addEventListener('click', () => {
-          executeLine(item.cmd);
-          cliInput.focus();
-        });
-        cliChipsBar.appendChild(btn);
-      });
-    }
-
-    document.querySelectorAll('.cat-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.cat-tab').forEach((t) => t.classList.remove('active'));
-        tab.classList.add('active');
-        renderChips(tab.dataset.cat);
-      });
-    });
-    renderChips('sys');
-
-    // =========================================================
-    // 8.1 内存虚拟文件系统 (VFS)
-    // =========================================================
-    function mkFile(content, perms = '-rw-r--r--') {
-      return { type: 'file', content, perms, size: content.length, mtime: 'Dec 14 18:10' };
-    }
-    function mkDir(children = {}, perms = 'drwxr-xr-x') {
-      return { type: 'dir', children, perms, size: 4096, mtime: 'Dec 14 18:00' };
-    }
-
-    const VFS = mkDir({
-      home: mkDir({
-        ovov: mkDir({
-          'README.md': mkFile(`# Ovov Here! (ovovco)\n\n欢迎来到我的 3D 交互个人主页！\n- GitHub: https://github.com/ovovco\n- 特性: 9,600 GLSL 粒子星云 + HDR Bloom + 完整模拟 Linux CLI\n- 提示: 试试输入 "ping 404" 或 "rm -rf *" 触发彩蛋！`),
-          'about.txt': mkFile(`Name: Ovov (ovovco)\nRole: Network Engineer / Creative WebGL Developer\nLocation: Cyber Space (Hong Kong Node)\nInterests: Three.js, Linux, Routing & Switching, Security`),
-          'skills.json': mkFile(`{\n  "frontend": ["Three.js", "WebGL2", "GLSL", "TailwindCSS"],\n  "network": ["BGP", "OSPF", "Linux Netfilter", "Nginx"],\n  "ops": ["Docker", "Kubernetes", "Zabbix", "Prometheus"]\n}`),
-          '.bashrc': mkFile(`# ~/.bashrc: executed by bash(1)\nexport PS1="ovov@core:\\w\\$ "\nalias ll='ls -la'\nalias la='ls -a'`),
-          '.secret': mkFile(`FLAG{OVOV_3D_CYBER_SPACE_2026}\n嘘——你居然用 ls -a 找到了隐藏彩蛋文件！`),
-          projects: mkDir({
-            'homepage-3d.md': mkFile(`# Homepage 3D\n基于 Three.js + UnrealBloomPass 构建的 9,600 粒子变形个人主页。`),
-            '404-network-topo.md': mkFile(`# 404 Network Topology\n交换机 + 路由器 + 防火墙三台 3D 网络硬件联手拦住迷路访客！`),
-            'zabbix-monitor.conf': mkFile(`Server=10.0.0.10\nHostname=ovov-core-node\nListenPort=10050\nEnableRemoteCommands=1`)
-          }),
-          scripts: mkDir({
-            'deploy.sh': mkFile(`#!/bin/bash\necho "Deploying ovovco/homepage to GitHub Pages..."\ngit push origin main`, '-rwxr-xr-x'),
-            'backup.sh': mkFile(`#!/bin/bash\ntar -czf /tmp/ovov-backup.tar.gz /home/ovov/projects\necho "Backup completed!"`, '-rwxr-xr-x')
-          })
-        })
-      }),
-      etc: mkDir({
-        'os-release': mkFile(`PRETTY_NAME="OvovOS 2026.12 LTS"\nNAME="OvovOS"\nVERSION_ID="2026.12"\nID=ovovos\nHOME_URL="https://ovovco.github.io/"`),
-        hostname: mkFile('ovov-core'),
-        hosts: mkFile(`127.0.0.1   localhost\n10.0.0.1    sw-core-01\n10.0.0.254  rtr-edge-01\n10.0.0.40   fw-sec-404\n185.199.108.153 ovovco.github.io`),
-        'resolv.conf': mkFile(`nameserver 1.1.1.1\nnameserver 8.8.8.8\nsearch ovov.local`),
-        passwd: mkFile(`root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nnginx:x:101:101:nginx user:/nonexistent:/bin/false\novov:x:1000:1000:Ovov Here!:/home/ovov:/bin/bash`),
-        motd: mkFile(`Welcome to OvovOS 2026 LTS — Keep Calm and Don't Run rm -rf *`),
-        nginx: mkDir({
-          'nginx.conf': mkFile(`worker_processes auto;\nevents { worker_connections 4096; }\nhttp {\n  server {\n    listen 443 ssl http2;\n    server_name ovovco.github.io;\n    error_page 404 /404.html;\n  }\n}`)
-        })
-      }),
-      var: mkDir({
-        log: mkDir({
-          syslog: mkFile(`Dec 14 18:01:12 ovov-core systemd[1]: Started Three.js WebGL2 Particle Engine.\nDec 14 18:03:45 ovov-core kernel: [  124.51] gpu0: 9600 GLSL shaders compiled in 12ms\nDec 14 18:05:19 ovov-core sw-core[412]: Port Gi0/1 link up (10Gbps Full-Duplex)\nDec 14 18:08:02 ovov-core fw-sec[404]: ACL #404 DENY tcp 203.0.113.88 -> /lost\nDec 14 18:12:30 ovov-core sshd[892]: Accepted publickey for ovov from 10.0.0.88`),
-          'auth.log': mkFile(`Dec 14 17:55:01 ovov-core sshd[810]: Failed password for invalid user admin from 198.51.100.7\nDec 14 18:12:30 ovov-core sshd[892]: Accepted publickey for ovov from 10.0.0.88 port 54322 ssh2`),
-          'nginx.access.log': mkFile(`10.0.0.88 - - [14/Dec/2026:18:10:02 +0800] "GET / HTTP/2.0" 200 18420\n203.0.113.88 - - [14/Dec/2026:18:11:14 +0800] "GET /secret-path HTTP/2.0" 404 6540`),
-          'kern.log': mkFile(`[    0.000000] Linux version 6.8.0-ovov (gcc 13.2.0)\n[    1.240112] NET: Registered PF_INET protocol family\n[    4.881204] WebGL2 HDR UnrealBloomPass initialized`)
-        })
-      }),
-      proc: mkDir({
-        cpuinfo: mkFile(`processor\t: 0\nmodel name\t: Ovov Quantum Core i9-2026 @ 5.80GHz\ncpu cores\t: 16\ncache size\t: 32768 KB`),
-        meminfo: mkFile(`MemTotal:       32768000 kB\nMemFree:        21450240 kB\nMemAvailable:   26812416 kB\nBuffers:          612352 kB`),
-        uptime: mkFile(`364821.45 1420912.11`),
-        version: mkFile(`Linux version 6.8.0-ovov (ovov@build) (gcc 13.2.0) #1 SMP PREEMPT_DYNAMIC Dec 14 2026`)
-      }),
-      tmp: mkDir({
-        'note.txt': mkFile('临时目录 /tmp：你可以用 touch / mkdir / echo / rm 自由测试文件操作！')
-      })
-    });
-
-    let cwd = '/home/ovov';
-    let prevCwd = '/home/ovov';
-    const envVars = {
-      USER: 'ovov',
-      HOME: '/home/ovov',
-      SHELL: '/bin/bash',
-      HOST: 'ovov-core',
-      PATH: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
-      LANG: 'zh_CN.UTF-8',
-      TERM: 'xterm-256color'
+    const THEMES = {
+      aurora: {
+        label: '极光蓝',
+        c1: new THREE.Color('#1497FC'),
+        c2: new THREE.Color('#38BDF8'),
+        c3: new THREE.Color('#A855F7'),
+        arc: 0x38bdf8,
+        halo: 0x1497fc
+      },
+      matrix: {
+        label: '黑客绿',
+        c1: new THREE.Color('#10B981'),
+        c2: new THREE.Color('#34D399'),
+        c3: new THREE.Color('#06B6D4'),
+        arc: 0x34d399,
+        halo: 0x10b981
+      },
+      cyber: {
+        label: '赛博紫',
+        c1: new THREE.Color('#EC4899'),
+        c2: new THREE.Color('#8B5CF6'),
+        c3: new THREE.Color('#38BDF8'),
+        arc: 0xec4899,
+        halo: 0x8b5cf6
+      }
     };
 
-    function normalizePath(p) {
-      if (!p || p === '~') return '/home/ovov';
-      if (p.startsWith('~/')) p = '/home/ovov/' + p.slice(2);
-      const raw = p.startsWith('/') ? p : cwd + '/' + p;
-      const parts = raw.split('/').filter(Boolean);
-      const stack = [];
-      for (const seg of parts) {
-        if (seg === '.') continue;
-        if (seg === '..') stack.pop();
-        else stack.push(seg);
-      }
-      return '/' + stack.join('/');
+    // =========================================================
+    // 2. Three.js 场景、相机、渲染器与安全 Bloom 后期管线
+    // =========================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050a18, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
+    const DEFAULT_CAM_POS = new THREE.Vector3(0, 0.4, 11.2);
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    let composer = null;
+    let bloomPass = null;
+    let usePostProcessing = false;
+
+    try {
+      composer = new EffectComposer(renderer);
+      const renderPass = new RenderPass(scene, camera);
+      composer.addPass(renderPass);
+      bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        0.86,
+        0.55,
+        0.22
+      );
+      composer.addPass(bloomPass);
+      usePostProcessing = true;
+    } catch (err) {
+      console.warn('Post-processing fallback to standard renderer:', err);
+      usePostProcessing = false;
     }
 
-    function getNode(absPath) {
-      const norm = normalizePath(absPath);
-      if (norm === '/') return VFS;
-      const parts = norm.split('/').filter(Boolean);
-      let cur = VFS;
-      for (const part of parts) {
-        if (!cur || cur.type !== 'dir' || !cur.children[part]) return null;
-        cur = cur.children[part];
-      }
-      return cur;
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 4.5;
+    controls.maxDistance = 26;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.55;
+
+    const coreGroup = new THREE.Group();
+    scene.add(coreGroup);
+    const targetCorePos = new THREE.Vector3(0, 0, 0);
+
+    // 深空背景星尘
+    const STAR_COUNT = 1200;
+    const starPositions = new Float32Array(STAR_COUNT * 3);
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const r = 24 + Math.random() * 55;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.cos(phi);
+      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
     }
-
-    function getParentAndName(absPath) {
-      const norm = normalizePath(absPath);
-      const parts = norm.split('/').filter(Boolean);
-      const name = parts.pop();
-      const parentPath = '/' + parts.join('/');
-      return { parent: getNode(parentPath), name, norm, parentPath };
-    }
-
-    function formatDisplayPath(p) {
-      if (p === '/home/ovov') return '~';
-      if (p.startsWith('/home/ovov/')) return '~/' + p.slice('/home/ovov/'.length);
-      return p;
-    }
-
-    function updatePromptUI() {
-      const dp = formatDisplayPath(cwd);
-      const text = `ovov@core:${dp}$`;
-      cliPromptEl.textContent = text;
-      cliTitlePathEl.textContent = text;
-    }
-
-    const KNOWN_COMMANDS = [
-      'help', 'pwd', 'cd', 'ls', 'll', 'tree', 'cat', 'head', 'tail', 'less', 'more', 'touch', 'mkdir', 'cp', 'mv', 'rm', 'rmdir',
-      'find', 'locate', 'stat', 'file', 'chmod', 'chown', 'wc', 'du', 'tar', 'zip', 'unzip',
-      'echo', 'grep', 'awk', 'sed', 'sort', 'uniq', 'cut', 'diff', 'base64', 'md5sum', 'sha256sum', 'jq', 'vi', 'vim', 'nano',
-      'uname', 'hostname', 'whoami', 'id', 'who', 'w', 'last', 'uptime', 'date', 'cal', 'df', 'free', 'lscpu', 'lsblk', 'lspci', 'lsusb',
-      'dmesg', 'env', 'printenv', 'export', 'ps', 'top', 'htop', 'kill', 'killall', 'pkill', 'systemctl', 'service', 'journalctl',
-      'crontab', 'history', 'alias', 'which', 'whereis', 'man', 'clear', 'exit',
-      'ip', 'ifconfig', 'ping', 'traceroute', 'mtr', 'netstat', 'ss', 'dig', 'nslookup', 'whois', 'curl', 'wget', 'arp', 'route',
-      'iptables', 'ufw', 'ssh', 'scp', 'nc', 'telnet', 'tcpdump',
-      'git', 'docker', 'kubectl', 'apt', 'apt-get', 'yum', 'dnf', 'python3', 'node', 'sudo', 'su', 'passwd', 'reboot', 'shutdown', 'poweroff',
-      'rm -rf *', 'neofetch', 'hack', 'sl', 'disco', 'barrel', 'gravity', 'cowsay', 'fortune', 'coffee', 'matrix', 'morph', 'theme', 'force', 'boom', 'reset'
-    ];
-
-    function openCLI() {
-      cliOpen = true;
-      cliDrawer.classList.remove('cli-closed');
-      cliDrawer.classList.add('cli-open');
-      setTimeout(() => cliInput.focus(), 100);
-    }
-
-    function closeCLI() {
-      cliOpen = false;
-      cliDrawer.classList.remove('cli-open');
-      cliDrawer.classList.add('cli-closed');
-      cliInput.blur();
-    }
-
-    function toggleCLI() {
-      cliOpen ? closeCLI() : openCLI();
-    }
-
-    document.getElementById('btn-cli-toggle').addEventListener('click', toggleCLI);
-    document.getElementById('cli-close').addEventListener('click', closeCLI);
-    document.getElementById('cli-maximize').addEventListener('click', () => {
-      cliMaximized = !cliMaximized;
-      cliDrawer.classList.toggle('cli-maximized', cliMaximized);
-      document.getElementById('cli-maximize').textContent = cliMaximized ? '[❐]' : '[▢]';
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({
+      color: 0x7dd3fc,
+      size: 0.08,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
     });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
 
-    // 命令历史 ↑/↓、Tab 智能补全（命令 + 路径）、Ctrl+L 清屏、Ctrl+C 中断
-    cliInput.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.key.toLowerCase() === 'l') {
-        e.preventDefault();
-        cliOutput.innerHTML = '';
-        return;
-      }
-      if (e.ctrlKey && e.key.toLowerCase() === 'c') {
-        e.preventDefault();
-        clearStreamTimers();
-        printCLI(`<span class="text-emerald-400">${cliPromptEl.textContent}</span> ${escapeHtml(cliInput.value)}<span class="text-rose-400">^C</span>`);
-        cliInput.value = '';
-        return;
-      }
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (cmdHistory.length > 0 && historyIdx > 0) {
-          historyIdx--;
-          cliInput.value = cmdHistory[historyIdx];
-        }
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        if (historyIdx < cmdHistory.length - 1) {
-          historyIdx++;
-          cliInput.value = cmdHistory[historyIdx];
-        } else {
-          historyIdx = cmdHistory.length;
-          cliInput.value = '';
-        }
-      } else if (e.key === 'Tab') {
-        e.preventDefault();
-        const raw = cliInput.value;
-        const tokens = raw.split(/\s+/);
-        if (tokens.length <= 1) {
-          const val = (tokens[0] || '').toLowerCase();
-          if (!val) return;
-          const match = KNOWN_COMMANDS.find((c) => c.startsWith(val));
-          if (match) cliInput.value = match;
-        } else {
-          const last = tokens[tokens.length - 1];
-          const slashIdx = last.lastIndexOf('/');
-          const dirPart = slashIdx >= 0 ? last.slice(0, slashIdx + 1) : '';
-          const prefix = slashIdx >= 0 ? last.slice(slashIdx + 1) : last;
-          const dirNode = getNode(dirPart || cwd);
-          if (dirNode && dirNode.type === 'dir') {
-            const match = Object.keys(dirNode.children).find((name) => name.startsWith(prefix));
-            if (match) {
-              const isSubDir = dirNode.children[match].type === 'dir';
-              tokens[tokens.length - 1] = dirPart + match + (isSubDir ? '/' : '');
-              cliInput.value = tokens.join(' ');
-            }
-          }
-        }
-      }
-    });
+    // =========================================================
+    // 3. 9,600 颗自定义 GLSL 着色器粒子系统
+    // =========================================================
+    const positions = new Float32Array(PARTICLE_COUNT * 3);
+    const velocities = new Float32Array(PARTICLE_COUNT * 3);
+    const sizes = new Float32Array(PARTICLE_COUNT);
+    const colorMix = new Float32Array(PARTICLE_COUNT);
+    const randoms = new Float32Array(PARTICLE_COUNT);
 
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 14;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 14;
+      sizes[i] = 0.65 + Math.random() * 1.35;
+      colorMix[i] = Math.random();
+      randoms[i] = Math.random() * Math.PI * 2;
     }
 
-    function printCLI(html, cls = 'text-slate-200') {
-      const div = document.createElement('div');
-      div.className = cls;
-      div.innerHTML = html;
-      cliOutput.appendChild(div);
-      cliOutput.scrollTop = cliOutput.scrollHeight;
-      return div;
-    }
-
-    function printPre(text, cls = 'text-slate-200') {
-      return printCLI(`<pre class="whitespace-pre-wrap break-words font-mono-code text-[11px] leading-snug m-0">${escapeHtml(text)}</pre>`, cls);
-    }
-
-    // ---------------------------------------------------------
-    // 招牌整蛊：高危指令网页崩塌 & “哈哈，逗你玩呢” 自动还原演出
-    // ---------------------------------------------------------
-    function runCollapsePrank(rawCmd) {
-      if (isCollapsing) {
-        printCLI('系统正在崩塌抢救中，请勿反复补刀！', 'text-rose-400');
-        return;
-      }
-      isCollapsing = true;
-      collapsePhase = 1;
-
-      const uiNodes = Array.from(document.querySelectorAll('.collapsible-ui'));
-      const savedTheme = currentTheme;
-
-      document.body.classList.add('shaking');
-      dangerOverlay.classList.add('active');
-      bloomPass.strength = 2.1;
-
-      printCLI(`[WARN] 检测到核弹级高危指令 "${escapeHtml(rawCmd)}"！正在尝试阻止... 阻止失败！`, 'text-rose-400 font-bold');
-
-      const fakeLogs = [
-        [240, "Deleting '/usr/bin' ..."],
-        [480, "Deleting '/etc/nginx' ..."],
-        [720, "Deleting '/home/ovov/projects' ..."],
-        [960, "Deleting '/sys/webgl/9600_particles.glsl' ..."],
-        [1240, "CRITICAL: FATAL KERNEL PANIC - 0xDEADBEEF (物理引擎已脱轨)"]
-      ];
-      fakeLogs.forEach(([delay, msg]) => {
-        setTimeout(() => printCLI(msg, delay > 1100 ? 'text-rose-500 font-bold' : 'text-amber-300'), delay);
-      });
-
-      setTimeout(() => {
-        collapsePhase = 2;
-        triggerSupernova(0.45);
-        uiNodes.forEach((el, idx) => {
-          setTimeout(() => {
-            el.classList.add('ui-cracked');
-            const rot = (idx % 2 === 0 ? 1 : -1) * (14 + Math.random() * 24);
-            const driftX = (Math.random() - 0.5) * 180;
-            setTimeout(() => {
-              el.classList.add('ui-falling');
-              el.style.transform = `translate(${driftX}px, 120vh) rotate(${rot}deg)`;
-            }, 180);
-          }, idx * 220);
-        });
-      }, 1500);
-
-      setTimeout(() => {
-        document.body.classList.remove('shaking');
-        destroyedOverlay.classList.add('active');
-      }, 3400);
-
-      setTimeout(() => {
-        destroyedOverlay.classList.remove('active');
-        dangerOverlay.classList.remove('active');
-        collapsePhase = 3;
-        bloomPass.strength = 1.65;
-        prankToast.classList.add('active');
-
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-          velocities[i * 3 + 1] = 0.35 + Math.random() * 0.4;
-        }
-        uiNodes.forEach((el) => {
-          el.classList.remove('ui-falling', 'ui-cracked');
-          el.style.transform = '';
-        });
-
-        setTheme(savedTheme);
-        isResetting = true;
-      }, 5000);
-
-      setTimeout(() => {
-        prankToast.classList.remove('active');
-        collapsePhase = 0;
-        bloomPass.strength = 0.86;
-        isCollapsing = false;
-        printCLI('😜 哈哈，逗你玩呢！你的代码和数据完好无损~ 😎', 'text-emerald-400 font-bold text-sm');
-      }, 7300);
-    }
-
-    // ---------------------------------------------------------
-    // 彩蛋：sl 蒸汽小火车 & hack 入侵进度条
-    // ---------------------------------------------------------
-    function runTrainAnimation() {
-      const pre = document.createElement('pre');
-      pre.className = 'text-amber-300 text-[10px] leading-tight overflow-hidden whitespace-pre my-1';
-      cliOutput.appendChild(pre);
-      const train = [
-        '      ====        ________                ___________ ',
-        '  _D _|  |_______/        \\__I_I_____===__|_________| ',
-        '   |(_)---  |   H\\________/ |   |        =|___ ___|   ',
-        '   /     |  |   H  |  |     |   |         ||_| |_||   ',
-        '  |      |  |   H  |__--------------------| [___] |   ',
-        '  | ________|___H__/__|_____/[][]~\\_______|       |   ',
-        '  |/ |   |-----------I_____I [][] []  D   |=======|__ ',
-        '__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__ ',
-        ' |/-=|___|=    ||    ||    ||    |_____/~\\___/        '
-      ];
-      let offset = 46;
-      const timer = setInterval(() => {
-        const pad = offset > 0 ? ' '.repeat(offset) : '';
-        const sliceStart = offset < 0 ? -offset : 0;
-        pre.textContent = train.map((line) => (pad + line).slice(sliceStart, sliceStart + 58)).join('\n');
-        cliOutput.scrollTop = cliOutput.scrollHeight;
-        offset -= 2;
-        if (offset < -56) {
-          clearInterval(timer);
-          pre.textContent = '🚂 呜呜呜——火车开走了！下次别把 ls 打成 sl 啦~';
-          pre.className = 'text-amber-300 text-xs';
-        }
-      }, 65);
-      activeStreamTimers.push(timer);
-    }
-
-    function runHackPrank(target = 'NASA') {
-      const savedTheme = currentTheme;
-      const savedSpeed = controls.autoRotateSpeed;
-      setTheme('matrix');
-      controls.autoRotateSpeed = 5.0;
-      printCLI(`[*] Initializing quantum exploit against ${escapeHtml(target.toUpperCase())}...`, 'text-emerald-400');
-      const barEl = printCLI('[░░░░░░░░░░] 0%  Bypassing firewall...', 'text-emerald-300');
-      let pct = 0;
-      const stages = ['Bypassing firewall...', 'Cracking 4096-bit RSA...', 'Injecting 3D particles...', 'Downloading secrets...'];
-      const iv = setInterval(() => {
-        pct += 10;
-        const filled = Math.floor(pct / 10);
-        barEl.textContent = `[${'█'.repeat(filled)}${'░'.repeat(10 - filled)}] ${pct}%  ${stages[Math.min(stages.length - 1, Math.floor(pct / 30))]}`;
-        cliOutput.scrollTop = cliOutput.scrollHeight;
-        if (pct >= 100) {
-          clearInterval(iv);
-          controls.autoRotateSpeed = savedSpeed;
-          setTheme(savedTheme);
-          printCLI('入侵完成！收获：空气 x1，以及来自防火墙的死亡凝视。👀', 'text-amber-300 font-semibold');
-        }
-      }, 170);
-      activeStreamTimers.push(iv);
-    }
-
-    // ---------------------------------------------------------
-    // 8.2 单条命令执行器（支持 stdin 管道输入，返回 { text, html, cls, streamed }）
-    // ---------------------------------------------------------
-    const MOCK_PS = [
-      'USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND',
-      'root         1  0.0  0.1 168420 11240 ?        Ss   Dec10   0:14 /sbin/init',
-      'root       412  0.2  0.4  92140 28410 ?        Ssl  Dec10   1:42 /usr/sbin/sw-core-daemon',
-      'root       488  0.1  0.3  84210 21040 ?        Ssl  Dec10   0:58 /usr/sbin/rtr-bgp-engine',
-      'root       504  0.3  0.6 142800 45120 ?        Ssl  Dec10   2:18 /usr/sbin/fw-sec-404 --shield=hex',
-      'nginx      712  0.4  0.8 185240 61200 ?        S    Dec10   3:05 nginx: worker process',
-      'ovov      1024 14.2  4.8 942100 384120 pts/0   Rl+  18:00   4:22 /usr/bin/threejs-particles --count=9600',
-      'ovov      1337  0.0  0.1  14200  5120 pts/0    Ss   18:10   0:00 -bash'
-    ];
-
-    function simpleHash(str, len = 32) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      let out = '';
-      for (let i = 0; i < len; i++) {
-        h = Math.imul(h ^ (i * 31), 16777619);
-        out += ((h >>> 0) % 16).toString(16);
-      }
-      return out;
-    }
-
-    function runSingleCommand(rawCmd, stdin = null) {
-      let trimmed = rawCmd.trim();
-      if (!trimmed) return { text: '' };
-
-      // 检测高危命令（含 Fork 炸弹、rm -rf、dd、mkfs、format c:、drop database）
-      const highRiskRegex = /(:\(\)\s*\{\s*:\|:\s*&\s*\}\s*;\s*:|^(sudo\s+)?(rm\s+-[a-z]*r[a-z]*f|rm\s+-[a-z]*f[a-z]*r|rm\s+-rf|format\s+c:|drop\s+(database|table)|dd\s+if=\/dev\/zero\s+of=\/dev\/sda|mkfs\.\w+\s+\/dev\/sda|del\s+\/f))/i;
-      if (highRiskRegex.test(trimmed)) {
-        runCollapsePrank(trimmed);
-        return { streamed: true };
-      }
-
-      // 处理 sudo 前缀透传
-      if (/^sudo\s+/i.test(trimmed)) {
-        trimmed = trimmed.replace(/^sudo\s+/i, '').trim();
-      }
-
-      const tokens = trimmed.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) || [];
-      const cleanTokens = tokens.map((t) => t.replace(/^["']|["']$/g, ''));
-      const cmd = (cleanTokens[0] || '').toLowerCase();
-      const args = cleanTokens.slice(1);
-      const flags = args.filter((a) => a.startsWith('-')).join('');
-      const posArgs = args.filter((a) => !a.startsWith('-'));
-
-      // 辅助：读取输入（文件或管道 stdin）
-      const readInputText = (fileArg) => {
-        if (fileArg) {
-          const n = getNode(fileArg);
-          if (!n) return { err: `${cmd}: ${fileArg}: No such file or directory` };
-          if (n.type === 'dir') return { err: `${cmd}: ${fileArg}: Is a directory` };
-          return { text: n.content };
-        }
-        if (stdin !== null) return { text: stdin };
-        return { err: `${cmd}: missing operand` };
-      };
-
-      switch (cmd) {
-        // ==================== 帮助与手册 ====================
-        case 'help':
-          return {
-            html: `
-              <div class="text-sky-300 font-semibold">=== 文件与目录 (支持真实 VFS 操作) ===</div>
-              <div class="text-slate-300 mb-1">pwd, cd, ls (-la/-lh), ll, tree, cat, head, tail (-n/-f), less/more, touch, mkdir (-p), cp, mv, rm, rmdir, find, locate, stat, file, chmod, chown, wc, du, tar, zip, unzip</div>
-              <div class="text-sky-300 font-semibold">=== 文本与工具 (支持 | 管道过滤) ===</div>
-              <div class="text-slate-300 mb-1">echo, grep (-i/-n), awk, sed, sort (-r), uniq, cut, diff, base64, md5sum, sha256sum, jq, vi/vim/nano</div>
-              <div class="text-sky-300 font-semibold">=== 系统与进程 ===</div>
-              <div class="text-slate-300 mb-1">uname (-a), hostname, whoami, id, who, w, last, uptime, date, cal, df (-h), free (-h), lscpu, lsblk, lspci, lsusb, dmesg, env, export, ps (aux), top/htop, kill, systemctl, service, journalctl, crontab (-l), history, alias, which, whereis, man, clear, exit</div>
-              <div class="text-sky-300 font-semibold">=== 网络与排错 ===</div>
-              <div class="text-slate-300 mb-1">ip (a/r/link), ifconfig, ping, traceroute, mtr, netstat, ss (-tulnp), dig, nslookup, whois, curl, wget, arp, route, iptables, ufw, ssh, scp, nc/telnet, tcpdump</div>
-              <div class="text-sky-300 font-semibold">=== 运维开发 & 3D 彩蛋 ===</div>
-              <div class="text-amber-300">git, docker, kubectl, apt, yum, python3, node, sudo, su, passwd, reboot/shutdown | morph [ring|globe|ovov|core], theme [aurora|matrix|cyber], force, boom, gravity, matrix, neofetch, hack, sl, disco, barrel, cowsay, fortune, coffee, <span class="text-rose-400">rm -rf *</span></div>
-            `
-          };
-
-        case 'man': {
-          const target = posArgs[0] || 'help';
-          const manuals = {
-            ls: 'LS(1) - list directory contents. 常用: ls -la, ls -lh',
-            grep: 'GREP(1) - print lines matching a pattern. 常用: ps aux | grep nginx, grep -in word file',
-            ip: 'IP(8) - show / manipulate routing, network devices. 常用: ip a, ip r, ip link',
-            rm: 'RM(1) - remove files or directories. 警告: 请勿尝试 rm -rf *',
-            morph: 'MORPH(3D) - 切换 3D 粒子星云形态: morph ring | globe | ovov | core'
-          };
-          return { text: manuals[target] || `${target.toUpperCase()}(1) — OvovOS 2026 内置命令。输入 "help" 查看全部分类。`, cls: 'text-sky-300' };
-        }
-
-        // ==================== 文件与目录 ====================
-        case 'pwd':
-          return { text: cwd };
-
-        case 'cd': {
-          const dest = posArgs[0] || '~';
-          const targetPath = dest === '-' ? prevCwd : normalizePath(dest);
-          const node = getNode(targetPath);
-          if (!node) return { text: `bash: cd: ${dest}: No such file or directory`, cls: 'text-rose-400' };
-          if (node.type !== 'dir') return { text: `bash: cd: ${dest}: Not a directory`, cls: 'text-rose-400' };
-          prevCwd = cwd;
-          cwd = targetPath;
-          updatePromptUI();
-          return { text: dest === '-' ? cwd : '' };
-        }
-
-        case 'll':
-        case 'ls': {
-          const showAll = cmd === 'll' || flags.includes('a');
-          const longFmt = cmd === 'll' || flags.includes('l');
-          const targetPath = posArgs[0] ? normalizePath(posArgs[0]) : cwd;
-          const node = getNode(targetPath);
-          if (!node) return { text: `ls: cannot access '${posArgs[0]}': No such file or directory`, cls: 'text-rose-400' };
-          if (node.type === 'file') return { text: longFmt ? `${node.perms} 1 ovov ovov ${String(node.size).padStart(5)} ${node.mtime} ${posArgs[0]}` : posArgs[0] };
-          let names = Object.keys(node.children).sort();
-          if (!showAll) names = names.filter((n) => !n.startsWith('.'));
-          if (longFmt) {
-            const lines = [`total ${names.length * 4}`];
-            if (showAll) {
-              lines.push('drwxr-xr-x 1 ovov ovov  4096 Dec 14 18:00 .');
-              lines.push('drwxr-xr-x 1 root root  4096 Dec 14 18:00 ..');
-            }
-            names.forEach((n) => {
-              const ch = node.children[n];
-              const sz = flags.includes('h') ? (ch.size >= 1024 ? (ch.size / 1024).toFixed(1) + 'K' : ch.size + 'B') : String(ch.size);
-              lines.push(`${ch.perms} 1 ovov ovov ${sz.padStart(6)} ${ch.mtime} ${n}${ch.type === 'dir' ? '/' : ''}`);
-            });
-            return { text: lines.join('\n') };
-          }
-          return { text: names.map((n) => (node.children[n].type === 'dir' ? n + '/' : n)).join('   '), cls: 'text-sky-200' };
-        }
-
-        case 'tree': {
-          const rootPath = posArgs[0] ? normalizePath(posArgs[0]) : cwd;
-          const rootNode = getNode(rootPath);
-          if (!rootNode || rootNode.type !== 'dir') return { text: `tree: '${posArgs[0] || cwd}' not a directory`, cls: 'text-rose-400' };
-          const lines = [formatDisplayPath(rootPath)];
-          let dirs = 0, files = 0;
-          function walk(node, prefix) {
-            const keys = Object.keys(node.children).filter((k) => !k.startsWith('.')).sort();
-            keys.forEach((k, i) => {
-              const isLast = i === keys.length - 1;
-              const ch = node.children[k];
-              lines.push(`${prefix}${isLast ? '└── ' : '├── '}${k}${ch.type === 'dir' ? '/' : ''}`);
-              if (ch.type === 'dir') { dirs++; walk(ch, prefix + (isLast ? '    ' : '│   ')); }
-              else files++;
-            });
-          }
-          walk(rootNode, '');
-          lines.push(`\n${dirs} directories, ${files} files`);
-          return { text: lines.join('\n'), cls: 'text-sky-200' };
-        }
-
-        case 'cat':
-        case 'less':
-        case 'more': {
-          const r = readInputText(posArgs[0]);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          return { text: r.text };
-        }
-
-        case 'head': {
-          const nIdx = args.indexOf('-n');
-          const count = nIdx >= 0 ? parseInt(args[nIdx + 1], 10) || 10 : 10;
-          const fileArg = args.find((a, i) => !a.startsWith('-') && (nIdx < 0 || i !== nIdx + 1));
-          const r = readInputText(fileArg);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          return { text: r.text.split('\n').slice(0, count).join('\n') };
-        }
-
-        case 'tail': {
-          const nIdx = args.indexOf('-n');
-          const count = nIdx >= 0 ? parseInt(args[nIdx + 1], 10) || 10 : 10;
-          const fileArg = args.find((a, i) => !a.startsWith('-') && (nIdx < 0 || i !== nIdx + 1));
-          const r = readInputText(fileArg);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          if (flags.includes('f')) {
-            printPre(r.text.split('\n').slice(-count).join('\n'));
-            let tick = 0;
-            const iv = setInterval(() => {
-              tick++;
-              const ts = new Date().toTimeString().slice(0, 8);
-              printCLI(`Dec 14 ${ts} ovov-core kernel: [live] WebGL FPS=60, particles=9600, seq=${tick}`, 'text-sky-300');
-              if (tick >= 5) { clearInterval(iv); printCLI('[tail -f 演示结束，随时可用 Ctrl+C 中断]', 'text-slate-400'); }
-            }, 900);
-            activeStreamTimers.push(iv);
-            return { streamed: true };
-          }
-          return { text: r.text.split('\n').slice(-count).join('\n') };
-        }
-
-        case 'touch': {
-          if (!posArgs[0]) return { text: 'touch: missing file operand', cls: 'text-rose-400' };
-          const { parent, name } = getParentAndName(posArgs[0]);
-          if (!parent || parent.type !== 'dir') return { text: `touch: cannot touch '${posArgs[0]}': No such file or directory`, cls: 'text-rose-400' };
-          if (!parent.children[name]) parent.children[name] = mkFile('');
-          return { text: '' };
-        }
-
-        case 'mkdir': {
-          if (!posArgs[0]) return { text: 'mkdir: missing operand', cls: 'text-rose-400' };
-          const { parent, name } = getParentAndName(posArgs[0]);
-          if (!parent || parent.type !== 'dir') return { text: `mkdir: cannot create directory '${posArgs[0]}': No such file or directory`, cls: 'text-rose-400' };
-          parent.children[name] = mkDir({});
-          return { text: '' };
-        }
-
-        case 'cp': {
-          if (posArgs.length < 2) return { text: 'cp: missing destination file operand', cls: 'text-rose-400' };
-          const src = getNode(posArgs[0]);
-          if (!src) return { text: `cp: cannot stat '${posArgs[0]}': No such file or directory`, cls: 'text-rose-400' };
-          const { parent, name } = getParentAndName(posArgs[1]);
-          if (!parent || parent.type !== 'dir') return { text: `cp: cannot create '${posArgs[1]}'`, cls: 'text-rose-400' };
-          parent.children[name] = JSON.parse(JSON.stringify(src));
-          return { text: '' };
-        }
-
-        case 'mv': {
-          if (posArgs.length < 2) return { text: 'mv: missing destination file operand', cls: 'text-rose-400' };
-          const s = getParentAndName(posArgs[0]);
-          if (!s.parent || !s.parent.children[s.name]) return { text: `mv: cannot stat '${posArgs[0]}': No such file or directory`, cls: 'text-rose-400' };
-          const d = getParentAndName(posArgs[1]);
-          if (!d.parent || d.parent.type !== 'dir') return { text: `mv: cannot move to '${posArgs[1]}'`, cls: 'text-rose-400' };
-          d.parent.children[d.name] = s.parent.children[s.name];
-          delete s.parent.children[s.name];
-          return { text: '' };
-        }
-
-        case 'rm':
-        case 'rmdir': {
-          if (!posArgs[0]) return { text: `${cmd}: missing operand`, cls: 'text-rose-400' };
-          const { parent, name } = getParentAndName(posArgs[0]);
-          if (!parent || !parent.children[name]) return { text: `${cmd}: cannot remove '${posArgs[0]}': No such file or directory`, cls: 'text-rose-400' };
-          delete parent.children[name];
-          return { text: `removed '${posArgs[0]}'`, cls: 'text-amber-300' };
-        }
-
-        case 'find':
-        case 'locate': {
-          const query = (posArgs[posArgs.length - 1] || '').replace(/\*/g, '').toLowerCase();
-          const res = [];
-          function search(node, p) {
-            if (node.type === 'dir') {
-              Object.keys(node.children).forEach((k) => {
-                const full = p === '/' ? '/' + k : p + '/' + k;
-                if (!query || full.toLowerCase().includes(query)) res.push(full);
-                search(node.children[k], full);
-              });
-            }
-          }
-          search(VFS, '/');
-          return { text: res.slice(0, 24).join('\n') || '(no matches)' };
-        }
-
-        case 'stat': {
-          const n = getNode(posArgs[0] || cwd);
-          if (!n) return { text: `stat: cannot stat '${posArgs[0]}': No such file or directory`, cls: 'text-rose-400' };
-          return { text: `  File: ${posArgs[0] || cwd}\n  Size: ${n.size}\tType: ${n.type}\nAccess: (${n.perms})  Uid: ( 1000/ ovov)  Gid: ( 1000/ ovov)\nModify: 2026-12-14 18:10:00 +0800` };
-        }
-
-        case 'file': {
-          const n = getNode(posArgs[0] || cwd);
-          if (!n) return { text: `${posArgs[0]}: cannot open (No such file or directory)`, cls: 'text-rose-400' };
-          return { text: `${posArgs[0] || cwd}: ${n.type === 'dir' ? 'directory' : 'UTF-8 Unicode text'}` };
-        }
-
-        case 'chmod':
-        case 'chown':
-          return { text: `Updated permissions/ownership on '${posArgs[posArgs.length - 1] || '.'}'`, cls: 'text-emerald-300' };
-
-        case 'wc': {
-          const r = readInputText(posArgs[0]);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          const lines = r.text.split('\n').length;
-          const words = r.text.trim() ? r.text.trim().split(/\s+/).length : 0;
-          const bytes = r.text.length;
-          if (flags.includes('l')) return { text: String(lines) };
-          if (flags.includes('w')) return { text: String(words) };
-          if (flags.includes('c')) return { text: String(bytes) };
-          return { text: `${lines}  ${words}  ${bytes} ${posArgs[0] || ''}` };
-        }
-
-        case 'du':
-          return { text: `4.0K\t./projects\n8.0K\t./scripts\n24K\t${posArgs[0] || '.'}` };
-
-        case 'tar':
-        case 'zip':
-        case 'unzip':
-          return { text: `[${cmd}] Archive operation completed successfully (0 errors).`, cls: 'text-emerald-300' };
-
-        // ==================== 文本与工具 ====================
-        case 'echo': {
-          const out = trimmed.slice(4).trim().replace(/^["']|["']$/g, '').replace(/\$(\w+)/g, (_, k) => envVars[k] || '');
-          return { text: out };
-        }
-
-        case 'grep': {
-          const pattern = posArgs[0];
-          if (!pattern) return { text: 'Usage: grep [-in] PATTERN [FILE]', cls: 'text-amber-300' };
-          const r = readInputText(posArgs[1]);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          const re = new RegExp(pattern, flags.includes('i') ? 'i' : '');
-          const matched = [];
-          r.text.split('\n').forEach((line, idx) => {
-            if (re.test(line)) matched.push(flags.includes('n') ? `${idx + 1}:${line}` : line);
-          });
-          return { text: matched.join('\n'), cls: 'text-emerald-300' };
-        }
-
-        case 'sort': {
-          const r = readInputText(posArgs[0]);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          const arr = r.text.split('\n').sort();
-          if (flags.includes('r')) arr.reverse();
-          return { text: arr.join('\n') };
-        }
-
-        case 'uniq': {
-          const r = readInputText(posArgs[0]);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          return { text: [...new Set(r.text.split('\n'))].join('\n') };
-        }
-
-        case 'awk':
-        case 'sed':
-        case 'cut': {
-          const r = readInputText(posArgs[1]);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          return { text: r.text };
-        }
-
-        case 'diff':
-          return { text: posArgs.length >= 2 ? `Files ${posArgs[0]} and ${posArgs[1]} compared (0 critical diffs).` : 'Usage: diff FILE1 FILE2' };
-
-        case 'base64': {
-          const r = readInputText(posArgs[0]);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          try {
-            return { text: flags.includes('d') ? atob(r.text.trim()) : btoa(unescape(encodeURIComponent(r.text))) };
-          } catch {
-            return { text: 'base64: invalid input', cls: 'text-rose-400' };
-          }
-        }
-
-        case 'md5sum':
-        case 'sha256sum': {
-          const r = readInputText(posArgs[0]);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          return { text: `${simpleHash(r.text, cmd === 'md5sum' ? 32 : 64)}  ${posArgs[0] || '-'}` };
-        }
-
-        case 'jq': {
-          const r = readInputText(posArgs[posArgs.length - 1] === '.' ? null : posArgs[posArgs.length - 1]);
-          if (r.err) return { text: r.err, cls: 'text-rose-400' };
-          try { return { text: JSON.stringify(JSON.parse(r.text), null, 2), cls: 'text-cyan-300' }; }
-          catch { return { text: 'jq: parse error: Invalid JSON', cls: 'text-rose-400' }; }
-        }
-
-        case 'vi':
-        case 'vim':
-        case 'nano':
-          return { text: `⚠️ 警告：一旦进入 ${cmd.toUpperCase()} 可能再也出不来了！已为你自动按下 :q! 紧急逃生。`, cls: 'text-amber-300' };
-
-        // ==================== 系统与进程 ====================
-        case 'uname':
-          if (flags.includes('a')) return { text: 'Linux ovov-core 6.8.0-ovov #1 SMP PREEMPT_DYNAMIC Dec 14 2026 x86_64 GNU/Linux' };
-          if (flags.includes('r')) return { text: '6.8.0-ovov' };
-          return { text: 'Linux' };
-
-        case 'hostname': return { text: 'ovov-core' };
-        case 'whoami': return { text: 'ovov (Ovov Here! · github.com/ovovco)', cls: 'text-sky-300' };
-        case 'id': return { text: 'uid=1000(ovov) gid=1000(ovov) groups=1000(ovov),27(sudo),999(docker)' };
-        case 'who':
-        case 'w': return { text: 'ovov     pts/0        2026-12-14 18:00 (10.0.0.88)\nUSER     TTY      FROM             LOGIN@   IDLE   WHAT\novov     pts/0    10.0.0.88        18:00    0.00s  threejs-3d-homepage' };
-        case 'last': return { text: 'ovov     pts/0        10.0.0.88        Mon Dec 14 18:00   still logged in\nreboot   system boot  6.8.0-ovov       Thu Dec 10 09:12   still running' };
-        case 'uptime': return { text: ` ${new Date().toTimeString().slice(0, 8)} up 4 days, 9:04,  1 user,  load average: 0.18, 0.24, 0.19` };
-        case 'date': return { text: new Date().toString() };
-
-        case 'cal': {
-          const now = new Date();
-          const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
-          const firstDay = new Date(y, m, 1).getDay();
-          const daysInMonth = new Date(y, m + 1, 0).getDate();
-          let out = `     ${y}年 ${m + 1}月\nSu Mo Tu We Th Fr Sa\n` + '   '.repeat(firstDay);
-          for (let d = 1; d <= daysInMonth; d++) {
-            const s = String(d).padStart(2, ' ');
-            out += (d === today ? `<span class="bg-emerald-400 text-slate-950 font-bold rounded px-0.5">${s}</span>` : s) + ((firstDay + d) % 7 === 0 ? '\n' : ' ');
-          }
-          return { html: `<pre class="font-mono-code text-[11px] leading-snug text-sky-200">${out}</pre>` };
-        }
-
-        case 'df':
-          return { text: 'Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p1  512G   84G  428G  17% /\ntmpfs            16G  1.2M   16G   1% /tmp\novov-vfs        9.6G  2.4G  7.2G  25% /home/ovov' };
-
-        case 'free':
-          return { text: '               total        used        free      shared  buff/cache   available\nMem:            32Gi       4.2Gi        21Gi       128Mi       6.8Gi        26Gi\nSwap:          8.0Gi          0B       8.0Gi' };
-
-        case 'lscpu': return { text: 'Architecture:        x86_64\nModel name:          Ovov Quantum Core i9-2026 @ 5.80GHz\nCPU(s):              16\nGPU Renderer:        WebGL2 + UnrealBloomPass HDR' };
-        case 'lsblk': return { text: 'NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS\nnvme0n1     259:0    0   512G  0 disk\n└─nvme0n1p1 259:1    0   512G  0 part /' };
-        case 'lspci': return { text: '00:00.0 Host bridge: Ovov Cyber Chipset\n01:00.0 VGA compatible controller: WebGL2 RTX 9600-Particle Engine\n02:00.0 Ethernet controller: 10GbE Virtual SFP+ NIC' };
-        case 'lsusb': return { text: 'Bus 001 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub\nBus 001 Device 002: ID 0v0v:2026 Mechanical RGB Keyboard' };
-        case 'dmesg': return { text: getNode('/var/log/kern.log').content };
-
-        case 'env':
-        case 'printenv':
-          return { text: Object.entries(envVars).map(([k, v]) => `${k}=${v}`).join('\n') };
-
-        case 'export': {
-          const kv = (posArgs[0] || '').split('=');
-          if (kv.length === 2) { envVars[kv[0]] = kv[1]; return { text: '' }; }
-          return { text: 'Usage: export KEY=VALUE' };
-        }
-
-        case 'ps':
-          return { text: MOCK_PS.join('\n') };
-
-        case 'top':
-        case 'htop':
-          return {
-            html: `<pre class="text-[10.5px] leading-snug text-emerald-300">top - ${new Date().toTimeString().slice(0, 8)} up 4 days,  1 user,  load average: 0.18, 0.24, 0.19
-Tasks:  42 total,   2 running,  40 sleeping
-%Cpu(s):  4.2 us,  1.1 sy,  0.0 ni, 94.7 id
-MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre><pre class="text-[10.5px] leading-snug text-slate-200 mt-1">${MOCK_PS.join('\n')}</pre>`
-          };
-
-        case 'kill':
-        case 'killall':
-        case 'pkill':
-          return { text: `Signal SIGTERM sent to ${posArgs[0] || 'process'} (simulated).`, cls: 'text-amber-300' };
-
-        case 'systemctl':
-        case 'service':
-          return { text: `● ${posArgs[1] || 'ovov-webgl.service'} - Ovov 3D Particle Engine\n   Loaded: loaded (/etc/systemd/system/ovov-webgl.service; enabled)\n   Active: active (running) since Mon 2026-12-14 18:00:00 HKT`, cls: 'text-emerald-300' };
-
-        case 'journalctl': return { text: getNode('/var/log/syslog').content };
-        case 'crontab': return { text: '0 3 * * * /home/ovov/scripts/backup.sh >/dev/null 2>&1\n*/5 * * * * /usr/bin/check-404-shield.sh' };
-        case 'history': return { text: cmdHistory.map((c, i) => `${String(i + 1).padStart(4)}  ${c}`).join('\n') };
-        case 'alias': return { text: "alias ll='ls -la'\nalias la='ls -a'\nalias 404='ping 404'" };
-        case 'which':
-        case 'whereis':
-          return { text: posArgs[0] ? `/usr/bin/${posArgs[0]}` : 'Usage: which COMMAND' };
-
-        // ==================== 网络与排错 ====================
-        case 'ip':
-        case 'ifconfig':
-          if (posArgs[0] === 'r' || posArgs[0] === 'route') {
-            return { text: 'default via 10.0.0.254 dev eth0 proto static\n10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.88' };
-          }
-          return { text: '1: lo: <LOOPBACK,UP> mtu 65536\n    inet 127.0.0.1/8 scope host lo\n2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500\n    link/ether 02:42:0v:0v:20:26 brd ff:ff:ff:ff:ff:ff\n    inet 10.0.0.88/24 brd 10.0.0.255 scope global eth0' };
-
-        case 'ping': {
-          const host = posArgs[0] || 'ovovco.github.io';
-          if (host === '404' || host.includes('404')) {
-            return {
-              html: `<div>PING /404.html: 64 bytes sent...</div>
-                <div class="text-cyan-400"> 1  SW-CORE-01   MAC miss -> 转发给路由器</div>
-                <div class="text-amber-400"> 2  RTR-EDGE-01  No route to host (跳数 ∞)</div>
-                <div class="text-rose-400"> 3  FW-SEC-404   DENY 404 (走错路了！) -> <a href="./404.html" class="underline font-semibold hover:text-rose-300">点击传送至 3D 404 现场</a></div>`
-            };
-          }
-          printCLI(`PING ${escapeHtml(host)} (185.199.108.153) 56(84) bytes of data.`, 'text-sky-300');
-          let seq = 0;
-          const iv = setInterval(() => {
-            seq++;
-            const rtt = (1.2 + Math.random() * 2.4).toFixed(2);
-            printCLI(`64 bytes from ${escapeHtml(host)}: icmp_seq=${seq} ttl=64 time=${rtt} ms`, 'text-emerald-300');
-            if (seq >= 4) {
-              clearInterval(iv);
-              printCLI(`--- ${escapeHtml(host)} ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss`, 'text-slate-400');
-            }
-          }, 420);
-          activeStreamTimers.push(iv);
-          return { streamed: true };
-        }
-
-        case 'traceroute':
-        case 'mtr':
-          return { text: `traceroute to ${posArgs[0] || 'github.com'}, 30 hops max\n 1  sw-core-01 (10.0.0.1)    0.42 ms\n 2  rtr-edge-01 (10.0.0.254) 1.18 ms\n 3  hk-ix-gw.net (203.0.113.1) 4.56 ms\n 4  ${posArgs[0] || 'github.com'} (185.199.108.153) 12.8 ms`, cls: 'text-cyan-300' };
-
-        case 'ss':
-        case 'netstat':
-          return { text: 'Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process\ntcp   LISTEN 0      4096   0.0.0.0:443         0.0.0.0:*         users:(("nginx",pid=712))\ntcp   LISTEN 0      128    0.0.0.0:22          0.0.0.0:*         users:(("sshd",pid=892))\ntcp   LISTEN 0      512    127.0.0.1:9600      0.0.0.0:*         users:(("webgl2",pid=1024))' };
-
-        case 'dig':
-        case 'nslookup':
-          return { text: `; <<>> DiG 9.18 <<>> ${posArgs[0] || 'ovovco.github.io'}\n;; ANSWER SECTION:\n${posArgs[0] || 'ovovco.github.io'}. 300 IN A 185.199.108.153\n;; Query time: 3 msec` };
-
-        case 'whois':
-          return { text: `Domain Name: ${(posArgs[0] || 'OVOVCO.GITHUB.IO').toUpperCase()}\nRegistrar: GitHub Pages Cyber Registry\nStatus: ACTIVE (3D WebGL Verified)` };
-
-        case 'curl':
-        case 'wget':
-          return { text: `HTTP/2 200 OK\nserver: ovov-nginx/2026\ncontent-type: text/html; charset=utf-8\nx-particles: 9600\nx-powered-by: Three.js + UnrealBloomPass`, cls: 'text-emerald-300' };
-
-        case 'arp': return { text: 'sw-core-01 (10.0.0.1) at 00:1a:2b:3c:4d:01 [ether] on eth0\nrtr-edge-01 (10.0.0.254) at 00:1a:2b:3c:4d:fe [ether] on eth0\nfw-sec-404 (10.0.0.40) at de:ad:be:ef:04:04 [ether] on eth0' };
-        case 'route': return { text: 'Kernel IP routing table\nDestination     Gateway         Genmask         Flags Metric Iface\n0.0.0.0         10.0.0.254      0.0.0.0         UG    100    eth0\n10.0.0.0        0.0.0.0         255.255.255.0   U     100    eth0' };
-        case 'iptables': return { text: 'Chain INPUT (policy ACCEPT)\ntarget     prot opt source      destination\nACCEPT     tcp  --  0.0.0.0/0   0.0.0.0/0    tcp dpt:443\nDROP       tcp  --  0.0.0.0/0   0.0.0.0/0    /* ACL #404 走错路了 */', cls: 'text-amber-300' };
-        case 'ufw': return { text: 'Status: active\nTo                         Action      From\n--                         ------      ----\n443/tcp                    ALLOW       Anywhere\n22/tcp                     LIMIT       10.0.0.0/24', cls: 'text-emerald-300' };
-        case 'ssh':
-        case 'scp':
-        case 'nc':
-        case 'telnet':
-          return { text: `[${cmd}] Connected to ${posArgs[0] || '10.0.0.254'} (simulated session established).`, cls: 'text-sky-300' };
-
-        case 'tcpdump': {
-          printCLI('tcpdump: listening on eth0, link-type EN10MB (Ethernet) [按 Ctrl+C 中断]', 'text-amber-300');
-          let count = 0;
-          const samples = [
-            'IP 10.0.0.88.54312 > 185.199.108.153.443: Flags [P.], seq 1:128, ack 1, length 127',
-            'IP 185.199.108.153.443 > 10.0.0.88.54312: Flags [.], ack 128, win 509',
-            'ARP, Request who-has 10.0.0.254 tell 10.0.0.88, length 28',
-            'IP 203.0.113.88.49102 > 10.0.0.40.443: Flags [S], seq 991204 (FW-404 DROPPED)',
-            'IP 10.0.0.88.53210 > 1.1.1.1.53: 40421+ A? ovovco.github.io. (34)',
-            'IP 1.1.1.1.53 > 10.0.0.88.53210: 40421 1/0/0 A 185.199.108.153 (50)'
-          ];
-          const iv = setInterval(() => {
-            const ts = new Date().toTimeString().slice(0, 8) + '.' + String(Math.floor(Math.random() * 900 + 100));
-            printCLI(`${ts} ${samples[count % samples.length]}`, 'text-cyan-300');
-            count++;
-            if (count >= 6) { clearInterval(iv); printCLI('6 packets captured, 0 packets dropped by kernel', 'text-slate-400'); }
-          }, 420);
-          activeStreamTimers.push(iv);
-          return { streamed: true };
-        }
-
-        // ==================== 运维与开发 ====================
-        case 'git': {
-          const sub = posArgs[0] || 'status';
-          if (sub === 'log') return { text: 'commit 9a8f2c1 (HEAD -> main) Upgrade CLI to 70+ Linux commands & VFS\ncommit 4e1b7d0 Add 3D Network Topology 404 page\ncommit 1c0d9a2 Init 9,600 GLSL Particle Homepage', cls: 'text-amber-300' };
-          if (sub === 'branch') return { text: '* main\n  feat/3d-particles\n  feat/404-firewall', cls: 'text-emerald-300' };
-          if (sub === 'remote') return { text: 'origin\thttps://github.com/ovovco/homepage.git (fetch)\norigin\thttps://github.com/ovovco/homepage.git (push)' };
-          return { text: 'On branch main\nYour branch is up to date with \'origin/main\'.\nnothing to commit, working tree clean', cls: 'text-emerald-300' };
-        }
-
-        case 'docker': {
-          const sub = posArgs[0] || 'ps';
-          if (sub === 'images') return { text: 'REPOSITORY        TAG       IMAGE ID       SIZE\novov/homepage-3d  2026      9a8f2c1d4e1b   42MB\novov/fw-404       latest    404deadbeef1   28MB' };
-          return { text: 'CONTAINER ID   IMAGE              STATUS          PORTS                  NAMES\n9a8f2c1d4e1b   ovov/homepage-3d   Up 4 days       0.0.0.0:443->443/tcp   ovov-web\n404deadbeef1   ovov/fw-404        Up 4 days       0.0.0.0:8080->80/tcp   fw-shield' };
-        }
-
-        case 'kubectl':
-          return { text: 'NAME                           READY   STATUS    RESTARTS   AGE\novov-3d-web-7d9f8c6b4-x9k2p    1/1     Running   0          4d\nfw-sec-404-5b4c3d2a1-m8n7q     1/1     Running   0          4d', cls: 'text-sky-300' };
-
-        case 'apt':
-        case 'apt-get':
-        case 'yum':
-        case 'dnf':
-          return { text: `[${cmd}] Reading package lists... Done\nAll packages are up to date (OvovOS 2026 LTS).`, cls: 'text-emerald-300' };
-
-        case 'python3': return { text: 'Python 3.12.4 (main, Dec 2026) on OvovOS — 提示: 试试在浏览器里直接玩 3D 粒子！' };
-        case 'node': return { text: 'v22.4.0 — Three.js r160 ES Module 运行中。' };
-        case 'sudo': return { text: 'ovovco is not in the sudoers file... 不过看你是站长，给你颁一张“荣誉 Root 体验卡”！🪪', cls: 'text-amber-300' };
-        case 'su':
-        case 'passwd':
-          return { text: 'Authentication token updated (or skipped for VIP visitor).', cls: 'text-amber-300' };
-
-        case 'reboot':
-        case 'shutdown':
-        case 'poweroff':
-          triggerSupernova(0.45);
-          return { text: `System ${cmd} intercepted by 3D Particle Core — 能量核已重启！`, cls: 'text-rose-400' };
-
-        // ==================== 3D 控制与趣味彩蛋 ====================
-        case 'morph': {
-          const m = posArgs[0] === 'core' ? 'infinity' : posArgs[0];
-          if (formations[m]) {
-            setMorphMode(m);
-            return { text: `3D 粒子形态已切换 -> ${MODE_NAMES[m]}`, cls: 'text-emerald-300' };
-          }
-          return { text: '用法: morph ring | globe | ovov | core', cls: 'text-amber-300' };
-        }
-
-        case 'theme':
-          if (THEMES[posArgs[0]]) {
-            setTheme(posArgs[0]);
-            return { text: `视觉主题已切换 -> ${THEMES[posArgs[0]].label}`, cls: 'text-emerald-300' };
-          }
-          return { text: '用法: theme aurora | matrix | cyber', cls: 'text-amber-300' };
-
-        case 'matrix':
-          setTheme('matrix');
-          triggerSupernova(0.32);
-          return { text: '🟢 Wake up, Neo... 已切换至黑客绿矩阵主题！', cls: 'text-emerald-400 font-semibold' };
-
-        case 'force':
-          if (posArgs[0] === 'repel' || posArgs[0] === 'attract') {
-            setForceMode(posArgs[0]);
-            return { text: `鼠标力场已切换 -> ${posArgs[0] === 'repel' ? '排斥波' : '引力漩涡'}`, cls: 'text-sky-300' };
-          }
-          return { text: '用法: force repel | attract', cls: 'text-amber-300' };
-
-        case 'boom':
-          triggerSupernova(0.48);
-          return { text: '💥 超新星粒子爆发已触发！', cls: 'text-rose-400' };
-
-        case 'reset':
-          targetCorePos.set(0, 0, 0);
-          gravityMode = false;
-          isResetting = true;
-          return { text: '🎯 视角与 3D 核心位置已重置。', cls: 'text-sky-300' };
-
-        case 'neofetch':
-          return {
-            html: `<pre class="text-[10.5px] leading-snug text-sky-300 my-1">
-  ██████╗ ██╗   ██╗ ██████╗ ██╗   ██╗   <span class="text-emerald-300 font-bold">ovov@core</span>
- ██╔═══██╗██║   ██║██╔═══██╗██║   ██║   <span class="text-slate-500">------------------------</span>
- ██║   ██║██║   ██║██║   ██║██║   ██║   <span class="text-amber-300">OS:</span> OvovOS 2026.12 LTS
- ██║   ██║╚██╗ ██╔╝██║   ██║╚██╗ ██╔╝   <span class="text-amber-300">GPU:</span> WebGL2 + 9,600 GLSL Shaders
- ╚██████╔╝ ╚████╔╝ ╚██████╔╝ ╚████╔╝    <span class="text-amber-300">Network:</span> Switch + Router + FW-404
-  ╚═════╝   ╚═══╝   ╚═════╝   ╚═══╝     <span class="text-amber-300">Coffee Level:</span> 99% ☕</pre>`
-          };
-
-        case 'hack':
-          runHackPrank(posArgs[0] || 'NASA');
-          return { streamed: true };
-
-        case 'sl':
-          runTrainAnimation();
-          return { streamed: true };
-
-        case 'disco':
-        case 'party':
-          discoEndTime = clock.getElapsedTime() + 8.0;
-          return { text: '🪩 DISCO PARTY MODE ACTIVATED! 霓虹粒子开启 8 秒狂欢蹦迪！', cls: 'text-fuchsia-300 font-semibold' };
-
-        case 'barrel':
-        case 'flip':
-          barrelRollProgress = 0;
-          return { text: '🌀 Do a barrel roll! 坐稳了，360° 空中翻滚启动！', cls: 'text-sky-300' };
-
-        case 'gravity':
-          gravityMode = !gravityMode;
-          return { text: gravityMode ? '🪐 重力引擎已开启：粒子开始自由落体弹跳！' : '✨ 反重力已恢复：粒子重新悬浮聚合！', cls: 'text-amber-300' };
-
-        case 'cowsay': {
-          const msg = posArgs.join(' ') || '别乱敲 rm -rf，小心心脏受不了！';
-          const border = '-'.repeat(Math.min(34, msg.length * 2 + 2));
-          return {
-            html: `<pre class="text-cyan-300 text-[11px] leading-tight my-1">
- ${border}
-< ${escapeHtml(msg)} >
- ${border}
-        \\   ^__^
-         \\  (oo)\\_______
-            (__)\\       )\\/\\
-                ||----w |
-                ||     ||</pre>`
-          };
-        }
-
-        case 'fortune': {
-          const quotes = [
-            '“不要在周五下午 5 点上线，也不要在生产环境敲 rm -rf *。”',
-            '“如果重启解决不了问题，那就再重启一次，或者检查一下是不是网线松了。”',
-            '“世界上只有 10 种人：懂二进制的，和不懂二进制的。”',
-            '“好的代码像笑话，不需要太多注释就能让人会心一笑。”'
-          ];
-          return { text: `🔮 ${quotes[Math.floor(Math.random() * quotes.length)]}`, cls: 'text-purple-300' };
-        }
-
-        case 'coffee':
-        case 'brew':
-          return {
-            html: `<pre class="text-amber-300 text-[11px] leading-tight my-1">
-    ( (
-     ) )
-  ........
-  |      |]   HTTP 418 I'm a teapot
-  \\      /    咖啡机正在给路由器续命...
-   \`----'</pre>`
-          };
-
-        case 'clear':
-          cliOutput.innerHTML = '';
-          return { streamed: true };
-
-        case 'exit':
-          closeCLI();
-          return { streamed: true };
-
-        default:
-          return { text: `bash: ${cmd}: command not found (输入 help 查看 70+ 可用命令)`, cls: 'text-rose-400' };
-      }
-    }
-
-    // ---------------------------------------------------------
-    // 8.3 命令行解析器：支持串行 (; / &&) 与管道 (|)
-    // ---------------------------------------------------------
-    function executeLine(raw) {
-      const trimmed = raw.trim();
-      if (!trimmed) return;
-
-      cmdHistory.push(trimmed);
-      historyIdx = cmdHistory.length;
-      printCLI(`<span class="text-emerald-400">${cliPromptEl.textContent}</span> ${escapeHtml(trimmed)}`, 'text-white');
-
-      // 优先检测包含特殊符号的高危指令（如 Fork 炸弹 :(){ :|:& };:）
-      if (/:\(\)\s*\{\s*:\|:\s*&\s*\}\s*;\s*:/.test(trimmed)) {
-        runCollapsePrank(trimmed);
-        return;
-      }
-
-      // 按 ; 或 && 拆分串行命令
-      const seqParts = trimmed.split(/\s*(?:&&|;)\s*/).filter(Boolean);
-      for (const seq of seqParts) {
-        const pipeParts = seq.split(/\s*\|\s*/).filter(Boolean);
-        let pipeStdin = null;
-        let lastRes = null;
-
-        for (let i = 0; i < pipeParts.length; i++) {
-          lastRes = runSingleCommand(pipeParts[i], pipeStdin);
-          if (lastRes.streamed) break;
-          pipeStdin = lastRes.text !== undefined ? lastRes.text : '';
-        }
-
-        if (lastRes && !lastRes.streamed) {
-          if (lastRes.html) printCLI(lastRes.html, lastRes.cls || 'text-slate-200');
-          else if (lastRes.text) printPre(lastRes.text, lastRes.cls || 'text-slate-200');
-        }
-      }
-    }
-
-    cliForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = cliInput.value;
-      cliInput.value = '';
-      executeLine(val);
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particleGeo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+    particleGeo.setAttribute('aColorMix', new THREE.BufferAttribute(colorMix, 1));
+    particleGeo.setAttribute('aRandom', new THREE.BufferAttribute(randoms, 1));
+
+    const particleUniforms = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      uColor1: { value: THEMES.aurora.c1.clone() },
+      uColor2: { value: THEMES.aurora.c2.clone() },
+      uColor3: { value: THEMES.aurora.c3.clone() },
+      uDangerMix: { value: 0.0 }
+    };
+
+    const vertexShaderSrc = [
+      'attribute float aSize;',
+      'attribute float aColorMix;',
+      'attribute float aRandom;',
+      'uniform float uTime;',
+      'uniform float uPixelRatio;',
+      'varying float vColorMix;',
+      'varying float vAlpha;',
+      'void main() {',
+      '  vColorMix = aColorMix;',
+      '  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);',
+      '  float pulse = 0.85 + 0.15 * sin(uTime * 2.5 + aRandom);',
+      '  float depth = max(0.001, -mvPosition.z);',
+      '  gl_PointSize = clamp(aSize * pulse * uPixelRatio * (48.0 / depth), 1.2, 22.0);',
+      '  vAlpha = 0.72 + 0.28 * sin(uTime * 1.9 + aRandom);',
+      '  gl_Position = projectionMatrix * mvPosition;',
+      '}'
+    ].join('\n');
+
+    const fragmentShaderSrc = [
+      'uniform vec3 uColor1;',
+      'uniform vec3 uColor2;',
+      'uniform vec3 uColor3;',
+      'uniform float uDangerMix;',
+      'varying float vColorMix;',
+      'varying float vAlpha;',
+      'void main() {',
+      '  float dist = length(gl_PointCoord - vec2(0.5));',
+      '  if (dist > 0.5) discard;',
+      '  float strength = pow(max(0.0, 1.0 - dist * 2.0), 2.2);',
+      '  vec3 col = vColorMix < 0.5',
+      '    ? mix(uColor1, uColor2, vColorMix * 2.0)',
+      '    : mix(uColor2, uColor3, (vColorMix - 0.5) * 2.0);',
+      '  col = mix(col, vec3(1.0, 0.16, 0.12), uDangerMix);',
+      '  col = mix(col, vec3(1.0), smoothstep(0.68, 1.0, strength) * 0.55);',
+      '  gl_FragColor = vec4(col, strength * vAlpha);',
+      '}'
+    ].join('\n');
+
+    const particleMat = new THREE.ShaderMaterial({
+      uniforms: particleUniforms,
+      vertexShader: vertexShaderSrc,
+      fragmentShader: fragmentShaderSrc,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
     });
 
     const particleCloud = new THREE.Points(particleGeo, particleMat);
     coreGroup.add(particleCloud);
 
     // =========================================================
-    // 4. 生成四种 3D 形态坐标库 (ring / globe / ovov / infinity)
+    // 4. 生成四种 3D 形态目标坐标库 (ring / globe / ovov / infinity)
     // =========================================================
     const formations = {
       ring: new Float32Array(PARTICLE_COUNT * 3),
@@ -1716,8 +716,9 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
           Math.cos(lat * 3.1 + lon * 3.2) * 0.35;
         return n > 0.12;
       }
-      let idx = 0, tries = 0;
-      while (idx < PARTICLE_COUNT && tries < PARTICLE_COUNT * 8) {
+      let idx = 0;
+      let tries = 0;
+      while (idx < PARTICLE_COUNT && tries < PARTICLE_COUNT * 10) {
         tries++;
         const theta = Math.random() * Math.PI * 2;
         const phi = Math.acos(2 * Math.random() - 1);
@@ -1730,46 +731,71 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
         arr[idx * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
         idx++;
       }
+      while (idx < PARTICLE_COUNT) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        arr[idx * 3] = R * Math.sin(phi) * Math.cos(theta);
+        arr[idx * 3 + 1] = R * Math.cos(phi);
+        arr[idx * 3 + 2] = R * Math.sin(phi) * Math.sin(theta);
+        idx++;
+      }
     })();
 
-    // 4.3 OVOV 立体粒子铭牌
+    // 4.3 OVOV 立体粒子铭牌（带空采样安全兜底）
     (function buildOvov() {
       const arr = formations.ovov;
-      const c = document.createElement('canvas');
-      c.width = 760;
-      c.height = 280;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.fillStyle = '#fff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '900 164px Orbitron, Arial Black, sans-serif';
-      ctx.fillText('OVOV', c.width / 2, 122);
-      ctx.font = '700 42px Orbitron, Arial, sans-serif';
-      ctx.fillText('H E R E', c.width / 2, 224);
-
-      const data = ctx.getImageData(0, 0, c.width, c.height).data;
       const pts = [];
-      for (let y = 0; y < c.height; y += 3) {
-        for (let x = 0; x < c.width; x += 3) {
-          if (data[(y * c.width + x) * 4] > 128) {
-            pts.push([(x - c.width / 2) * 0.0155, -(y - c.height / 2) * 0.0155]);
+      try {
+        const c = document.createElement('canvas');
+        c.width = 760;
+        c.height = 280;
+        const ctx = c.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '900 164px Orbitron, Arial Black, sans-serif';
+          ctx.fillText('OVOV', c.width / 2, 122);
+          ctx.font = '700 42px Orbitron, Arial, sans-serif';
+          ctx.fillText('H E R E', c.width / 2, 224);
+
+          const data = ctx.getImageData(0, 0, c.width, c.height).data;
+          for (let y = 0; y < c.height; y += 3) {
+            for (let x = 0; x < c.width; x += 3) {
+              if (data[(y * c.width + x) * 4] > 128) {
+                pts.push([(x - c.width / 2) * 0.0155, -(y - c.height / 2) * 0.0155]);
+              }
+            }
           }
         }
+      } catch (e) {
+        console.warn('Canvas sampling fallback:', e);
       }
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const pt = pts[i % pts.length];
-        arr[i * 3] = pt[0] + (Math.random() - 0.5) * 0.06;
-        arr[i * 3 + 1] = pt[1] + (Math.random() - 0.5) * 0.06;
-        arr[i * 3 + 2] = (Math.random() - 0.5) * 0.62;
+
+      if (pts.length === 0) {
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const a = (i / PARTICLE_COUNT) * Math.PI * 2;
+          arr[i * 3] = Math.cos(a) * 3.0;
+          arr[i * 3 + 1] = Math.sin(a) * 1.8;
+          arr[i * 3 + 2] = (Math.random() - 0.5) * 0.6;
+        }
+      } else {
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const pt = pts[i % pts.length];
+          arr[i * 3] = pt[0] + (Math.random() - 0.5) * 0.06;
+          arr[i * 3 + 1] = pt[1] + (Math.random() - 0.5) * 0.06;
+          arr[i * 3 + 2] = (Math.random() - 0.5) * 0.62;
+        }
       }
     })();
 
     // 4.4 无限星核 (3D Lissajous / Möbius Infinity Knot)
     (function buildInfinity() {
       const arr = formations.infinity;
-      const p = 2, q = 3;
+      const p = 2;
+      const q = 3;
       for (let i = 0; i < PARTICLE_COUNT; i++) {
         const t = (i / PARTICLE_COUNT) * Math.PI * 2 * p;
         const r = 2.15 + Math.cos((q * t) / p) * 0.9;
@@ -1786,7 +812,7 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
     })();
 
     // =========================================================
-    // 5. 形态专属附加特效：流体光环彗星 + 赛博地球全球飞线
+    // 5. 形态专属附加特效：流体光环彗星+网络线 / 赛博地球飞线
     // =========================================================
     const ringExtras = new THREE.Group();
     coreGroup.add(ringExtras);
@@ -1891,7 +917,7 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
     globeExtras.add(atmoHalo);
 
     // =========================================================
-    // 6. 状态控制变量
+    // 6. 状态控制与 HUD 交互绑定
     // =========================================================
     let currentMode = 'ring';
     let currentTheme = 'aurora';
@@ -1899,16 +925,19 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
     let isResetting = false;
     let gravityMode = false;
     let discoEndTime = 0;
-    let barrelRollProgress = -1; // >= 0 时执行 360° 翻转
+    let barrelRollProgress = -1;
     let collapsePhase = 0; // 0: 正常, 1: 警报, 2: 崩塌坠落, 3: 逆转还原
     let isCollapsing = false;
 
     const hudModeEl = document.getElementById('hud-mode');
+    const hudFpsEl = document.getElementById('hud-fps');
 
     function triggerSupernova(strength = 0.38) {
       for (let i = 0; i < PARTICLE_COUNT; i++) {
         const ix = i * 3;
-        const x = positions[ix], y = positions[ix + 1], z = positions[ix + 2];
+        const x = positions[ix];
+        const y = positions[ix + 1];
+        const z = positions[ix + 2];
         const len = Math.sqrt(x * x + y * y + z * z) || 1;
         const burst = strength * (0.5 + Math.random() * 1.1);
         velocities[ix] += (x / len) * burst + (Math.random() - 0.5) * 0.18;
@@ -1948,13 +977,18 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
 
     function setForceMode(mode) {
       forceMode = mode;
-      document.getElementById('btn-force').textContent = mode === 'repel' ? '力场: 排斥' : '力场: 引力';
+      document.getElementById('btn-force').textContent = mode === 'repel' ? '排斥波' : '引力场';
     }
 
-    // 绑定 Dock 按钮
-    document.querySelectorAll('[data-morph]').forEach((b) => b.addEventListener('click', () => setMorphMode(b.dataset.morph)));
-    document.querySelectorAll('[data-theme]').forEach((d) => d.addEventListener('click', () => setTheme(d.dataset.theme)));
-    document.getElementById('btn-force').addEventListener('click', () => setForceMode(forceMode === 'repel' ? 'attract' : 'repel'));
+    document.querySelectorAll('[data-morph]').forEach((b) => {
+      b.addEventListener('click', () => setMorphMode(b.dataset.morph));
+    });
+    document.querySelectorAll('[data-theme]').forEach((d) => {
+      d.addEventListener('click', () => setTheme(d.dataset.theme));
+    });
+    document.getElementById('btn-force').addEventListener('click', () => {
+      setForceMode(forceMode === 'repel' ? 'attract' : 'repel');
+    });
     document.getElementById('btn-boom').addEventListener('click', () => triggerSupernova(0.42));
 
     const btnAutoRotate = document.getElementById('btn-autorotate');
@@ -2005,6 +1039,7 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
     window.addEventListener('keyup', (e) => keysPressed.delete(e.code));
 
     function updateKeyboardMovement(dt) {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       const speed = 5.5 * dt;
       let moved = false;
       if (keysPressed.has('KeyW') || keysPressed.has('ArrowUp')) { targetCorePos.y += speed; moved = true; }
@@ -2017,24 +1052,274 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
     }
 
     // =========================================================
-    // 8. 极客 CLI 终端（历史记录 + Tab 补全 + 高危崩塌整蛊 + 彩蛋）
+    // 8. 极客 Linux CLI 终端（VFS + 管道 + 70+ 命令 + 整蛊彩蛋）
     // =========================================================
     const cliDrawer = document.getElementById('cli-drawer');
     const cliOutput = document.getElementById('cli-output');
     const cliForm = document.getElementById('cli-form');
     const cliInput = document.getElementById('cli-input');
+    const cliPromptEl = document.getElementById('cli-prompt');
+    const cliTitlePathEl = document.getElementById('cli-title-path');
+    const cliChipsBar = document.getElementById('cli-chips-bar');
     const dangerOverlay = document.getElementById('danger-overlay');
     const destroyedOverlay = document.getElementById('destroyed-overlay');
     const prankToast = document.getElementById('prank-toast');
 
     let cliOpen = false;
+    let cliMaximized = false;
     const cmdHistory = [];
     let historyIdx = -1;
+    let activeStreamTimers = [];
+
+    function clearStreamTimers() {
+      activeStreamTimers.forEach((id) => clearInterval(id));
+      activeStreamTimers = [];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function printCLI(html, cls = 'text-slate-200') {
+      const div = document.createElement('div');
+      div.className = cls;
+      div.innerHTML = html;
+      cliOutput.appendChild(div);
+      cliOutput.scrollTop = cliOutput.scrollHeight;
+      return div;
+    }
+
+    function printPre(text, cls = 'text-slate-200') {
+      return printCLI(
+        '<pre class="whitespace-pre-wrap break-words font-mono-code text-[11px] leading-snug m-0">' +
+          escapeHtml(text) +
+        '</pre>',
+        cls
+      );
+    }
+
+    // 快捷命令分类配置
+    const CHIP_CATEGORIES = {
+      sys: [
+        { label: 'ls -la', cmd: 'ls -la', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-300' },
+        { label: 'tree', cmd: 'tree', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-300' },
+        { label: 'ps aux | grep nginx', cmd: 'ps aux | grep nginx', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-300' },
+        { label: 'top', cmd: 'top', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' },
+        { label: 'df -h', cmd: 'df -h', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
+        { label: 'free -h', cmd: 'free -h', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
+        { label: 'neofetch', cmd: 'neofetch', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
+        { label: 'git log', cmd: 'git log', cls: 'bg-purple-500/15 border-purple-400/35 text-purple-300' },
+        { label: 'docker ps', cmd: 'docker ps', cls: 'bg-blue-500/15 border-blue-400/35 text-blue-300' }
+      ],
+      net: [
+        { label: 'ping ovovco.github.io', cmd: 'ping ovovco.github.io', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
+        { label: 'traceroute', cmd: 'traceroute github.com', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-300' },
+        { label: 'netstat -tulnp', cmd: 'netstat -tulnp', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
+        { label: 'curl -I', cmd: 'curl -I https://ovovco.github.io', cls: 'bg-teal-500/15 border-teal-400/35 text-teal-300' },
+        { label: 'ip a', cmd: 'ip a', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-300' },
+        { label: 'tcpdump', cmd: 'tcpdump', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' },
+        { label: 'dig', cmd: 'dig ovovco.github.io', cls: 'bg-purple-500/15 border-purple-400/35 text-purple-300' },
+        { label: 'ping 404', cmd: 'ping 404', cls: 'bg-orange-500/15 border-orange-400/35 text-orange-300' }
+      ],
+      three: [
+        { label: 'morph globe', cmd: 'morph globe', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
+        { label: 'morph ovov', cmd: 'morph ovov', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-300' },
+        { label: 'morph ring', cmd: 'morph ring', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-300' },
+        { label: 'morph infinity', cmd: 'morph infinity', cls: 'bg-purple-500/15 border-purple-400/35 text-purple-300' },
+        { label: 'theme matrix', cmd: 'theme matrix', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
+        { label: 'theme cyber', cmd: 'theme cyber', cls: 'bg-fuchsia-500/15 border-fuchsia-400/35 text-fuchsia-300' },
+        { label: 'boom', cmd: 'boom', cls: 'bg-rose-500/15 border-rose-400/35 text-rose-300' },
+        { label: 'gravity', cmd: 'gravity', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' }
+      ],
+      fun: [
+        { label: 'rm -rf * ⚠️', cmd: 'rm -rf *', cls: 'bg-rose-500/20 border-rose-500/60 text-rose-300 font-semibold' },
+        { label: 'neofetch', cmd: 'neofetch', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
+        { label: 'hack', cmd: 'hack', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
+        { label: 'sl', cmd: 'sl', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' },
+        { label: 'disco', cmd: 'disco', cls: 'bg-fuchsia-500/15 border-fuchsia-400/35 text-fuchsia-300' },
+        { label: 'barrel', cmd: 'barrel', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-300' },
+        { label: 'cowsay', cmd: 'cowsay', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
+        { label: 'coffee', cmd: 'coffee', cls: 'bg-orange-500/15 border-orange-400/35 text-orange-300' },
+        { label: 'ping 404', cmd: 'ping 404', cls: 'bg-rose-500/15 border-rose-400/35 text-rose-300' }
+      ]
+    };
+
+    function renderChips(cat) {
+      cliChipsBar.innerHTML = '';
+      (CHIP_CATEGORIES[cat] || CHIP_CATEGORIES.sys).forEach((item) => {
+        const btn = document.createElement('button');
+        btn.className = 'chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] border ' + item.cls;
+        btn.textContent = item.label;
+        btn.addEventListener('click', () => {
+          executeLine(item.cmd);
+          cliInput.focus();
+        });
+        cliChipsBar.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll('.cat-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.cat-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        renderChips(tab.dataset.cat);
+      });
+    });
+    renderChips('sys');
+
+    // =========================================================
+    // 8.1 内存虚拟文件系统 (VFS)
+    // =========================================================
+    function mkFile(content, perms = '-rw-r--r--') {
+      return { type: 'file', content: content, perms: perms, size: content.length, mtime: 'Dec 14 18:20' };
+    }
+    function mkDir(children = {}, perms = 'drwxr-xr-x') {
+      return { type: 'dir', children: children, perms: perms, size: 4096, mtime: 'Dec 14 18:00' };
+    }
+
+    const VFS = mkDir({
+      home: mkDir({
+        ovov: mkDir({
+          'README.md': mkFile([
+            '# Ovov Here! (ovovco)',
+            '',
+            '欢迎来到我的 3D 交互个人主页！',
+            '- GitHub: https://github.com/ovovco',
+            '- 特性: 9,600 GLSL 粒子星云 + HDR Bloom + 完整模拟 Linux CLI',
+            '- 提示: 试试输入 "ping 404" 或 "rm -rf *" 触发彩蛋！'
+          ].join('\n')),
+          'profile.json': mkFile([
+            '{',
+            '  "name": "Ovov",',
+            '  "github": "ovovco",',
+            '  "role": "Network Engineer & Creative WebGL Developer",',
+            '  "location": "Hong Kong Cyber Node",',
+            '  "skills": ["Three.js", "WebGL2", "GLSL", "Linux", "BGP", "Docker"]',
+            '}'
+          ].join('\n')),
+          '.bashrc': mkFile([
+            '# ~/.bashrc: executed by bash(1)',
+            'export PS1="ovov@core:\\w\\$ "',
+            "alias ll='ls -la'",
+            "alias 404='ping 404'"
+          ].join('\n')),
+          projects: mkDir({
+            'homepage.md': mkFile('# Homepage 3D\n基于 Three.js + UnrealBloomPass 构建的 9,600 粒子变形个人主页。'),
+            'zabbix-monitor.yml': mkFile('server: 10.0.0.10\nhostname: ovov-core\nport: 10050\nalerts: enabled'),
+            'network-404.html': mkFile('<!-- 3D Switch + Router + Firewall 404 Topology -->')
+          }),
+          scripts: mkDir({
+            'deploy.sh': mkFile('#!/bin/bash\necho "Deploying ovovco/homepage..."\ngit push origin main', '-rwxr-xr-x'),
+            'healthcheck.sh': mkFile('#!/bin/bash\ncurl -fsS https://ovovco.github.io/ >/dev/null && echo "OK"', '-rwxr-xr-x')
+          })
+        })
+      }),
+      etc: mkDir({
+        hostname: mkFile('ovov-core'),
+        hosts: mkFile('127.0.0.1   localhost\n10.0.0.1    sw-core-01\n10.0.0.254  rtr-edge-01\n10.0.0.40   fw-sec-404\n185.199.108.153 ovovco.github.io'),
+        'os-release': mkFile('PRETTY_NAME="OvovOS 2026.12 LTS"\nNAME="OvovOS"\nVERSION_ID="2026.12"\nID=ovovos'),
+        passwd: mkFile('root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nnginx:x:101:101:nginx:/nonexistent:/bin/false\novov:x:1000:1000:Ovov Here!:/home/ovov:/bin/bash'),
+        'resolv.conf': mkFile('nameserver 1.1.1.1\nnameserver 8.8.8.8'),
+        nginx: mkDir({
+          'nginx.conf': mkFile('worker_processes auto;\nhttp {\n  server {\n    listen 443 ssl http2;\n    server_name ovovco.github.io;\n    error_page 404 /404.html;\n  }\n}')
+        })
+      }),
+      var: mkDir({
+        log: mkDir({
+          syslog: mkFile([
+            'Dec 14 18:01:12 ovov-core systemd[1]: Started Three.js WebGL2 Particle Engine.',
+            'Dec 14 18:03:45 ovov-core kernel: [124.51] gpu0: 9600 GLSL shaders compiled',
+            'Dec 14 18:08:02 ovov-core fw-sec[404]: ACL #404 DENY tcp 203.0.113.88 -> /lost'
+          ].join('\n')),
+          'auth.log': mkFile('Dec 14 18:12:30 ovov-core sshd[892]: Accepted publickey for ovov from 10.0.0.88'),
+          nginx: mkDir({
+            'access.log': mkFile('10.0.0.88 - - [14/Dec/2026:18:10:02 +0800] "GET / HTTP/2.0" 200 18420\n203.0.113.88 - - [14/Dec/2026:18:11:14 +0800] "GET /lost HTTP/2.0" 404 6540')
+          })
+        })
+      }),
+      proc: mkDir({
+        cpuinfo: mkFile('processor\t: 0\nmodel name\t: Ovov Quantum Core i9-2026 @ 5.80GHz\ncpu cores\t: 16'),
+        meminfo: mkFile('MemTotal:       32768000 kB\nMemFree:        21450240 kB\nMemAvailable:   26812416 kB'),
+        uptime: mkFile('364821.45 1420912.11')
+      }),
+      tmp: mkDir({
+        'cache.tmp': mkFile('temporary cache data')
+      })
+    });
+
+    let cwd = '/home/ovov';
+    let prevCwd = '/home/ovov';
+    const envVars = {
+      USER: 'ovov',
+      HOME: '/home/ovov',
+      SHELL: '/bin/bash',
+      HOST: 'ovov-core',
+      PATH: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
+      LANG: 'zh_CN.UTF-8',
+      TERM: 'xterm-256color'
+    };
+
+    function normalizePath(p) {
+      if (!p || p === '~') return '/home/ovov';
+      if (p.startsWith('~/')) p = '/home/ovov/' + p.slice(2);
+      const raw = p.startsWith('/') ? p : cwd + '/' + p;
+      const parts = raw.split('/').filter(Boolean);
+      const stack = [];
+      for (let i = 0; i < parts.length; i++) {
+        const seg = parts[i];
+        if (seg === '.') continue;
+        if (seg === '..') stack.pop();
+        else stack.push(seg);
+      }
+      return '/' + stack.join('/');
+    }
+
+    function getNode(absPath) {
+      const norm = normalizePath(absPath);
+      if (norm === '/') return VFS;
+      const parts = norm.split('/').filter(Boolean);
+      let cur = VFS;
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        if (!cur || cur.type !== 'dir' || !cur.children[part]) return null;
+        cur = cur.children[part];
+      }
+      return cur;
+    }
+
+    function getParentAndName(absPath) {
+      const norm = normalizePath(absPath);
+      const parts = norm.split('/').filter(Boolean);
+      const name = parts.pop();
+      const parentPath = '/' + parts.join('/');
+      return { parent: getNode(parentPath), name: name, norm: norm, parentPath: parentPath };
+    }
+
+    function formatDisplayPath(p) {
+      if (p === '/home/ovov') return '~';
+      if (p.startsWith('/home/ovov/')) return '~/' + p.slice('/home/ovov/'.length);
+      return p;
+    }
+
+    function updatePromptUI() {
+      const text = 'ovov@core:' + formatDisplayPath(cwd) + '$';
+      cliPromptEl.textContent = text;
+      cliTitlePathEl.textContent = text;
+    }
 
     const KNOWN_COMMANDS = [
-      'help', 'rm -rf *', 'neofetch', 'hack', 'sl', 'disco', 'barrel',
-      'gravity', 'cowsay', 'coffee', 'sudo', 'ping 404', 'whoami',
-      'ls', 'cat README.md', 'date', 'morph', 'theme', 'force', 'boom', 'reset', 'clear', 'exit'
+      'help', 'ls', 'll', 'cd', 'pwd', 'tree', 'cat', 'head', 'tail', 'less', 'more', 'touch', 'mkdir', 'rmdir', 'cp', 'mv', 'rm',
+      'find', 'locate', 'stat', 'file', 'ln', 'chmod', 'chown', 'du', 'tar', 'zip', 'unzip', 'gzip',
+      'echo', 'printf', 'grep', 'wc', 'sort', 'uniq', 'cut', 'awk', 'sed', 'tr', 'diff', 'rev', 'base64', 'md5sum', 'sha256sum', 'jq', 'xargs', 'tee',
+      'whoami', 'id', 'hostname', 'uname', 'uptime', 'date', 'cal', 'w', 'who', 'last', 'env', 'export', 'alias', 'which', 'whereis', 'man', 'history', 'clear',
+      'ps', 'top', 'htop', 'free', 'df', 'lscpu', 'lsblk', 'lsusb', 'lspci', 'dmesg', 'journalctl', 'systemctl', 'service', 'kill', 'killall', 'crontab', 'vmstat', 'iostat', 'neofetch', 'fastfetch',
+      'ping', 'traceroute', 'mtr', 'ifconfig', 'ip', 'netstat', 'ss', 'dig', 'nslookup', 'host', 'whois', 'curl', 'wget', 'ssh', 'scp', 'rsync', 'arp', 'route', 'iptables', 'ufw', 'tcpdump', 'nmap', 'nc',
+      'git', 'docker', 'kubectl', 'nginx', 'python3', 'node', 'vim', 'vi', 'nano', 'apt', 'yum', 'dnf', 'brew', 'sudo',
+      'morph', 'theme', 'force', 'boom', 'rotate', 'reset', 'home', '404',
+      'rm -rf *', 'hack', 'sl', 'disco', 'barrel', 'gravity', 'cowsay', 'coffee', 'exit', 'quit'
     ];
 
     function openCLI() {
@@ -2052,22 +1337,32 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
     }
 
     function toggleCLI() {
-      cliOpen ? closeCLI() : openCLI();
+      if (cliOpen) closeCLI();
+      else openCLI();
     }
 
     document.getElementById('btn-cli-toggle').addEventListener('click', toggleCLI);
     document.getElementById('cli-close').addEventListener('click', closeCLI);
-
-    // 快捷彩蛋标签一键执行
-    document.querySelectorAll('[data-cmd]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        executeCommand(chip.dataset.cmd);
-        cliInput.focus();
-      });
+    document.getElementById('cli-maximize').addEventListener('click', () => {
+      cliMaximized = !cliMaximized;
+      cliDrawer.classList.toggle('cli-maximized', cliMaximized);
+      document.getElementById('cli-maximize').textContent = cliMaximized ? '[还原]' : '[最大化]';
     });
 
-    // 命令历史 ↑/↓ 与 Tab 自动补全
+    // 键盘历史、Tab 智能补全、Ctrl+L、Ctrl+C
     cliInput.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        cliOutput.innerHTML = '';
+        return;
+      }
+      if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        clearStreamTimers();
+        printCLI('<span class="text-emerald-400">' + escapeHtml(cliPromptEl.textContent) + '</span> ' + escapeHtml(cliInput.value) + '<span class="text-rose-400">^C</span>');
+        cliInput.value = '';
+        return;
+      }
       if (e.key === 'ArrowUp') {
         e.preventDefault();
         if (cmdHistory.length > 0 && historyIdx > 0) {
@@ -2085,24 +1380,33 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
         }
       } else if (e.key === 'Tab') {
         e.preventDefault();
-        const val = cliInput.value.trim().toLowerCase();
-        if (!val) return;
-        const match = KNOWN_COMMANDS.find((c) => c.startsWith(val));
-        if (match) cliInput.value = match;
+        const raw = cliInput.value;
+        const tokens = raw.split(/\s+/);
+        if (tokens.length <= 1) {
+          const val = (tokens[0] || '').toLowerCase();
+          if (!val) return;
+          const match = KNOWN_COMMANDS.find((c) => c.startsWith(val));
+          if (match) cliInput.value = match;
+        } else {
+          const last = tokens[tokens.length - 1];
+          const slashIdx = last.lastIndexOf('/');
+          const dirPart = slashIdx >= 0 ? last.slice(0, slashIdx + 1) : '';
+          const prefix = slashIdx >= 0 ? last.slice(slashIdx + 1) : last;
+          const dirNode = getNode(dirPart || cwd);
+          if (dirNode && dirNode.type === 'dir') {
+            const match = Object.keys(dirNode.children).find((name) => name.startsWith(prefix));
+            if (match) {
+              const isSubDir = dirNode.children[match].type === 'dir';
+              tokens[tokens.length - 1] = dirPart + match + (isSubDir ? '/' : '');
+              cliInput.value = tokens.join(' ');
+            }
+          }
+        }
       }
     });
 
-    function printCLI(html, cls = 'text-slate-200') {
-      const div = document.createElement('div');
-      div.className = cls;
-      div.innerHTML = html;
-      cliOutput.appendChild(div);
-      cliOutput.scrollTop = cliOutput.scrollHeight;
-      return div;
-    }
-
     // ---------------------------------------------------------
-    // 招牌整蛊：高危指令网页崩塌 & “哈哈，逗你玩呢” 自动还原演出
+    // 8.2 招牌整蛊：高危指令网页崩塌 & 自动还原演出
     // ---------------------------------------------------------
     function runCollapsePrank(rawCmd) {
       if (isCollapsing) {
@@ -2115,64 +1419,54 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
       const uiNodes = Array.from(document.querySelectorAll('.collapsible-ui'));
       const savedTheme = currentTheme;
 
-      // Stage 1 (0s - 1.6s): 红色警报 + 疯狂删库日志 + 屏幕剧烈抖动
       document.body.classList.add('shaking');
       dangerOverlay.classList.add('active');
-      bloomPass.strength = 2.1;
+      if (bloomPass) bloomPass.strength = 2.0;
 
-      printCLI(`[WARN] 检测到核弹级高危指令 "${rawCmd}"！正在尝试阻止... 阻止失败！`, 'text-rose-400 font-bold');
+      printCLI('[WARN] 检测到核弹级高危指令 "' + escapeHtml(rawCmd) + '"！正在尝试阻止... 阻止失败！', 'text-rose-400 font-bold');
 
       const fakeLogs = [
-        [260, "rm: removing '/var/www/ovovco/index.html'"],
-        [520, "rm: removing '/sys/webgl/9600_particles.glsl'"],
-        [780, "rm: removing '/etc/network/bgp_routes.conf'"],
-        [1040, "rm: removing '/usr/lib/gravity_engine.so'"],
-        [1300, "CRITICAL: FATAL KERNEL PANIC - 0xDEADBEEF (物理引擎已脱轨)"]
+        [220, "Deleting '/usr/bin' ..."],
+        [440, "Deleting '/etc/nginx' ..."],
+        [660, "Deleting '/home/ovov/projects' ..."],
+        [880, "Deleting '/sys/webgl/9600_particles.glsl' ..."],
+        [1140, "CRITICAL: FATAL KERNEL PANIC - 0xDEADBEEF (物理引擎已脱轨)"]
       ];
       fakeLogs.forEach(([delay, msg]) => {
-        setTimeout(() => printCLI(msg, delay > 1200 ? 'text-rose-500 font-bold' : 'text-amber-300'), delay);
+        setTimeout(() => printCLI(escapeHtml(msg), delay > 1000 ? 'text-rose-500 font-bold' : 'text-amber-300'), delay);
       });
 
-      // Stage 2 (1.6s - 4.3s): 网页组件依次裂开坠落 + 3D 粒子失控崩塌
       setTimeout(() => {
         collapsePhase = 2;
         triggerSupernova(0.45);
         uiNodes.forEach((el, idx) => {
-          const delay = idx * 240;
           setTimeout(() => {
             el.classList.add('ui-cracked');
             const rot = (idx % 2 === 0 ? 1 : -1) * (14 + Math.random() * 24);
             const driftX = (Math.random() - 0.5) * 180;
             setTimeout(() => {
               el.classList.add('ui-falling');
-              el.style.transform = `translate(${driftX}px, 120vh) rotate(${rot}deg)`;
+              el.style.transform = 'translate(' + driftX + 'px, 120vh) rotate(' + rot + 'deg)';
             }, 180);
-          }, delay);
+          }, idx * 200);
         });
-      }, 1600);
+      }, 1400);
 
-      // 3.5s: 全屏 SYSTEM DESTROYED 故障遮罩闪现 1.2s
       setTimeout(() => {
         document.body.classList.remove('shaking');
         destroyedOverlay.classList.add('active');
-      }, 3500);
+      }, 3100);
 
-      // Stage 3 (4.8s - 6.8s): 逆转重力还原 + “哈哈，逗你玩呢！”
       setTimeout(() => {
         destroyedOverlay.classList.remove('active');
         dangerOverlay.classList.remove('active');
         collapsePhase = 3;
-        bloomPass.strength = 1.65;
-
-        // 弹出俏皮霓虹卡片
+        if (bloomPass) bloomPass.strength = 1.65;
         prankToast.classList.add('active');
 
-        // 粒子从底部逆转重力向上螺旋回归
         for (let i = 0; i < PARTICLE_COUNT; i++) {
           velocities[i * 3 + 1] = 0.35 + Math.random() * 0.4;
         }
-
-        // 所有 UI 面板平滑弹回原位
         uiNodes.forEach((el) => {
           el.classList.remove('ui-falling', 'ui-cracked');
           el.style.transform = '';
@@ -2180,26 +1474,24 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
 
         setTheme(savedTheme);
         isResetting = true;
-      }, 4800);
+      }, 5400);
 
-      // 6.8s: 收尾恢复常态
       setTimeout(() => {
         prankToast.classList.remove('active');
         collapsePhase = 0;
-        bloomPass.strength = 0.86;
+        if (bloomPass) bloomPass.strength = 0.86;
         isCollapsing = false;
-        printCLI('[OK] 哈哈，逗你玩呢！你的主页、代码和服务器一根毫毛都没少 😎', 'text-emerald-400 font-semibold');
-      }, 7200);
+        printCLI('😜 哈哈，逗你玩呢！所有数据完好无损，系统已自动满血复活～ 😎', 'text-emerald-400 font-bold');
+      }, 7800);
     }
 
     // ---------------------------------------------------------
-    // 彩蛋：sl 蒸汽小火车动画
+    // 8.3 彩蛋：sl 蒸汽小火车 & hack 入侵模拟（全部使用安全字符串数组）
     // ---------------------------------------------------------
     function runTrainAnimation() {
       const pre = document.createElement('pre');
       pre.className = 'text-amber-300 text-[10px] leading-tight overflow-hidden whitespace-pre my-1';
       cliOutput.appendChild(pre);
-
       const train = [
         '      ====        ________                ___________ ',
         '  _D _|  |_______/        \\__I_I_____===__|_________| ',
@@ -2211,7 +1503,6 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
         '__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__ ',
         ' |/-=|___|=    ||    ||    ||    |_____/~\\___/        '
       ];
-
       let offset = 46;
       const timer = setInterval(() => {
         const pad = offset > 0 ? ' '.repeat(offset) : '';
@@ -2225,27 +1516,22 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
           pre.className = 'text-amber-300 text-xs';
         }
       }, 65);
+      activeStreamTimers.push(timer);
     }
 
-    // ---------------------------------------------------------
-    // 彩蛋：好莱坞式假黑客入侵进度条
-    // ---------------------------------------------------------
     function runHackPrank(target = 'NASA') {
       const savedTheme = currentTheme;
       const savedSpeed = controls.autoRotateSpeed;
       setTheme('matrix');
       controls.autoRotateSpeed = 5.0;
-
-      printCLI(`[*] Initializing quantum exploit against ${target.toUpperCase()}...`, 'text-emerald-400');
+      printCLI('[*] Initializing quantum exploit against ' + escapeHtml(target.toUpperCase()) + '...', 'text-emerald-400');
       const barEl = printCLI('[░░░░░░░░░░] 0%  Bypassing firewall...', 'text-emerald-300');
       let pct = 0;
       const stages = ['Bypassing firewall...', 'Cracking 4096-bit RSA...', 'Injecting 3D particles...', 'Downloading secrets...'];
       const iv = setInterval(() => {
         pct += 10;
         const filled = Math.floor(pct / 10);
-        const bar = '█'.repeat(filled) + '░'.repeat(10 - filled);
-        const stageText = stages[Math.min(stages.length - 1, Math.floor(pct / 30))];
-        barEl.textContent = `[${bar}] ${pct}%  ${stageText}`;
+        barEl.textContent = '[' + '█'.repeat(filled) + '░'.repeat(10 - filled) + '] ' + pct + '%  ' + stages[Math.min(stages.length - 1, Math.floor(pct / 30))];
         cliOutput.scrollTop = cliOutput.scrollHeight;
         if (pct >= 100) {
           clearInterval(iv);
@@ -2254,199 +1540,676 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
           printCLI('入侵完成！收获：空气 x1，以及来自防火墙的死亡凝视。👀', 'text-amber-300 font-semibold');
         }
       }, 170);
+      activeStreamTimers.push(iv);
     }
 
     // ---------------------------------------------------------
-    // 统一命令解析器
+    // 8.4 单条命令执行器（支持管道 stdin，内置 70+ Linux 命令）
     // ---------------------------------------------------------
-    function executeCommand(raw) {
+    const MOCK_PS = [
+      'USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND',
+      'root         1  0.0  0.1 168420 11240 ?        Ss   Dec10   0:14 /sbin/init',
+      'root       412  0.2  0.4  92140 28410 ?        Ssl  Dec10   1:42 /usr/sbin/sw-core-daemon',
+      'root       488  0.1  0.3  84210 21040 ?        Ssl  Dec10   0:58 /usr/sbin/rtr-bgp-engine',
+      'root       504  0.3  0.6 142800 45120 ?        Ssl  Dec10   2:18 /usr/sbin/fw-sec-404 --shield=hex',
+      'nginx      712  0.4  0.8 185240 61200 ?        S    Dec10   3:05 nginx: worker process',
+      'ovov      1024 14.2  4.8 942100 384120 pts/0   Rl+  18:00   4:22 /usr/bin/threejs-particles --count=9600',
+      'ovov      1337  0.0  0.1  14200  5120 pts/0    Ss   18:10   0:00 -bash'
+    ];
+
+    function simpleHash(str, len = 32) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        h = Math.imul(h ^ (i * 31), 16777619);
+        out += ((h >>> 0) % 16).toString(16);
+      }
+      return out;
+    }
+
+    function runSingleCommand(rawCmd, stdin = null) {
+      let trimmed = rawCmd.trim();
+      if (!trimmed) return { text: '' };
+
+      // 高危命令检测（含 rm -rf * / dd / mkfs / format c: / drop database / shutdown / reboot / fork bomb）
+      const highRiskRegex = /(:\(\)\s*\{\s*:\|:\s*&\s*\}\s*;\s*:|^(sudo\s+)?(rm\s+-[a-z]*r[a-z]*f|rm\s+-[a-z]*f[a-z]*r|rm\s+-rf|format\s+c:|drop\s+(database|table)|dd\s+if=\/dev\/zero\s+of=\/dev\/sda|mkfs\.\w+\s+\/dev\/sda|shutdown\s+-h|reboot\b|del\s+\/f))/i;
+      if (highRiskRegex.test(trimmed)) {
+        runCollapsePrank(trimmed);
+        return { streamed: true };
+      }
+
+      // 处理 sudo 前缀透传（仅输入 sudo 时给荣誉 Root 卡）
+      if (/^sudo\s+/i.test(trimmed)) {
+        trimmed = trimmed.replace(/^sudo\s+/i, '').trim();
+      }
+
+      const tokens = trimmed.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) || [];
+      const cleanTokens = tokens.map((t) => t.replace(/^["']|["']$/g, ''));
+      const cmd = (cleanTokens[0] || '').toLowerCase();
+      const args = cleanTokens.slice(1);
+      const flags = args.filter((a) => a.startsWith('-')).join('');
+      const posArgs = args.filter((a) => !a.startsWith('-'));
+
+      const readInputText = (fileArg) => {
+        if (fileArg) {
+          const n = getNode(fileArg);
+          if (!n) return { err: cmd + ': ' + fileArg + ': No such file or directory' };
+          if (n.type === 'dir') return { err: cmd + ': ' + fileArg + ': Is a directory' };
+          return { text: n.content };
+        }
+        if (stdin !== null) return { text: stdin };
+        return { err: cmd + ': missing operand' };
+      };
+
+      switch (cmd) {
+        case 'help':
+          return {
+            html: [
+              '<div class="text-sky-300 font-semibold">=== 文件与目录 (支持真实 VFS 操作) ===</div>',
+              '<div class="text-slate-300 mb-1">ls (-l/-a/-la/-lh), ll, cd, pwd, tree, cat, head, tail (-n/-f), less, more, touch, mkdir (-p), rmdir, cp, mv, rm, find, locate, stat, file, ln, chmod, chown, du, tar, zip, unzip, gzip</div>',
+              '<div class="text-sky-300 font-semibold">=== 文本处理 (支持 | 管道) ===</div>',
+              '<div class="text-slate-300 mb-1">echo, printf, grep (-i/-v/-n/-c), wc (-l/-w/-c), sort (-r/-n), uniq, cut, awk, sed, tr, diff, rev, base64, md5sum, sha256sum, jq, xargs, tee</div>',
+              '<div class="text-sky-300 font-semibold">=== 系统与进程 ===</div>',
+              '<div class="text-slate-300 mb-1">whoami, id, hostname, uname (-a), uptime, date, cal, w, who, last, env, export, alias, which, whereis, man, history, clear, ps (aux/-ef), top, htop, free (-h), df (-h), lscpu, lsblk, lsusb, lspci, dmesg, journalctl, systemctl, service, kill, killall, crontab, vmstat, iostat, neofetch, fastfetch</div>',
+              '<div class="text-sky-300 font-semibold">=== 网络与排错 ===</div>',
+              '<div class="text-slate-300 mb-1">ping, traceroute, mtr, ifconfig, ip (a/r), netstat, ss, dig, nslookup, host, whois, curl, wget, ssh, scp, rsync, arp, route, iptables, ufw, tcpdump, nmap, nc</div>',
+              '<div class="text-sky-300 font-semibold">=== 运维开发 & 3D 彩蛋 ===</div>',
+              '<div class="text-amber-300">git, docker, kubectl, nginx, python3, node, vim/nano, apt/yum/dnf/brew, sudo | morph [ring|globe|ovov|infinity], theme [aurora|matrix|cyber], force [repel|attract], boom, rotate [on|off], reset, home, 404, hack, sl, disco, barrel, gravity, cowsay, coffee, <span class="text-rose-400">rm -rf *</span></div>'
+            ].join('')
+          };
+
+        case 'man': {
+          const t = posArgs[0] || 'help';
+          return { text: t.toUpperCase() + '(1) — OvovOS 2026 LTS 内置命令。输入 "help" 查看全部分类。', cls: 'text-sky-300' };
+        }
+
+        case 'pwd': return { text: cwd };
+
+        case 'cd': {
+          const dest = posArgs[0] || '~';
+          const targetPath = dest === '-' ? prevCwd : normalizePath(dest);
+          const node = getNode(targetPath);
+          if (!node) return { text: 'bash: cd: ' + dest + ': No such file or directory', cls: 'text-rose-400' };
+          if (node.type !== 'dir') return { text: 'bash: cd: ' + dest + ': Not a directory', cls: 'text-rose-400' };
+          prevCwd = cwd;
+          cwd = targetPath;
+          updatePromptUI();
+          return { text: dest === '-' ? cwd : '' };
+        }
+
+        case 'll':
+        case 'ls': {
+          const showAll = cmd === 'll' || flags.includes('a');
+          const longFmt = cmd === 'll' || flags.includes('l');
+          const targetPath = posArgs[0] ? normalizePath(posArgs[0]) : cwd;
+          const node = getNode(targetPath);
+          if (!node) return { text: 'ls: cannot access \'' + posArgs[0] + '\': No such file or directory', cls: 'text-rose-400' };
+          if (node.type === 'file') return { text: longFmt ? node.perms + ' 1 ovov ovov ' + String(node.size).padStart(5) + ' ' + node.mtime + ' ' + posArgs[0] : posArgs[0] };
+          let names = Object.keys(node.children).sort();
+          if (!showAll) names = names.filter((n) => !n.startsWith('.'));
+          if (longFmt) {
+            const lines = ['total ' + (names.length * 4)];
+            if (showAll) {
+              lines.push('drwxr-xr-x 1 ovov ovov  4096 Dec 14 18:00 .');
+              lines.push('drwxr-xr-x 1 root root  4096 Dec 14 18:00 ..');
+            }
+            names.forEach((n) => {
+              const ch = node.children[n];
+              const sz = flags.includes('h') ? (ch.size >= 1024 ? (ch.size / 1024).toFixed(1) + 'K' : ch.size + 'B') : String(ch.size);
+              lines.push(ch.perms + ' 1 ovov ovov ' + sz.padStart(6) + ' ' + ch.mtime + ' ' + n + (ch.type === 'dir' ? '/' : ''));
+            });
+            return { text: lines.join('\n') };
+          }
+          return { text: names.map((n) => (node.children[n].type === 'dir' ? n + '/' : n)).join('   '), cls: 'text-sky-200' };
+        }
+
+        case 'tree': {
+          const rootPath = posArgs[0] ? normalizePath(posArgs[0]) : cwd;
+          const rootNode = getNode(rootPath);
+          if (!rootNode || rootNode.type !== 'dir') return { text: 'tree: not a directory', cls: 'text-rose-400' };
+          const lines = [formatDisplayPath(rootPath)];
+          let dirs = 0;
+          let files = 0;
+          function walk(node, prefix) {
+            const keys = Object.keys(node.children).filter((k) => !k.startsWith('.')).sort();
+            keys.forEach((k, i) => {
+              const isLast = i === keys.length - 1;
+              const ch = node.children[k];
+              lines.push(prefix + (isLast ? '└── ' : '├── ') + k + (ch.type === 'dir' ? '/' : ''));
+              if (ch.type === 'dir') { dirs++; walk(ch, prefix + (isLast ? '    ' : '│   ')); }
+              else files++;
+            });
+          }
+          walk(rootNode, '');
+          lines.push('\n' + dirs + ' directories, ' + files + ' files');
+          return { text: lines.join('\n'), cls: 'text-sky-200' };
+        }
+
+        case 'cat':
+        case 'less':
+        case 'more': {
+          const r = readInputText(posArgs[0]);
+          return r.err ? { text: r.err, cls: 'text-rose-400' } : { text: r.text };
+        }
+
+        case 'head': {
+          const nIdx = args.indexOf('-n');
+          const count = nIdx >= 0 ? parseInt(args[nIdx + 1], 10) || 10 : 10;
+          const fileArg = args.find((a, i) => !a.startsWith('-') && (nIdx < 0 || i !== nIdx + 1));
+          const r = readInputText(fileArg);
+          return r.err ? { text: r.err, cls: 'text-rose-400' } : { text: r.text.split('\n').slice(0, count).join('\n') };
+        }
+
+        case 'tail': {
+          const nIdx = args.indexOf('-n');
+          const count = nIdx >= 0 ? parseInt(args[nIdx + 1], 10) || 10 : 10;
+          const fileArg = args.find((a, i) => !a.startsWith('-') && (nIdx < 0 || i !== nIdx + 1));
+          const r = readInputText(fileArg);
+          if (r.err) return { text: r.err, cls: 'text-rose-400' };
+          if (flags.includes('f')) {
+            printPre(r.text.split('\n').slice(-count).join('\n'));
+            let tick = 0;
+            const iv = setInterval(() => {
+              tick++;
+              const ts = new Date().toTimeString().slice(0, 8);
+              printCLI('Dec 14 ' + ts + ' ovov-core kernel: [live] WebGL FPS=60, particles=9600, seq=' + tick, 'text-sky-300');
+              if (tick >= 5) { clearInterval(iv); printCLI('[tail -f 演示结束，随时可用 Ctrl+C 中断]', 'text-slate-400'); }
+            }, 900);
+            activeStreamTimers.push(iv);
+            return { streamed: true };
+          }
+          return { text: r.text.split('\n').slice(-count).join('\n') };
+        }
+
+        case 'touch': {
+          if (!posArgs[0]) return { text: 'touch: missing file operand', cls: 'text-rose-400' };
+          const info = getParentAndName(posArgs[0]);
+          if (!info.parent || info.parent.type !== 'dir') return { text: 'touch: cannot touch \'' + posArgs[0] + '\'', cls: 'text-rose-400' };
+          if (!info.parent.children[info.name]) info.parent.children[info.name] = mkFile('');
+          return { text: '' };
+        }
+
+        case 'mkdir': {
+          if (!posArgs[0]) return { text: 'mkdir: missing operand', cls: 'text-rose-400' };
+          const info = getParentAndName(posArgs[0]);
+          if (!info.parent || info.parent.type !== 'dir') return { text: 'mkdir: cannot create directory \'' + posArgs[0] + '\'', cls: 'text-rose-400' };
+          info.parent.children[info.name] = mkDir({});
+          return { text: '' };
+        }
+
+        case 'cp': {
+          if (posArgs.length < 2) return { text: 'cp: missing destination file operand', cls: 'text-rose-400' };
+          const src = getNode(posArgs[0]);
+          if (!src) return { text: 'cp: cannot stat \'' + posArgs[0] + '\'', cls: 'text-rose-400' };
+          const dst = getParentAndName(posArgs[1]);
+          if (!dst.parent || dst.parent.type !== 'dir') return { text: 'cp: cannot create \'' + posArgs[1] + '\'', cls: 'text-rose-400' };
+          dst.parent.children[dst.name] = JSON.parse(JSON.stringify(src));
+          return { text: '' };
+        }
+
+        case 'mv': {
+          if (posArgs.length < 2) return { text: 'mv: missing destination file operand', cls: 'text-rose-400' };
+          const s = getParentAndName(posArgs[0]);
+          if (!s.parent || !s.parent.children[s.name]) return { text: 'mv: cannot stat \'' + posArgs[0] + '\'', cls: 'text-rose-400' };
+          const d = getParentAndName(posArgs[1]);
+          if (!d.parent || d.parent.type !== 'dir') return { text: 'mv: cannot move to \'' + posArgs[1] + '\'', cls: 'text-rose-400' };
+          d.parent.children[d.name] = s.parent.children[s.name];
+          delete s.parent.children[s.name];
+          return { text: '' };
+        }
+
+        case 'rm':
+        case 'rmdir': {
+          if (!posArgs[0]) return { text: cmd + ': missing operand', cls: 'text-rose-400' };
+          if (posArgs[0] === '*' || posArgs[0] === '/') {
+            runCollapsePrank(trimmed);
+            return { streamed: true };
+          }
+          const info = getParentAndName(posArgs[0]);
+          if (!info.parent || !info.parent.children[info.name]) return { text: cmd + ': cannot remove \'' + posArgs[0] + '\'', cls: 'text-rose-400' };
+          delete info.parent.children[info.name];
+          return { text: "removed '" + posArgs[0] + "'", cls: 'text-amber-300' };
+        }
+
+        case 'find':
+        case 'locate': {
+          const query = (posArgs[posArgs.length - 1] || '').replace(/\*/g, '').toLowerCase();
+          const res = [];
+          function search(node, p) {
+            if (node.type === 'dir') {
+              Object.keys(node.children).forEach((k) => {
+                const full = p === '/' ? '/' + k : p + '/' + k;
+                if (!query || full.toLowerCase().includes(query)) res.push(full);
+                search(node.children[k], full);
+              });
+            }
+          }
+          search(VFS, '/');
+          return { text: res.slice(0, 24).join('\n') || '(no matches)' };
+        }
+
+        case 'stat': {
+          const n = getNode(posArgs[0] || cwd);
+          if (!n) return { text: 'stat: cannot stat \'' + posArgs[0] + '\'', cls: 'text-rose-400' };
+          return { text: '  File: ' + (posArgs[0] || cwd) + '\n  Size: ' + n.size + '\tType: ' + n.type + '\nAccess: (' + n.perms + ')  Uid: (1000/ovov)' };
+        }
+
+        case 'file': {
+          const n = getNode(posArgs[0] || cwd);
+          if (!n) return { text: posArgs[0] + ': cannot open', cls: 'text-rose-400' };
+          return { text: (posArgs[0] || cwd) + ': ' + (n.type === 'dir' ? 'directory' : 'UTF-8 Unicode text') };
+        }
+
+        case 'ln':
+        case 'chmod':
+        case 'chown':
+        case 'tar':
+        case 'zip':
+        case 'unzip':
+        case 'gzip':
+          return { text: '[' + cmd + '] Operation completed successfully (0 errors).', cls: 'text-emerald-300' };
+
+        case 'du':
+          return { text: '4.0K\t./projects\n8.0K\t./scripts\n24K\t' + (posArgs[0] || '.') };
+
+        case 'echo':
+        case 'printf': {
+          const rawArg = trimmed.slice(cmd.length).trim().replace(/^["']|["']$/g, '');
+          const out = rawArg.replace(/\$(\w+)/g, (_, k) => envVars[k] || '').replace(/\\n/g, '\n');
+          return { text: out };
+        }
+
+        case 'grep': {
+          const pattern = posArgs[0];
+          if (!pattern) return { text: 'Usage: grep [-ivnc] PATTERN [FILE]', cls: 'text-amber-300' };
+          const r = readInputText(posArgs[1]);
+          if (r.err) return { text: r.err, cls: 'text-rose-400' };
+          const re = new RegExp(pattern, flags.includes('i') ? 'i' : '');
+          const invert = flags.includes('v');
+          const matched = [];
+          r.text.split('\n').forEach((line, idx) => {
+            const ok = re.test(line);
+            if (invert ? !ok : ok) matched.push(flags.includes('n') ? (idx + 1) + ':' + line : line);
+          });
+          if (flags.includes('c')) return { text: String(matched.length) };
+          return { text: matched.join('\n'), cls: 'text-emerald-300' };
+        }
+
+        case 'wc': {
+          const r = readInputText(posArgs[0]);
+          if (r.err) return { text: r.err, cls: 'text-rose-400' };
+          const lines = r.text.split('\n').length;
+          const words = r.text.trim() ? r.text.trim().split(/\s+/).length : 0;
+          const bytes = r.text.length;
+          if (flags.includes('l')) return { text: String(lines) };
+          if (flags.includes('w')) return { text: String(words) };
+          if (flags.includes('c')) return { text: String(bytes) };
+          return { text: lines + '  ' + words + '  ' + bytes + ' ' + (posArgs[0] || '') };
+        }
+
+        case 'sort': {
+          const r = readInputText(posArgs[0]);
+          if (r.err) return { text: r.err, cls: 'text-rose-400' };
+          const arr = r.text.split('\n');
+          if (flags.includes('n')) arr.sort((a, b) => parseFloat(a) - parseFloat(b));
+          else arr.sort();
+          if (flags.includes('r')) arr.reverse();
+          return { text: arr.join('\n') };
+        }
+
+        case 'uniq': {
+          const r = readInputText(posArgs[0]);
+          if (r.err) return { text: r.err, cls: 'text-rose-400' };
+          return { text: Array.from(new Set(r.text.split('\n'))).join('\n') };
+        }
+
+        case 'rev': {
+          const r = readInputText(posArgs[0]);
+          if (r.err) return { text: r.err, cls: 'text-rose-400' };
+          return { text: r.text.split('\n').map((l) => l.split('').reverse().join('')).join('\n') };
+        }
+
+        case 'tr':
+        case 'cut':
+        case 'awk':
+        case 'sed':
+        case 'xargs':
+        case 'tee': {
+          const r = readInputText(posArgs[posArgs.length - 1] && getNode(posArgs[posArgs.length - 1]) ? posArgs[posArgs.length - 1] : null);
+          return r.err ? { text: r.err, cls: 'text-rose-400' } : { text: r.text };
+        }
+
+        case 'diff':
+          return { text: posArgs.length >= 2 ? 'Compared ' + posArgs[0] + ' and ' + posArgs[1] + ' (0 critical diffs).' : 'Usage: diff FILE1 FILE2' };
+
+        case 'base64': {
+          const r = readInputText(posArgs[0]);
+          if (r.err) return { text: r.err, cls: 'text-rose-400' };
+          try {
+            return { text: flags.includes('d') ? atob(r.text.trim()) : btoa(unescape(encodeURIComponent(r.text))) };
+          } catch (e) {
+            return { text: 'base64: invalid input', cls: 'text-rose-400' };
+          }
+        }
+
+        case 'md5sum':
+        case 'sha256sum': {
+          const r = readInputText(posArgs[0]);
+          if (r.err) return { text: r.err, cls: 'text-rose-400' };
+          return { text: simpleHash(r.text, cmd === 'md5sum' ? 32 : 64) + '  ' + (posArgs[0] || '-') };
+        }
+
+        case 'jq': {
+          const r = readInputText(posArgs[posArgs.length - 1] === '.' ? null : posArgs[posArgs.length - 1]);
+          if (r.err) return { text: r.err, cls: 'text-rose-400' };
+          try { return { text: JSON.stringify(JSON.parse(r.text), null, 2), cls: 'text-cyan-300' }; }
+          catch (e) { return { text: 'jq: parse error: Invalid JSON', cls: 'text-rose-400' }; }
+        }
+
+        case 'vi':
+        case 'vim':
+        case 'nano':
+          return { text: '⚠️ 警告：一旦进入 ' + cmd.toUpperCase() + ' 可能再也出不来了！已为你自动按下 :q! 紧急逃生。', cls: 'text-amber-300' };
+
+        case 'uname':
+          return { text: flags.includes('a') ? 'Linux ovov-core 6.8.0-ovov #1 SMP PREEMPT_DYNAMIC Dec 14 2026 x86_64 GNU/Linux' : 'Linux' };
+        case 'hostname': return { text: 'ovov-core' };
+        case 'whoami': return { text: 'ovov (Ovov Here! · github.com/ovovco)', cls: 'text-sky-300' };
+        case 'id': return { text: 'uid=1000(ovov) gid=1000(ovov) groups=1000(ovov),27(sudo),999(docker)' };
+        case 'who':
+        case 'w': return { text: 'ovov     pts/0    10.0.0.88    18:00    0.00s  threejs-3d-homepage' };
+        case 'last': return { text: 'ovov     pts/0    10.0.0.88    Mon Dec 14 18:00   still logged in' };
+        case 'uptime': return { text: ' ' + new Date().toTimeString().slice(0, 8) + ' up 4 days, 9:04,  1 user,  load average: 0.18, 0.24, 0.19' };
+        case 'date': return { text: new Date().toString() };
+
+        case 'cal': {
+          const now = new Date();
+          const y = now.getFullYear();
+          const m = now.getMonth();
+          const today = now.getDate();
+          const firstDay = new Date(y, m, 1).getDay();
+          const daysInMonth = new Date(y, m + 1, 0).getDate();
+          let out = '     ' + y + '年 ' + (m + 1) + '月\nSu Mo Tu We Th Fr Sa\n' + '   '.repeat(firstDay);
+          for (let d = 1; d <= daysInMonth; d++) {
+            const s = String(d).padStart(2, ' ');
+            out += (d === today ? '<span class="bg-emerald-400 text-slate-950 font-bold rounded px-0.5">' + s + '</span>' : s) + ((firstDay + d) % 7 === 0 ? '\n' : ' ');
+          }
+          return { html: '<pre class="font-mono-code text-[11px] leading-snug text-sky-200">' + out + '</pre>' };
+        }
+
+        case 'df':
+          return { text: 'Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p1  512G   84G  428G  17% /\ntmpfs            16G  1.2M   16G   1% /tmp\novov-vfs        9.6G  2.4G  7.2G  25% /home/ovov' };
+        case 'free':
+          return { text: '               total        used        free      shared  buff/cache   available\nMem:            32Gi       4.2Gi        21Gi       128Mi       6.8Gi        26Gi\nSwap:          8.0Gi          0B       8.0Gi' };
+        case 'lscpu': return { text: 'Architecture: x86_64\nModel name: Ovov Quantum Core i9-2026 @ 5.80GHz\nCPU(s): 16\nGPU: WebGL2 + UnrealBloomPass HDR' };
+        case 'lsblk': return { text: 'NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS\nnvme0n1     259:0    0   512G  0 disk\n└─nvme0n1p1 259:1    0   512G  0 part /' };
+        case 'lspci': return { text: '00:00.0 Host bridge: Ovov Cyber Chipset\n01:00.0 VGA controller: WebGL2 9600-Particle Engine' };
+        case 'lsusb': return { text: 'Bus 001 Device 001: Linux Foundation 3.0 root hub\nBus 001 Device 002: Ovov Mechanical RGB Keyboard' };
+        case 'dmesg':
+        case 'journalctl': return { text: getNode('/var/log/syslog').content };
+        case 'vmstat':
+        case 'iostat': return { text: 'procs -----------memory---------- ---cpu----\n r  b   swpd   free   buff  cache  us sy id\n 2  0      0 21450M  612M  6200M   4  1 95' };
+        case 'env': return { text: Object.entries(envVars).map(([k, v]) => k + '=' + v).join('\n') };
+        case 'export': {
+          const kv = (posArgs[0] || '').split('=');
+          if (kv.length === 2) { envVars[kv[0]] = kv[1]; return { text: '' }; }
+          return { text: 'Usage: export KEY=VALUE' };
+        }
+        case 'ps': return { text: MOCK_PS.join('\n') };
+        case 'top':
+        case 'htop':
+          return {
+            html: '<pre class="text-[10.5px] leading-snug text-emerald-300">top - ' + new Date().toTimeString().slice(0, 8) + ' up 4 days, 1 user, load average: 0.18, 0.24, 0.19\nTasks: 42 total, 2 running, 40 sleeping | %Cpu(s): 4.2 us, 1.1 sy, 94.7 id</pre><pre class="text-[10.5px] leading-snug text-slate-200 mt-1">' + MOCK_PS.join('\n') + '</pre>'
+          };
+        case 'kill':
+        case 'killall': return { text: 'Signal SIGTERM sent to ' + (posArgs[0] || 'process') + ' (simulated).', cls: 'text-amber-300' };
+        case 'systemctl':
+        case 'service': return { text: '● ' + (posArgs[1] || 'ovov-webgl.service') + ' - Active: active (running)', cls: 'text-emerald-300' };
+        case 'crontab': return { text: '0 3 * * * /home/ovov/scripts/healthcheck.sh >/dev/null 2>&1' };
+        case 'history': return { text: cmdHistory.map((c, i) => String(i + 1).padStart(4) + '  ' + c).join('\n') };
+        case 'alias': return { text: "alias ll='ls -la'\nalias 404='ping 404'" };
+        case 'which':
+        case 'whereis': return { text: posArgs[0] ? '/usr/bin/' + posArgs[0] : 'Usage: which COMMAND' };
+
+        case 'ip':
+        case 'ifconfig':
+          if (posArgs[0] === 'r' || posArgs[0] === 'route') return { text: 'default via 10.0.0.254 dev eth0\n10.0.0.0/24 dev eth0 proto kernel src 10.0.0.88' };
+          return { text: '1: lo: <LOOPBACK,UP> inet 127.0.0.1/8\n2: eth0: <BROADCAST,MULTICAST,UP> inet 10.0.0.88/24' };
+
+        case 'ping': {
+          const host = posArgs[0] || 'ovovco.github.io';
+          if (host === '404' || host.includes('404')) {
+            return {
+              html: [
+                '<div>PING /404.html: 64 bytes sent...</div>',
+                '<div class="text-cyan-400"> 1  SW-CORE-01   MAC miss -> 转发给路由器</div>',
+                '<div class="text-amber-400"> 2  RTR-EDGE-01  No route to host (跳数 ∞)</div>',
+                '<div class="text-rose-400"> 3  FW-SEC-404   DENY 404 (走错路了！) -> <a href="./404.html" class="underline font-semibold hover:text-rose-300">点击传送至 3D 404 现场</a></div>'
+              ].join('')
+            };
+          }
+          printCLI('PING ' + escapeHtml(host) + ' (185.199.108.153) 56(84) bytes of data.', 'text-sky-300');
+          let seq = 0;
+          const iv = setInterval(() => {
+            seq++;
+            const rtt = (1.2 + Math.random() * 2.4).toFixed(2);
+            printCLI('64 bytes from ' + escapeHtml(host) + ': icmp_seq=' + seq + ' ttl=64 time=' + rtt + ' ms', 'text-emerald-300');
+            if (seq >= 4) {
+              clearInterval(iv);
+              printCLI('--- ' + escapeHtml(host) + ' ping statistics --- 4 transmitted, 4 received, 0% loss', 'text-slate-400');
+            }
+          }, 420);
+          activeStreamTimers.push(iv);
+          return { streamed: true };
+        }
+
+        case 'traceroute':
+        case 'mtr':
+          return { text: 'traceroute to ' + (posArgs[0] || 'github.com') + ', 30 hops max\n 1  sw-core-01 (10.0.0.1)    0.42 ms\n 2  rtr-edge-01 (10.0.0.254) 1.18 ms\n 3  ' + (posArgs[0] || 'github.com') + ' (185.199.108.153) 12.8 ms', cls: 'text-cyan-300' };
+
+        case 'ss':
+        case 'netstat':
+          return { text: 'Proto State  Local Address:Port  Process\ntcp   LISTEN 0.0.0.0:443         nginx (712)\ntcp   LISTEN 0.0.0.0:22          sshd (892)\ntcp   LISTEN 127.0.0.1:9600      webgl2 (1024)' };
+
+        case 'dig':
+        case 'nslookup':
+        case 'host':
+          return { text: (posArgs[0] || 'ovovco.github.io') + ' has address 185.199.108.153 (Query time: 3 msec)' };
+        case 'whois': return { text: 'Domain: ' + (posArgs[0] || 'OVOVCO.GITHUB.IO').toUpperCase() + ' | Status: ACTIVE (GitHub Pages)' };
+        case 'curl':
+        case 'wget': return { text: 'HTTP/2 200 OK\nserver: ovov-nginx/2026\nx-particles: 9600\nx-powered-by: Three.js + UnrealBloomPass', cls: 'text-emerald-300' };
+        case 'arp': return { text: 'sw-core-01 (10.0.0.1) at 00:1a:2b:3c:4d:01\nrtr-edge-01 (10.0.0.254) at 00:1a:2b:3c:4d:fe\nfw-sec-404 (10.0.0.40) at de:ad:be:ef:04:04' };
+        case 'route': return { text: 'Destination  Gateway     Genmask        Iface\n0.0.0.0      10.0.0.254  0.0.0.0        eth0\n10.0.0.0     0.0.0.0     255.255.255.0  eth0' };
+        case 'iptables': return { text: 'Chain INPUT (policy ACCEPT)\nACCEPT tcp -- dpt:443\nDROP   tcp -- /* ACL #404 走错路了 */', cls: 'text-amber-300' };
+        case 'ufw': return { text: 'Status: active\n443/tcp ALLOW Anywhere\n22/tcp  LIMIT 10.0.0.0/24', cls: 'text-emerald-300' };
+        case 'ssh':
+        case 'scp':
+        case 'rsync':
+        case 'nmap':
+        case 'nc': return { text: '[' + cmd + '] Target ' + (posArgs[0] || '10.0.0.254') + ': port 443/tcp open https', cls: 'text-sky-300' };
+
+        case 'tcpdump': {
+          printCLI('tcpdump: listening on eth0 [按 Ctrl+C 中断]', 'text-amber-300');
+          let count = 0;
+          const samples = [
+            'IP 10.0.0.88.54312 > 185.199.108.153.443: Flags [P.], length 127',
+            'IP 185.199.108.153.443 > 10.0.0.88.54312: Flags [.], ack 128',
+            'ARP, Request who-has 10.0.0.254 tell 10.0.0.88',
+            'IP 203.0.113.88.49102 > 10.0.0.40.443: Flags [S] (FW-404 DROPPED)'
+          ];
+          const iv = setInterval(() => {
+            const ts = new Date().toTimeString().slice(0, 8);
+            printCLI(ts + ' ' + samples[count % samples.length], 'text-cyan-300');
+            count++;
+            if (count >= 6) { clearInterval(iv); printCLI('6 packets captured, 0 dropped by kernel', 'text-slate-400'); }
+          }, 420);
+          activeStreamTimers.push(iv);
+          return { streamed: true };
+        }
+
+        case 'git': {
+          const sub = posArgs[0] || 'status';
+          if (sub === 'log') return { text: 'commit 9a8f2c1 (HEAD -> main) Rebuild bug-free 3D Homepage + 70+ Linux CLI\ncommit 4e1b7d0 Add 3D Network Topology 404 page', cls: 'text-amber-300' };
+          if (sub === 'branch') return { text: '* main\n  feat/3d-particles', cls: 'text-emerald-300' };
+          return { text: "On branch main\nnothing to commit, working tree clean", cls: 'text-emerald-300' };
+        }
+        case 'docker':
+          return { text: posArgs[0] === 'images' ? 'REPOSITORY        TAG   SIZE\novov/homepage-3d  2026  42MB' : 'CONTAINER ID  IMAGE             STATUS     PORTS\n9a8f2c1d4e1b  ovov/homepage-3d  Up 4 days  443/tcp' };
+        case 'kubectl': return { text: 'NAME                         READY  STATUS   AGE\novov-3d-web-7d9f8c6b4-x9k2p  1/1    Running  4d', cls: 'text-sky-300' };
+        case 'nginx': return { text: 'nginx: configuration file /etc/nginx/nginx.conf test is successful', cls: 'text-emerald-300' };
+        case 'apt':
+        case 'yum':
+        case 'dnf':
+        case 'brew': return { text: '[' + cmd + '] All packages are up to date (OvovOS 2026 LTS).', cls: 'text-emerald-300' };
+        case 'python3': return { text: 'Python 3.12.4 on OvovOS' };
+        case 'node': return { text: 'v22.4.0 (Three.js r160 ESM)' };
+        case 'sudo': return { text: 'ovovco is not in the sudoers file... 不过看你是站长，给你颁一张“荣誉 Root 体验卡”！🪪', cls: 'text-amber-300' };
+
+        case 'morph': {
+          const m = posArgs[0] === 'core' ? 'infinity' : posArgs[0];
+          if (formations[m]) {
+            setMorphMode(m);
+            return { text: '3D 粒子形态已切换 -> ' + MODE_NAMES[m], cls: 'text-emerald-300' };
+          }
+          return { text: '用法: morph ring | globe | ovov | infinity', cls: 'text-amber-300' };
+        }
+        case 'theme':
+          if (THEMES[posArgs[0]]) {
+            setTheme(posArgs[0]);
+            return { text: '视觉主题已切换 -> ' + THEMES[posArgs[0]].label, cls: 'text-emerald-300' };
+          }
+          return { text: '用法: theme aurora | matrix | cyber', cls: 'text-amber-300' };
+        case 'force':
+          if (posArgs[0] === 'repel' || posArgs[0] === 'attract') {
+            setForceMode(posArgs[0]);
+            return { text: '鼠标力场已切换 -> ' + (posArgs[0] === 'repel' ? '排斥波' : '引力场'), cls: 'text-sky-300' };
+          }
+          return { text: '用法: force repel | attract', cls: 'text-amber-300' };
+        case 'rotate':
+          if (posArgs[0] === 'on' || posArgs[0] === 'off') {
+            controls.autoRotate = posArgs[0] === 'on';
+            btnAutoRotate.classList.toggle('active', controls.autoRotate);
+            return { text: '自动旋转已' + (controls.autoRotate ? '开启' : '关闭'), cls: 'text-sky-300' };
+          }
+          return { text: '用法: rotate on | off', cls: 'text-amber-300' };
+        case 'boom':
+          triggerSupernova(0.48);
+          return { text: '💥 超新星粒子爆发已触发！', cls: 'text-rose-400' };
+        case 'reset':
+          targetCorePos.set(0, 0, 0);
+          gravityMode = false;
+          isResetting = true;
+          return { text: '🎯 视角与 3D 核心位置已重置。', cls: 'text-sky-300' };
+        case 'home':
+          window.location.href = '/';
+          return { text: '正在返回主页...', cls: 'text-emerald-300' };
+        case '404':
+          window.location.href = './404.html';
+          return { text: '正在传送至 3D 404 现场...', cls: 'text-amber-300' };
+
+        case 'neofetch':
+        case 'fastfetch': {
+          const neoLines = [
+            '  ██████╗ ██╗   ██╗ ██████╗ ██╗   ██╗   ovov@core',
+            ' ██╔═══██╗██║   ██║██╔═══██╗██║   ██║   ------------------------',
+            ' ██║   ██║██║   ██║██║   ██║██║   ██║   OS: OvovOS 2026.12 LTS',
+            ' ██║   ██║╚██╗ ██╔╝██║   ██║╚██╗ ██╔╝   GPU: WebGL2 + 9,600 GLSL Shaders',
+            ' ╚██████╔╝ ╚████╔╝ ╚██████╔╝ ╚████╔╝    Network: Switch + Router + FW-404',
+            '  ╚═════╝   ╚═══╝   ╚═════╝   ╚═══╝     Coffee Level: 99%'
+          ];
+          return { text: neoLines.join('\n'), cls: 'text-sky-300' };
+        }
+
+        case 'hack':
+          runHackPrank(posArgs[0] || 'NASA');
+          return { streamed: true };
+        case 'sl':
+          runTrainAnimation();
+          return { streamed: true };
+        case 'disco':
+          discoEndTime = clock.getElapsedTime() + 8.0;
+          return { text: '🪩 DISCO PARTY MODE ACTIVATED! 霓虹粒子开启 8 秒狂欢蹦迪！', cls: 'text-fuchsia-300 font-semibold' };
+        case 'barrel':
+          barrelRollProgress = 0;
+          return { text: '🌀 Do a barrel roll! 坐稳了，360° 空中翻滚启动！', cls: 'text-sky-300' };
+        case 'gravity':
+          gravityMode = !gravityMode;
+          return { text: gravityMode ? '🪐 重力引擎已开启：粒子开始自由落体弹跳！' : '✨ 反重力已恢复：粒子重新悬浮聚合！', cls: 'text-amber-300' };
+        case 'cowsay': {
+          const msg = posArgs.join(' ') || '别乱敲 rm -rf，小心心脏受不了！';
+          const border = '-'.repeat(Math.min(34, msg.length * 2 + 2));
+          const cowLines = [
+            ' ' + border,
+            '< ' + msg + ' >',
+            ' ' + border,
+            '        \\   ^__^',
+            '         \\  (oo)\\_______',
+            '            (__)\\       )\\/\\',
+            '                ||----w |',
+            '                ||     ||'
+          ];
+          return { text: cowLines.join('\n'), cls: 'text-cyan-300' };
+        }
+        case 'coffee': {
+          const coffeeLines = [
+            '    ( (',
+            '     ) )',
+            '  ........',
+            "  |      |]   HTTP 418 I'm a teapot",
+            '  \\      /    咖啡机正在给路由器续命...',
+            "   `----'"
+          ];
+          return { text: coffeeLines.join('\n'), cls: 'text-amber-300' };
+        }
+        case 'clear':
+          cliOutput.innerHTML = '';
+          return { streamed: true };
+        case 'exit':
+        case 'quit':
+          closeCLI();
+          return { streamed: true };
+
+        default:
+          return { text: 'bash: ' + cmd + ': command not found (输入 help 查看 70+ 可用命令)', cls: 'text-rose-400' };
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 8.5 命令行解析器：支持串行 (; / &&) 与管道 (|)
+    // ---------------------------------------------------------
+    function executeLine(raw) {
       const trimmed = raw.trim();
       if (!trimmed) return;
 
       cmdHistory.push(trimmed);
       historyIdx = cmdHistory.length;
-      printCLI(`<span class="text-emerald-400">ovov@homepage:~$</span> ${trimmed}`, 'text-white');
+      printCLI('<span class="text-emerald-400">' + escapeHtml(cliPromptEl.textContent) + '</span> ' + escapeHtml(trimmed), 'text-white');
 
-      // 检测高危命令 -> 触发网页崩塌整蛊
-      const highRiskRegex = /^(sudo\s+)?(rm\s+-[a-z]*r[a-z]*f|rm\s+-[a-z]*f[a-z]*r|rm\s+-rf|format\s+c:|drop\s+(database|table)|del\s+\/f|shutdown\s+-h)/i;
-      if (highRiskRegex.test(trimmed)) {
+      if (/:\(\)\s*\{\s*:\|:\s*&\s*\}\s*;\s*:/.test(trimmed)) {
         runCollapsePrank(trimmed);
         return;
       }
 
-      const lower = trimmed.toLowerCase();
-      const parts = lower.split(/\s+/);
-      const cmd = parts[0];
-      const arg = parts[1];
-      const restText = trimmed.slice(cmd.length).trim();
+      const seqParts = trimmed.split(/\s*(?:&&|;)\s*/).filter(Boolean);
+      for (let s = 0; s < seqParts.length; s++) {
+        const pipeParts = seqParts[s].split(/\s*\|\s*/).filter(Boolean);
+        let pipeStdin = null;
+        let lastRes = null;
 
-      switch (cmd) {
-        case 'help':
-          printCLI(`
-            <div class="text-sky-300 font-semibold mb-1">=== 3D 场景控制 ===</div>
-            <div>  <span class="text-amber-300">morph [ring|globe|ovov|infinity]</span> - 切换 3D 粒子形态</div>
-            <div>  <span class="text-amber-300">theme [aurora|matrix|cyber]</span>      - 切换星云主题配色</div>
-            <div>  <span class="text-amber-300">force [repel|attract]</span>            - 切换鼠标排斥 / 引力场</div>
-            <div>  <span class="text-amber-300">boom / gravity / reset</span>           - 粒子爆发 / 重力开关 / 重置视角</div>
-            <div class="text-emerald-300 font-semibold mt-2 mb-1">=== 趣味彩蛋命令 ===</div>
-            <div>  <span class="text-rose-400">rm -rf *</span>          - ⚠️ 高能警告！千万别手滑输入</div>
-            <div>  <span class="text-amber-300">neofetch</span>          - 查看 OvovOS 系统配置信息</div>
-            <div>  <span class="text-amber-300">hack [target]</span>     - 好莱坞式假黑客入侵演出</div>
-            <div>  <span class="text-amber-300">sl</span>                - 经典 Linux 蒸汽小火车彩蛋</div>
-            <div>  <span class="text-amber-300">disco / barrel</span>    - 8秒霓虹蹦迪 / 镜头360°翻滚</div>
-            <div>  <span class="text-amber-300">cowsay [文字]</span>     - 召唤 ASCII 小牛说话</div>
-            <div>  <span class="text-amber-300">coffee / sudo</span>     - 咖啡机 418 / 荣誉 Root 卡</div>
-            <div>  <span class="text-amber-300">ping 404 / 404</span>    - 追踪并直达 3D 网络 404 彩蛋页</div>
-            <div>  <span class="text-slate-400">whoami / ls / cat README.md / date / clear / exit</span></div>
-          `);
-          break;
-
-        case 'neofetch':
-          printCLI(`<pre class="text-[10.5px] leading-snug text-sky-300 my-1">
-  ██████╗ ██╗   ██╗ ██████╗ ██╗   ██╗   <span class="text-emerald-300 font-bold">ovov@homepage</span>
- ██╔═══██╗██║   ██║██╔═══██╗██║   ██║   <span class="text-slate-500">------------------------</span>
- ██║   ██║██║   ██║██║   ██║██║   ██║   <span class="text-amber-300">OS:</span> OvovOS 2026 LTS
- ██║   ██║╚██╗ ██╔╝██║   ██║╚██╗ ██╔╝   <span class="text-amber-300">GPU:</span> WebGL2 + 9,600 GLSL Shaders
- ╚██████╔╝ ╚████╔╝ ╚██████╔╝ ╚████╔╝    <span class="text-amber-300">Network:</span> Switch + Router + FW-404
-  ╚═════╝   ╚═══╝   ╚═════╝   ╚═══╝     <span class="text-amber-300">Coffee Level:</span> 99% ☕</pre>`);
-          break;
-
-        case 'hack':
-          runHackPrank(arg || 'NASA');
-          break;
-
-        case 'sl':
-          runTrainAnimation();
-          break;
-
-        case 'disco':
-        case 'party':
-          discoEndTime = clock.getElapsedTime() + 8.0;
-          printCLI('🪩 DISCO PARTY MODE ACTIVATED! 霓虹粒子开启 8 秒狂欢蹦迪！', 'text-fuchsia-300 font-semibold');
-          break;
-
-        case 'barrel':
-        case 'flip':
-          barrelRollProgress = 0;
-          printCLI('🌀 Do a barrel roll! 坐稳了，360° 空中翻滚启动！', 'text-sky-300');
-          break;
-
-        case 'gravity':
-          gravityMode = !gravityMode;
-          printCLI(gravityMode ? '🪐 重力引擎已开启：粒子开始自由落体弹跳！' : '✨ 反重力已恢复：粒子重新悬浮聚合！', 'text-amber-300');
-          break;
-
-        case 'cowsay': {
-          const msg = restText || '别乱敲 rm -rf，小心心脏受不了！';
-          const border = '-'.repeat(Math.min(34, msg.length * 2 + 2));
-          printCLI(`<pre class="text-cyan-300 text-[11px] leading-tight my-1">
- ${border}
-< ${msg} >
- ${border}
-        \\   ^__^
-         \\  (oo)\\_______
-            (__)\\       )\\/\\
-                ||----w |
-                ||     ||</pre>`);
-          break;
+        for (let i = 0; i < pipeParts.length; i++) {
+          lastRes = runSingleCommand(pipeParts[i], pipeStdin);
+          if (lastRes.streamed) break;
+          pipeStdin = lastRes.text !== undefined ? lastRes.text : '';
         }
 
-        case 'coffee':
-        case 'brew':
-          printCLI(`<pre class="text-amber-300 text-[11px] leading-tight my-1">
-    ( (
-     ) )
-  ........
-  |      |]   HTTP 418 I'm a teapot
-  \\      /    咖啡机正在给路由器续命...
-   \`----'</pre>`);
-          break;
-
-        case 'sudo':
-          printCLI('ovovco is not in the sudoers file. This incident will be reported... 不过看你是站长，给你颁一张“荣誉 Root 体验卡”！🪪', 'text-amber-300');
-          break;
-
-        case '404':
-        case 'ping':
-          if (cmd === '404' || arg === '404') {
-            printCLI('PING /404.html: 64 bytes sent...', 'text-slate-300');
-            printCLI(' 1  SW-CORE-01   MAC miss -> 转发给路由器', 'text-cyan-400');
-            printCLI(' 2  RTR-EDGE-01  No route to host (跳数 ∞)', 'text-amber-400');
-            printCLI(' 3  FW-SEC-404   DENY 404 (走错路了！) -> <a href="./404.html" class="underline text-rose-400 hover:text-rose-300 font-semibold">点击传送至 3D 404 现场</a>', 'text-rose-400');
-          } else {
-            printCLI(`PING ${arg || 'ovovco.github.io'}: 64 bytes, ttl=64, time=0.38ms (OK)`, 'text-emerald-400');
-          }
-          break;
-
-        case 'whoami':
-          printCLI('ovovco (Ovov Here!) — 网络工程 · 创意前端 · 3D WebGL 探索者', 'text-sky-300');
-          break;
-
-        case 'ls':
-          printCLI('index.html   404.html   README.md   LICENSE   assets/', 'text-sky-200');
-          break;
-
-        case 'cat':
-          if (arg && arg.includes('readme')) {
-            printCLI('# homepage — ovovco 的 3D 交互个人主页，支持 9,600 GLSL 粒子变形、HDR 泛光与极客 CLI 彩蛋。', 'text-slate-300');
-          } else {
-            printCLI(`cat: ${arg || ''}: 没有那个文件，试试 cat README.md`, 'text-rose-400');
-          }
-          break;
-
-        case 'date':
-          printCLI(new Date().toString(), 'text-slate-300');
-          break;
-
-        case 'morph':
-          if (formations[arg]) {
-            setMorphMode(arg);
-            printCLI(`3D 粒子形态已切换 -> ${MODE_NAMES[arg]}`, 'text-emerald-300');
-          } else {
-            printCLI('用法: morph ring | globe | ovov | infinity', 'text-amber-300');
-          }
-          break;
-
-        case 'theme':
-          if (THEMES[arg]) {
-            setTheme(arg);
-            printCLI(`视觉主题已切换 -> ${THEMES[arg].label}`, 'text-emerald-300');
-          } else {
-            printCLI('用法: theme aurora | matrix | cyber', 'text-amber-300');
-          }
-          break;
-
-        case 'force':
-          if (arg === 'repel' || arg === 'attract') {
-            setForceMode(arg);
-            printCLI(`鼠标力场已切换 -> ${arg === 'repel' ? '排斥波' : '引力漩涡'}`, 'text-sky-300');
-          } else {
-            printCLI('用法: force repel | attract', 'text-amber-300');
-          }
-          break;
-
-        case 'boom':
-          triggerSupernova(0.48);
-          printCLI('💥 超新星粒子爆发已触发！', 'text-rose-400');
-          break;
-
-        case 'reset':
-          targetCorePos.set(0, 0, 0);
-          gravityMode = false;
-          isResetting = true;
-          printCLI('🎯 视角与 3D 核心位置已重置。', 'text-sky-300');
-          break;
-
-        case 'clear':
-          cliOutput.innerHTML = '';
-          break;
-
-        case 'exit':
-          closeCLI();
-          break;
-
-        default:
-          printCLI(`bash: ${cmd}: command not found (输入 help 查看可用命令)`, 'text-rose-400');
+        if (lastRes && !lastRes.streamed) {
+          if (lastRes.html) printCLI(lastRes.html, lastRes.cls || 'text-slate-200');
+          else if (lastRes.text) printPre(lastRes.text, lastRes.cls || 'text-slate-200');
+        }
       }
     }
 
@@ -2454,7 +2217,7 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
       e.preventDefault();
       const val = cliInput.value;
       cliInput.value = '';
-      executeCommand(val);
+      executeLine(val);
     });
 
     // =========================================================
@@ -2466,9 +2229,11 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      composer.setSize(w, h);
-      bloomPass.setSize(w, h);
-      particleUniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+      if (usePostProcessing && composer && bloomPass) {
+        composer.setSize(w, h);
+        bloomPass.setSize(w, h);
+      }
+      particleUniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
     });
 
     // =========================================================
@@ -2477,11 +2242,23 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
     const clock = new THREE.Clock();
     const camDir = new THREE.Vector3();
     const discoColor = new THREE.Color();
+    let fpsFrames = 0;
+    let fpsLastTime = performance.now();
 
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
+
+      // 实时 FPS 刷新
+      fpsFrames++;
+      const nowMs = performance.now();
+      if (nowMs - fpsLastTime >= 600) {
+        const fps = Math.round((fpsFrames * 1000) / (nowMs - fpsLastTime));
+        hudFpsEl.textContent = fps + ' FPS';
+        fpsFrames = 0;
+        fpsLastTime = nowMs;
+      }
 
       particleUniforms.uTime.value = elapsed;
 
@@ -2498,11 +2275,11 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
         particleUniforms.uColor2.value.copy(discoColor);
         discoColor.setHSL((hue + 0.66) % 1, 0.95, 0.58);
         particleUniforms.uColor3.value.copy(discoColor);
-        bloomPass.strength = 1.15 + Math.sin(elapsed * 14) * 0.35;
+        if (bloomPass) bloomPass.strength = 1.15 + Math.sin(elapsed * 14) * 0.35;
         coreGroup.rotation.y += dt * 2.2;
       } else if (discoEndTime > 0) {
         discoEndTime = 0;
-        bloomPass.strength = 0.86;
+        if (bloomPass) bloomPass.strength = 0.86;
         setTheme(currentTheme);
       }
 
@@ -2527,19 +2304,16 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
         const ix = i * 3;
 
         if (collapsePhase === 2) {
-          // 高危指令崩塌：失去凝聚力，重重力坠落并散开
           velocities[ix + 1] -= 0.022;
           velocities[ix] += (Math.random() - 0.5) * 0.008;
           velocities[ix + 2] += (Math.random() - 0.5) * 0.008;
         } else if (gravityMode) {
-          // 趣味重力开关：自由落体并在 y = -4.2 地面弹跳
           velocities[ix + 1] -= 0.015;
           if (positions[ix + 1] < -4.2) {
             positions[ix + 1] = -4.2;
             velocities[ix + 1] = Math.abs(velocities[ix + 1]) * 0.72 + Math.random() * 0.04;
           }
         } else {
-          // 正常弹性变形插值
           let tx = targetArr[ix];
           let ty = targetArr[ix + 1];
           let tz = targetArr[ix + 2];
@@ -2636,7 +2410,11 @@ MiB Mem :  32768.0 total,  21450.2 free,   4302.1 used,   7015.7 buff/cache</pre
         camera.rotation.z += (0.28 - camera.rotation.z) * 0.06;
       }
 
-      composer.render();
+      if (usePostProcessing && composer) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
     }
 
     window.addEventListener('load', () => {
