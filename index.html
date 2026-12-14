@@ -6,7 +6,7 @@
   <title>Ovov Here! | 3D 交互个人主页</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
 
     * {
       box-sizing: border-box;
@@ -19,8 +19,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 45%, #07142e 0%, #030712 85%);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 42%, #0a1a3d 0%, #050a18 85%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       color: #e2e8f0;
       user-select: none;
     }
@@ -33,6 +33,7 @@
       z-index: 1;
       touch-action: none;
       cursor: grab;
+      transition: filter 0.3s ease;
     }
 
     #canvas-container:active {
@@ -44,22 +45,129 @@
 
     /* 玻璃拟态面板 */
     .glass {
-      background: rgba(6, 13, 31, 0.62);
+      background: rgba(5, 11, 26, 0.66);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(56, 189, 248, 0.24);
+      border: 1px solid rgba(56, 189, 248, 0.25);
       box-shadow:
-        0 10px 32px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        0 10px 32px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .hero-glow {
       text-shadow:
         0 0 18px rgba(56, 189, 248, 0.55),
-        0 0 36px rgba(20, 151, 252, 0.35);
+        0 0 38px rgba(20, 151, 252, 0.35);
     }
 
-    /* 控制按钮 */
+    /* 可崩塌 UI 元素基础过渡（用于 rm -rf * 物理坠落与回弹） */
+    .collapsible-ui {
+      transition: transform 0.9s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.65s ease, filter 0.35s ease;
+      will-change: transform, opacity;
+    }
+
+    .collapsible-ui.ui-cracked {
+      border-color: rgba(239, 68, 68, 0.85) !important;
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.6), inset 0 0 14px rgba(239, 68, 68, 0.35) !important;
+      filter: hue-rotate(-35deg) contrast(1.25);
+    }
+
+    .collapsible-ui.ui-falling {
+      transition: transform 1.25s cubic-bezier(0.55, 0.055, 0.675, 0.19), opacity 1.1s ease !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* 剧烈抖动动画 */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-7px, 4px) rotate(-0.8deg); }
+      30% { transform: translate(8px, -5px) rotate(0.9deg); }
+      45% { transform: translate(-6px, -4px) rotate(-0.6deg); }
+      60% { transform: translate(6px, 5px) rotate(0.7deg); }
+      75% { transform: translate(-4px, 3px) rotate(-0.4deg); }
+    }
+
+    body.shaking {
+      animation: screenShake 0.18s infinite;
+    }
+
+    /* 红色警报与扫描线故障遮罩 */
+    #danger-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(circle at center, transparent 32%, rgba(220, 38, 38, 0.58) 100%),
+        repeating-linear-gradient(0deg, rgba(239, 68, 68, 0.09) 0px, rgba(239, 68, 68, 0.09) 2px, transparent 2px, transparent 5px);
+      transition: opacity 0.25s ease;
+    }
+
+    #danger-overlay.active {
+      opacity: 1;
+      animation: redFlash 0.32s infinite alternate;
+    }
+
+    @keyframes redFlash {
+      0% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
+
+    /* 全屏系统损毁故障遮罩 */
+    #destroyed-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(4, 6, 14, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    #destroyed-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes glitchSkew {
+      0%, 100% { transform: skewX(0deg); text-shadow: 3px 0 #ef4444, -3px 0 #38bdf8; }
+      25% { transform: skewX(8deg); text-shadow: -4px 0 #ef4444, 4px 0 #38bdf8; }
+      50% { transform: skewX(-6deg); text-shadow: 4px 2px #f97316, -4px -2px #a855f7; }
+      75% { transform: skewX(4deg); text-shadow: -2px 0 #ef4444, 2px 0 #38bdf8; }
+    }
+
+    .glitch-text {
+      animation: glitchSkew 0.22s infinite;
+    }
+
+    /* 整蛊恢复霓虹弹窗 */
+    #prank-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.75);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.35s ease;
+    }
+
+    #prank-toast.active {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 控制栏按钮 */
     .dock-btn {
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       cursor: pointer;
@@ -72,10 +180,10 @@
     }
 
     .dock-btn.active {
-      background: linear-gradient(135deg, rgba(20, 151, 252, 0.85), rgba(56, 189, 248, 0.78));
+      background: linear-gradient(135deg, rgba(20, 151, 252, 0.88), rgba(56, 189, 248, 0.8));
       border-color: rgba(186, 230, 253, 0.85);
       color: #ffffff;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.48);
     }
 
     .nav-btn {
@@ -90,10 +198,9 @@
       transform: translateY(-1px);
     }
 
-    /* 主题色点 */
     .theme-dot {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border-radius: 999px;
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -107,14 +214,14 @@
       box-shadow: 0 0 12px currentColor;
     }
 
-    /* CLI 终端抽屉动画 */
+    /* CLI 终端抽屉 */
     #cli-drawer {
-      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
       user-select: text;
     }
 
     #cli-drawer.cli-closed {
-      transform: translate(-50%, 120%);
+      transform: translate(-50%, 125%);
       opacity: 0;
       pointer-events: none;
     }
@@ -125,14 +232,15 @@
       pointer-events: auto;
     }
 
-    /* 弹窗动画 */
-    .modal-backdrop {
-      transition: opacity 0.25s ease;
+    .chip-btn {
+      transition: all 0.18s ease;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .modal-backdrop.hidden-modal {
-      opacity: 0;
-      pointer-events: none;
+    .chip-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.18);
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -151,65 +259,86 @@
 </head>
 <body>
 
-  <!-- 3D WebGL 渲染画布容器 -->
+  <!-- 3D WebGL 渲染画布 -->
   <div id="canvas-container"></div>
 
+  <!-- 红色警报与故障遮罩 -->
+  <div id="danger-overlay"></div>
+
+  <!-- 全屏系统损毁故障遮罩 -->
+  <div id="destroyed-overlay">
+    <div class="font-orbitron text-2xl sm:text-5xl font-black text-rose-500 glitch-text tracking-widest mb-4">
+      SYSTEM DESTROYED
+    </div>
+    <div class="font-mono-code text-sm sm:text-lg text-amber-300 tracking-wider">
+      删库跑路成功 (进度 100%) // KERNEL PANIC 0xDEADBEEF
+    </div>
+    <div class="font-mono-code text-xs text-slate-400 mt-3">
+      正在打包行李... 机票已出票...
+    </div>
+  </div>
+
+  <!-- 整蛊还原霓虹弹窗 -->
+  <div id="prank-toast" class="glass rounded-3xl px-7 py-6 sm:px-10 sm:py-8 text-center border-2 border-emerald-400/70 max-w-[90vw] shadow-[0_0_50px_rgba(16,185,129,0.45)]">
+    <div class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-sky-300 to-purple-300 mb-2">
+      😜 哈哈，逗你玩呢！
+    </div>
+    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-md mx-auto">
+      已从赛博时光机快照瞬间还原系统 — 差点以为真要提桶跑路了吧？
+    </p>
+  </div>
+
   <!-- =========================================================
-       顶部 HUD：左上角遥测 / 中央标题 / 右上角导航
+       顶部 HUD：左上角品牌 / 中央标题 / 右上角快捷导航与 CLI 按钮
        ========================================================= -->
   <header class="fixed top-3 sm:top-5 left-3 right-3 sm:left-5 sm:right-5 z-20 flex items-start justify-between gap-2 pointer-events-none">
-    <!-- 左上角：品牌与实时遥测 -->
-    <div class="glass rounded-2xl px-3.5 py-2.5 pointer-events-auto flex flex-col gap-1 min-w-[165px]">
+    <!-- 左上角：品牌徽章 -->
+    <div class="collapsible-ui glass rounded-2xl px-3.5 py-2.5 pointer-events-auto flex flex-col gap-0.5 min-w-[170px]">
       <div class="flex items-center gap-2">
         <span class="relative flex h-2.5 w-2.5">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
         </span>
-        <span class="font-orbitron text-xs sm:text-sm font-bold tracking-wider text-sky-100">OVOV // HOMEPAGE</span>
+        <span class="font-orbitron text-xs sm:text-sm font-bold tracking-wider text-sky-100">OVOV // PERSONAL WEB</span>
       </div>
-      <div class="font-mono-code text-[10px] sm:text-[11px] text-sky-300/75 flex items-center gap-2">
-        <span id="hud-particles">9,600 PTS</span>
+      <div class="font-mono-code text-[10px] sm:text-[11px] text-sky-300/80 flex items-center gap-2">
+        <span>ovovco.github.io</span>
         <span class="text-slate-600">|</span>
         <span id="hud-mode" class="text-sky-200">流体光环</span>
-      </div>
-      <div id="hud-coords" class="font-mono-code text-[10px] text-slate-400 hidden sm:block">
-        POS: 0.0, 0.0, 0.0
       </div>
     </div>
 
     <!-- 中央：极简科幻主标题 -->
-    <div class="hidden md:flex flex-col items-center text-center mt-1 pointer-events-none">
-      <h1 id="hero-title" class="font-orbitron text-2xl lg:text-3xl font-extrabold tracking-[0.18em] text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-blue-400 to-purple-400 hero-glow">
+    <div class="collapsible-ui hidden md:flex flex-col items-center text-center mt-1 pointer-events-none">
+      <h1 class="font-orbitron text-2xl lg:text-3xl font-extrabold tracking-[0.18em] text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-blue-400 to-purple-400 hero-glow">
         Ovov Here!
       </h1>
-      <p id="hero-subtitle" class="font-mono-code text-[11px] tracking-[0.22em] text-sky-300/65 mt-1 uppercase">
-        INTERACTIVE 3D NEBULA &amp; NETWORK SPACE
+      <p class="font-mono-code text-[10.5px] tracking-[0.22em] text-sky-300/65 mt-1 uppercase">
+        9,600 GLSL PARTICLES · INTERACTIVE 3D SPACE
       </p>
     </div>
 
-    <!-- 右上角：导航按钮 -->
-    <nav class="glass rounded-2xl p-1.5 pointer-events-auto flex items-center gap-1 sm:gap-1.5 flex-wrap justify-end">
-      <button id="nav-about" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-medium text-sky-100 border border-transparent">
-        关于我
-      </button>
-      <button id="nav-projects" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-medium text-sky-100 border border-transparent">
-        项目
-      </button>
-      <a id="nav-github" href="https://github.com/ovovco" target="_blank" rel="noopener noreferrer" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-medium text-sky-100 border border-transparent hidden sm:inline-flex items-center gap-1">
-        GitHub
+    <!-- 右上角：GitHub / 404 / 终端 CLI -->
+    <nav class="collapsible-ui glass rounded-2xl p-1.5 pointer-events-auto flex items-center gap-1.5 flex-wrap justify-end">
+      <a href="https://github.com/ovovco" target="_blank" rel="noopener noreferrer" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-medium text-sky-100 border border-transparent hidden sm:inline-flex items-center gap-1">
+        GitHub @ovovco
       </a>
       <a href="./404.html" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-medium text-amber-300 border border-amber-400/25 hidden sm:inline-flex items-center gap-1">
-        404 彩蛋
+        404 彩蛋页
       </a>
-      <button id="nav-cli" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-mono-code font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-400/35 flex items-center gap-1">
+      <button id="btn-cli-toggle" class="nav-btn relative px-3 py-1.5 sm:px-3.5 rounded-xl text-xs font-mono-code font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/45 flex items-center gap-1.5 shadow-[0_0_14px_rgba(16,185,129,0.28)]">
         <span>&gt;_</span>
-        <span>终端 CLI</span>
+        <span>终端 CLI (~)</span>
+        <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-80"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+        </span>
       </button>
     </nav>
   </header>
 
-  <!-- 移动端中央标题 -->
-  <div class="md:hidden fixed top-20 left-0 right-0 text-center z-10 pointer-events-none">
+  <!-- 移动端主标题 -->
+  <div class="collapsible-ui md:hidden fixed top-20 left-0 right-0 text-center z-10 pointer-events-none">
     <h1 class="font-orbitron text-xl font-extrabold tracking-[0.16em] text-sky-200 hero-glow">Ovov Here!</h1>
   </div>
 
@@ -217,36 +346,36 @@
        底部悬浮控制栏 (Dock)
        ========================================================= -->
   <footer class="fixed bottom-3 sm:bottom-5 left-0 right-0 z-20 flex flex-col items-center gap-2 px-2 pointer-events-none">
-    <div class="glass rounded-2xl p-1.5 sm:p-2 flex flex-wrap items-center justify-center gap-1.5 pointer-events-auto max-w-[96vw]">
+    <div class="collapsible-ui glass rounded-2xl p-1.5 sm:p-2 flex flex-wrap items-center justify-center gap-1.5 pointer-events-auto max-w-[96vw]">
       <!-- 四种 3D 形态切换 -->
       <div class="flex items-center gap-1 bg-slate-950/55 rounded-xl p-1 border border-sky-500/20">
         <button data-morph="ring" class="dock-btn active px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-medium border border-transparent">
-          01 流体光环
+          流体光环
         </button>
         <button data-morph="globe" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-medium border border-transparent text-sky-200/80">
-          02 赛博地球
+          赛博地球
         </button>
         <button data-morph="ovov" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-medium border border-transparent text-sky-200/80">
-          03 OVOV 粒子
+          OVOV 铭牌
         </button>
-        <button data-morph="knot" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-medium border border-transparent text-sky-200/80">
-          04 拓扑星核
+        <button data-morph="infinity" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-medium border border-transparent text-sky-200/80">
+          无限星核
         </button>
       </div>
 
       <div class="hidden sm:block w-px h-6 bg-sky-400/20 mx-0.5"></div>
 
-      <!-- 鼠标力场切换：排斥波 / 引力场 -->
-      <button id="btn-force" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-medium border border-sky-400/25 text-sky-100">
-        力场: 排斥波
-      </button>
-
-      <!-- 主题配色色点 -->
-      <div class="flex items-center gap-1.5 px-2 py-1 bg-slate-950/45 rounded-xl border border-sky-500/15" title="切换配色主题">
-        <button data-theme="blue" class="theme-dot active" style="background: linear-gradient(135deg, #1497FC, #A855F7); color: #38BDF8;" aria-label="极光蓝"></button>
+      <!-- 3 种主题切换 -->
+      <div class="flex items-center gap-1.5 px-2 py-1 bg-slate-950/45 rounded-xl border border-sky-500/15" title="切换视觉主题">
+        <button data-theme="aurora" class="theme-dot active" style="background: linear-gradient(135deg, #1497FC, #A855F7); color: #38BDF8;" aria-label="极光蓝"></button>
         <button data-theme="matrix" class="theme-dot" style="background: linear-gradient(135deg, #10B981, #06B6D4); color: #34D399;" aria-label="黑客绿"></button>
-        <button data-theme="neon" class="theme-dot" style="background: linear-gradient(135deg, #EC4899, #8B5CF6); color: #EC4899;" aria-label="赛博紫"></button>
+        <button data-theme="cyber" class="theme-dot" style="background: linear-gradient(135deg, #EC4899, #8B5CF6); color: #EC4899;" aria-label="赛博紫"></button>
       </div>
+
+      <!-- 鼠标力场切换 -->
+      <button id="btn-force" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-medium border border-sky-400/25 text-sky-100">
+        力场: 排斥
+      </button>
 
       <!-- 超新星爆发 -->
       <button id="btn-boom" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-semibold border border-rose-400/40 bg-rose-500/15 text-rose-200">
@@ -255,65 +384,70 @@
 
       <!-- 自动旋转 -->
       <button id="btn-autorotate" class="dock-btn active px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-medium border border-sky-400/25">
-        自动旋转
+        🔄 自动旋转
       </button>
 
       <!-- 重置视角 -->
       <button id="btn-reset" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-medium border border-sky-400/25 text-sky-100">
-        重置
+        🎯 重置
       </button>
     </div>
 
-    <p class="text-[10px] sm:text-[11px] text-sky-200/50 tracking-wide text-center hidden sm:block">
-      拖拽旋转 · 滚轮缩放 · WASD / 方向键移动星核 · 双击触发爆发 · 按 ~ 键打开终端
+    <p class="collapsible-ui text-[10px] sm:text-[11px] text-sky-200/50 tracking-wide text-center hidden sm:block">
+      拖拽旋转 · 滚轮缩放 · WASD / 方向键 + Q/E 移动 · 双击爆发 · 按 ~ 键打开终端试试 rm -rf *
     </p>
   </footer>
 
   <!-- =========================================================
-       极客 CLI 终端抽屉 (按 ~ 键或点击“终端 CLI”呼出)
+       极客 CLI 终端抽屉（含一键快捷彩蛋标签）
        ========================================================= -->
-  <section id="cli-drawer" class="cli-closed fixed bottom-24 left-1/2 z-30 w-[94vw] max-w-2xl glass rounded-2xl overflow-hidden border border-emerald-400/35">
-    <div class="flex items-center justify-between px-4 py-2 bg-slate-950/75 border-b border-emerald-400/20">
+  <section id="cli-drawer" class="collapsible-ui cli-closed fixed bottom-24 left-1/2 z-30 w-[94vw] max-w-2xl glass rounded-2xl overflow-hidden border border-emerald-400/40 shadow-[0_0_35px_rgba(16,185,129,0.2)]">
+    <!-- 顶部标题栏 -->
+    <div class="flex items-center justify-between px-4 py-2 bg-slate-950/85 border-b border-emerald-400/20">
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
         <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-        <span class="font-mono-code text-xs text-emerald-300/90 ml-1">ovovco@nebula:~ $</span>
+        <span class="font-mono-code text-xs text-emerald-300/90 ml-1">ovov@homepage:~$</span>
       </div>
       <button id="cli-close" class="text-xs font-mono-code text-slate-400 hover:text-white px-2 py-0.5 rounded cursor-pointer">
         [ESC / 关闭]
       </button>
     </div>
 
-    <div id="cli-output" class="font-mono-code text-xs leading-relaxed p-4 h-52 overflow-y-auto no-scrollbar space-y-1.5 text-slate-200 bg-slate-950/45">
-      <div class="text-emerald-400">Welcome to OVOV 3D Nebula Terminal v2.0.</div>
-      <div class="text-slate-400">输入 <span class="text-sky-300">help</span> 查看可用命令，例如 <span class="text-amber-300">morph globe</span>、<span class="text-amber-300">theme matrix</span>、<span class="text-amber-300">boom</span> 或 <span class="text-amber-300">ping 404</span>。</div>
+    <!-- 一键快捷测试彩蛋栏 -->
+    <div class="flex items-center gap-1.5 px-3 py-2 bg-slate-950/65 border-b border-slate-800/80 overflow-x-auto no-scrollbar">
+      <span class="font-mono-code text-[10px] text-slate-400 shrink-0">快捷彩蛋:</span>
+      <button data-cmd="rm -rf *" class="chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-rose-500/20 border border-rose-500/50 text-rose-300">rm -rf * ⚠️</button>
+      <button data-cmd="neofetch" class="chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-sky-500/15 border border-sky-400/35 text-sky-300">neofetch</button>
+      <button data-cmd="hack" class="chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-emerald-500/15 border border-emerald-400/35 text-emerald-300">hack</button>
+      <button data-cmd="sl" class="chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-amber-500/15 border border-amber-400/35 text-amber-300">sl</button>
+      <button data-cmd="disco" class="chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-fuchsia-500/15 border border-fuchsia-400/35 text-fuchsia-300">disco</button>
+      <button data-cmd="barrel" class="chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-indigo-500/15 border border-indigo-400/35 text-indigo-300">barrel</button>
+      <button data-cmd="cowsay" class="chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-cyan-500/15 border border-cyan-400/35 text-cyan-300">cowsay</button>
+      <button data-cmd="ping 404" class="chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-orange-500/15 border border-orange-400/35 text-orange-300">ping 404</button>
+      <button data-cmd="help" class="chip-btn px-2 py-0.5 rounded-md font-mono-code text-[10.5px] bg-slate-700/40 border border-slate-500/40 text-slate-200">help</button>
     </div>
 
-    <form id="cli-form" class="flex items-center gap-2 px-4 py-2.5 bg-slate-950/80 border-t border-emerald-400/20">
-      <span class="font-mono-code text-xs text-emerald-400 font-semibold">$</span>
+    <!-- 终端输出区 -->
+    <div id="cli-output" class="font-mono-code text-xs leading-relaxed p-3.5 h-56 overflow-y-auto no-scrollbar space-y-1.5 text-slate-200 bg-slate-950/55">
+      <div class="text-emerald-400 font-semibold">Welcome to OvovOS 2026 LTS (WebGL2 · 9,600 GLSL Particles)</div>
+      <div class="text-slate-400">支持 Tab 自动补全与 ↑/↓ 历史记录。输入 <span class="text-sky-300">help</span> 查看命令，或点击上方 <span class="text-rose-400">rm -rf * ⚠️</span> 体验高能整蛊！</div>
+    </div>
+
+    <!-- 命令输入行 -->
+    <form id="cli-form" class="flex items-center gap-2 px-4 py-2.5 bg-slate-950/90 border-t border-emerald-400/20">
+      <span class="font-mono-code text-xs text-emerald-400 font-semibold shrink-0">ovov@homepage:~$</span>
       <input
         id="cli-input"
         type="text"
         autocomplete="off"
         spellcheck="false"
-        placeholder="输入命令 (help / whoami / morph ovov / theme neon / boom / ping 404)..."
+        placeholder="输入命令 (help / rm -rf * / neofetch / hack / sl / disco / barrel / gravity)..."
         class="w-full bg-transparent outline-none font-mono-code text-xs text-white placeholder-slate-500"
       />
     </form>
   </section>
-
-  <!-- =========================================================
-       玻璃拟态弹窗：关于我 (About) & 项目展示 (Projects)
-       ========================================================= -->
-  <div id="modal-backdrop" class="modal-backdrop hidden-modal fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl max-w-lg w-full p-6 sm:p-7 relative border border-sky-400/35">
-      <button id="modal-close" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-900/70 hover:bg-sky-500/25 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer">
-        ✕
-      </button>
-      <div id="modal-content"></div>
-    </div>
-  </div>
 
   <script type="module">
     import * as THREE from 'three';
@@ -323,41 +457,10 @@
     import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
     // =========================================================
-    // 0. 个人主页配置区（修改这里即可快速定制你的个人信息与项目）
+    // 1. 配色主题与形态定义
     // =========================================================
-    const SITE_CONFIG = {
-      name: 'Ovov Here!',
-      handle: 'ovovco',
-      tagline: '网络工程 · 创意前端 · 3D WebGL 探索者',
-      bio: '欢迎来到我的 3D 交互个人空间。我热衷于将计算机网络、创意编程与 WebGL 图形学结合，打造兼具极客趣味与电影级视觉张力的 Web 体验。',
-      skills: ['Three.js / WebGL', 'GLSL Shaders', 'Network Engineering', 'JavaScript / ES6+', 'UI Motion'],
-      githubUrl: 'https://github.com/ovovco',
-      email: 'ovovco@example.com',
-      projects: [
-        {
-          name: '3D Nebula Homepage',
-          tag: 'Three.js · GLSL · Bloom',
-          desc: '当前正在浏览的旗舰级 3D 个人主页，集成 9,600 颗 GPU 变形粒子、赛博地球飞线、鼠标力场与实时 CLI 终端。',
-          url: 'https://github.com/ovovco/homepage'
-        },
-        {
-          name: '3D Network 404 Page',
-          tag: 'Switch · Router · Firewall',
-          desc: '趣味 3D 网络拓扑 404 页面：交换机、路由器与防火墙联动拦截迷路数据包，带能量护盾火花与实时吐槽气泡。',
-          url: './404.html'
-        },
-        {
-          name: 'Network Picker 3D',
-          tag: 'WebGL · Morphing Ring',
-          desc: '将经典 2D SVG 发光变形动画重构为可自由旋转、拖拽与键盘移动的 3D 能量光环与粒子尾迹。',
-          url: 'https://github.com/ovovco/homepage'
-        }
-      ]
-    };
-
-    // 配色主题定义
     const THEMES = {
-      blue: {
+      aurora: {
         label: '极光蓝',
         c1: new THREE.Color('#1497FC'),
         c2: new THREE.Color('#38BDF8'),
@@ -373,7 +476,7 @@
         arc: 0x34d399,
         halo: 0x10b981
       },
-      neon: {
+      cyber: {
         label: '赛博紫',
         c1: new THREE.Color('#EC4899'),
         c2: new THREE.Color('#8B5CF6'),
@@ -386,43 +489,39 @@
     const MODE_NAMES = {
       ring: '流体光环',
       globe: '赛博地球',
-      ovov: 'OVOV 粒子',
-      knot: '拓扑星核'
+      ovov: 'OVOV 铭牌',
+      infinity: '无限星核'
     };
 
     // =========================================================
-    // 1. 初始化 Three.js 场景、相机、渲染器与 UnrealBloom 后期管线
+    // 2. Three.js 场景、相机、UnrealBloomPass HDR 后期管线
     // =========================================================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x030816);
-    scene.fog = new THREE.FogExp2(0x030816, 0.022);
+    scene.background = new THREE.Color(0x050a18);
+    scene.fog = new THREE.FogExp2(0x050a18, 0.02);
 
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 180);
-    const DEFAULT_CAM_POS = new THREE.Vector3(0, 1.4, 13.5);
+    const DEFAULT_CAM_POS = new THREE.Vector3(0, 1.3, 13.5);
     camera.position.copy(DEFAULT_CAM_POS);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.12;
     container.appendChild(renderer.domElement);
 
-    // 电影级 HDR 泛光后期处理 (EffectComposer + UnrealBloomPass)
     const composer = new EffectComposer(renderer);
-    const renderPass = new RenderPass(scene, camera);
-    composer.addPass(renderPass);
-
+    composer.addPass(new RenderPass(scene, camera));
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.85, // strength
-      0.55, // radius
+      0.86, // strength
+      0.54, // radius
       0.18  // threshold
     );
     composer.addPass(bloomPass);
 
-    // 轨道控制器
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.055;
@@ -431,42 +530,28 @@
     controls.autoRotate = true;
     controls.autoRotateSpeed = 0.65;
 
-    // 3D 核心容器（支持 WASD / 方向键整体在 3D 空间移动）
     const coreGroup = new THREE.Group();
     scene.add(coreGroup);
     const targetCorePos = new THREE.Vector3(0, 0, 0);
 
-    // =========================================================
-    // 2. 深空星尘背景 + 微弱赛博网格地板
-    // =========================================================
-    const starCount = 360;
+    // 远景深空星尘
+    const starCount = 380;
     const starPos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
-      starPos[i * 3] = (Math.random() - 0.5) * 70;
-      starPos[i * 3 + 1] = (Math.random() - 0.5) * 50;
-      starPos[i * 3 + 2] = (Math.random() - 0.5) * 60 - 10;
+      starPos[i * 3] = (Math.random() - 0.5) * 75;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 55;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 65 - 10;
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
     const starField = new THREE.Points(
       starGeo,
-      new THREE.PointsMaterial({
-        color: 0x7dd3fc,
-        size: 0.12,
-        transparent: true,
-        opacity: 0.48
-      })
+      new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.12, transparent: true, opacity: 0.45 })
     );
     scene.add(starField);
 
-    const floorGrid = new THREE.GridHelper(48, 48, 0x1497fc, 0x0b1f47);
-    floorGrid.position.y = -4.6;
-    floorGrid.material.transparent = true;
-    floorGrid.material.opacity = 0.22;
-    scene.add(floorGrid);
-
     // =========================================================
-    // 3. 9,600 颗自定义 GLSL 着色器变形粒子系统
+    // 3. 9,600 颗自定义 GLSL 着色器粒子系统
     // =========================================================
     const PARTICLE_COUNT = 9600;
     const positions = new Float32Array(PARTICLE_COUNT * 3);
@@ -476,7 +561,6 @@
     const randoms = new Float32Array(PARTICLE_COUNT);
 
     for (let i = 0; i < PARTICLE_COUNT; i++) {
-      // 初始随机散布
       positions[i * 3] = (Math.random() - 0.5) * 16;
       positions[i * 3 + 1] = (Math.random() - 0.5) * 16;
       positions[i * 3 + 2] = (Math.random() - 0.5) * 16;
@@ -494,9 +578,10 @@
     const particleUniforms = {
       uTime: { value: 0 },
       uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
-      uColor1: { value: THEMES.blue.c1.clone() },
-      uColor2: { value: THEMES.blue.c2.clone() },
-      uColor3: { value: THEMES.blue.c3.clone() }
+      uColor1: { value: THEMES.aurora.c1.clone() },
+      uColor2: { value: THEMES.aurora.c2.clone() },
+      uColor3: { value: THEMES.aurora.c3.clone() },
+      uDangerMix: { value: 0.0 }
     };
 
     const particleMat = new THREE.ShaderMaterial({
@@ -513,10 +598,10 @@
         void main() {
           vColorMix = aColorMix;
           vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-          float pulse = 0.85 + 0.15 * sin(uTime * 2.5 + aRandom);
+          float pulse = 0.84 + 0.16 * sin(uTime * 2.6 + aRandom);
           gl_PointSize = aSize * pulse * uPixelRatio * (52.0 / -mvPosition.z);
           gl_PointSize = clamp(gl_PointSize, 1.2, 26.0);
-          vAlpha = 0.72 + 0.28 * sin(uTime * 1.8 + aRandom);
+          vAlpha = 0.72 + 0.28 * sin(uTime * 1.9 + aRandom);
           gl_Position = projectionMatrix * mvPosition;
         }
       `,
@@ -524,6 +609,7 @@
         uniform vec3 uColor1;
         uniform vec3 uColor2;
         uniform vec3 uColor3;
+        uniform float uDangerMix;
         varying float vColorMix;
         varying float vAlpha;
 
@@ -534,8 +620,9 @@
           vec3 col = vColorMix < 0.5
             ? mix(uColor1, uColor2, vColorMix * 2.0)
             : mix(uColor2, uColor3, (vColorMix - 0.5) * 2.0);
-          // 粒子内核高亮偏白，增强 Bloom 电影感
-          col = mix(col, vec3(1.0), smoothstep(0.65, 1.0, strength) * 0.6);
+          // 高危指令崩塌期间混合为深红熔岩色
+          col = mix(col, vec3(1.0, 0.12, 0.18), uDangerMix);
+          col = mix(col, vec3(1.0), smoothstep(0.65, 1.0, strength) * 0.58);
           gl_FragColor = vec4(col, strength * vAlpha);
         }
       `,
@@ -548,25 +635,24 @@
     coreGroup.add(particleCloud);
 
     // =========================================================
-    // 4. 生成四种 3D 变形目标形态坐标库
+    // 4. 生成四种 3D 形态坐标库 (ring / globe / ovov / infinity)
     // =========================================================
     const formations = {
       ring: new Float32Array(PARTICLE_COUNT * 3),
       globe: new Float32Array(PARTICLE_COUNT * 3),
       ovov: new Float32Array(PARTICLE_COUNT * 3),
-      knot: new Float32Array(PARTICLE_COUNT * 3)
+      infinity: new Float32Array(PARTICLE_COUNT * 3)
     };
 
-    // 4.1 形态一：流体光环 (致敬原版 Network Picker 3D 能量环)
-    (function buildRingFormation() {
+    // 4.1 流体光环
+    (function buildRing() {
       const arr = formations.ring;
       for (let i = 0; i < PARTICLE_COUNT; i++) {
         const u = (i / PARTICLE_COUNT) * Math.PI * 2;
         const v = Math.random() * Math.PI * 2;
-        const tubeR = (i % 5 === 0) ? 0.52 * Math.random() : 0.22 * Math.pow(Math.random(), 0.6);
+        const tubeR = i % 5 === 0 ? 0.52 * Math.random() : 0.22 * Math.pow(Math.random(), 0.6);
         const majorR = 3.4 + Math.sin(u * 3) * 0.26 + Math.cos(u * 5) * 0.14;
         const zWave = Math.sin(u * 2) * 0.45 + Math.cos(u * 4) * 0.2;
-
         const r = majorR + Math.cos(v) * tubeR;
         arr[i * 3] = Math.cos(u) * r;
         arr[i * 3 + 1] = Math.sin(u) * r;
@@ -574,33 +660,25 @@
       }
     })();
 
-    // 4.2 形态二：赛博地球 (程序化大陆密度聚类，让陆地轮廓清晰可见)
-    (function buildGlobeFormation() {
+    // 4.2 赛博地球
+    (function buildGlobe() {
       const arr = formations.globe;
       const R = 3.25;
-      // 模拟大陆块噪声函数
-      function isContinent(lat, lon) {
+      function isLand(lat, lon) {
         const n =
           Math.sin(lat * 2.4 + 0.4) * Math.cos(lon * 1.9 - 0.5) +
           Math.sin(lat * 4.5 - lon * 2.5) * 0.45 +
           Math.cos(lat * 3.1 + lon * 3.2) * 0.35;
         return n > 0.12;
       }
-
-      let idx = 0;
-      let attempts = 0;
-      while (idx < PARTICLE_COUNT && attempts < PARTICLE_COUNT * 8) {
-        attempts++;
-        const u = Math.random();
-        const v = Math.random();
-        const theta = u * 2 * Math.PI; // lon
-        const phi = Math.acos(2 * v - 1); // polar
+      let idx = 0, tries = 0;
+      while (idx < PARTICLE_COUNT && tries < PARTICLE_COUNT * 8) {
+        tries++;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
         const lat = Math.PI / 2 - phi;
-
-        // 82% 粒子集中在大陆上，18% 构成海洋经纬微光
-        const land = isContinent(lat, theta);
+        const land = isLand(lat, theta);
         if (!land && Math.random() > 0.14) continue;
-
         const r = R + (land ? 0.04 + Math.random() * 0.05 : -0.02);
         arr[idx * 3] = r * Math.sin(phi) * Math.cos(theta);
         arr[idx * 3 + 1] = r * Math.cos(phi);
@@ -609,60 +687,51 @@
       }
     })();
 
-    // 4.3 形态三：OVOV 立体粒子铭牌 (离屏 2D Canvas 栅格采样)
-    (function buildOvovFormation() {
+    // 4.3 OVOV 立体粒子铭牌
+    (function buildOvov() {
       const arr = formations.ovov;
-      const canvas = document.createElement('canvas');
-      canvas.width = 760;
-      canvas.height = 280;
-      const ctx = canvas.getContext('2d');
-
+      const c = document.createElement('canvas');
+      c.width = 760;
+      c.height = 280;
+      const ctx = c.getContext('2d');
       ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+      ctx.fillRect(0, 0, c.width, c.height);
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '900 156px Orbitron, Arial Black, sans-serif';
-      ctx.fillText('OVOV', canvas.width / 2, 118);
+      ctx.font = '900 164px Orbitron, Arial Black, sans-serif';
+      ctx.fillText('OVOV', c.width / 2, 122);
+      ctx.font = '700 42px Orbitron, Arial, sans-serif';
+      ctx.fillText('H E R E', c.width / 2, 224);
 
-      ctx.font = '700 44px Orbitron, Arial, sans-serif';
-      ctx.fillText('H E R E', canvas.width / 2, 224);
-
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      const validPoints = [];
-      for (let y = 0; y < canvas.height; y += 3) {
-        for (let x = 0; x < canvas.width; x += 3) {
-          const alpha = imgData[(y * canvas.width + x) * 4];
-          if (alpha > 128) {
-            validPoints.push([
-              (x - canvas.width / 2) * 0.0155,
-              -(y - canvas.height / 2) * 0.0155
-            ]);
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      const pts = [];
+      for (let y = 0; y < c.height; y += 3) {
+        for (let x = 0; x < c.width; x += 3) {
+          if (data[(y * c.width + x) * 4] > 128) {
+            pts.push([(x - c.width / 2) * 0.0155, -(y - c.height / 2) * 0.0155]);
           }
         }
       }
-
       for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const pt = validPoints[i % validPoints.length];
+        const pt = pts[i % pts.length];
         arr[i * 3] = pt[0] + (Math.random() - 0.5) * 0.06;
         arr[i * 3 + 1] = pt[1] + (Math.random() - 0.5) * 0.06;
-        arr[i * 3 + 2] = (Math.random() - 0.5) * 0.58;
+        arr[i * 3 + 2] = (Math.random() - 0.5) * 0.62;
       }
     })();
 
-    // 4.4 形态四：无限拓扑星核 (Torus Knot p=2, q=3)
-    (function buildKnotFormation() {
-      const arr = formations.knot;
+    // 4.4 无限星核 (3D Lissajous / Möbius Infinity Knot)
+    (function buildInfinity() {
+      const arr = formations.infinity;
       const p = 2, q = 3;
       for (let i = 0; i < PARTICLE_COUNT; i++) {
         const t = (i / PARTICLE_COUNT) * Math.PI * 2 * p;
-        const r = 2.15 + Math.cos(q * t / p) * 0.85;
+        const r = 2.15 + Math.cos((q * t) / p) * 0.9;
         const cx = r * Math.cos(t);
         const cy = r * Math.sin(t);
-        const cz = Math.sin(q * t / p) * 1.25;
-
-        const spread = 0.26 * Math.pow(Math.random(), 0.65);
+        const cz = Math.sin((q * t) / p) * 1.3;
+        const spread = 0.28 * Math.pow(Math.random(), 0.65);
         const a1 = Math.random() * Math.PI * 2;
         const a2 = Math.random() * Math.PI * 2;
         arr[i * 3] = cx + Math.cos(a1) * Math.sin(a2) * spread;
@@ -674,17 +743,15 @@
     // =========================================================
     // 5. 形态专属附加特效：流体光环彗星 + 赛博地球全球飞线
     // =========================================================
-    // 5.1 流体光环专属：高速轨道彗星与内部微弱网络连线
     const ringExtras = new THREE.Group();
     coreGroup.add(ringExtras);
 
     const cometHead = new THREE.Mesh(
-      new THREE.SphereGeometry(0.14, 16, 16),
+      new THREE.SphereGeometry(0.15, 16, 16),
       new THREE.MeshBasicMaterial({ color: 0xffffff })
     );
     ringExtras.add(cometHead);
 
-    // 内部 3D 网络节点连线 (Plexus)
     const plexusNodes = [];
     for (let i = 0; i < 18; i++) {
       const phi = Math.acos(1 - 2 * ((i + 0.5) / 18));
@@ -712,18 +779,18 @@
     const plexusMat = new THREE.LineBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.24,
       blending: THREE.AdditiveBlending
     });
     const plexusLines = new THREE.LineSegments(plexusGeo, plexusMat);
     ringExtras.add(plexusLines);
 
-    // 5.2 赛博地球专属：全球城市骨干飞线 + 飞行数据脉冲 + 大气光环
+    // 赛博地球全球飞线
     const globeExtras = new THREE.Group();
     globeExtras.visible = false;
     coreGroup.add(globeExtras);
 
-    const globeRadius = 3.28;
+    const globeR = 3.28;
     function latLonToVec3(lat, lon, r) {
       const phi = (90 - lat) * (Math.PI / 180);
       const theta = (lon + 180) * (Math.PI / 180);
@@ -735,72 +802,68 @@
     }
 
     const cityPairs = [
-      [[31.2, 121.5], [37.7, -122.4]], // 上海 -> 旧金山
-      [[39.9, 116.4], [51.5, -0.1]],   // 北京 -> 伦敦
-      [[22.3, 114.1], [35.6, 139.7]],  // 香港 -> 东京
-      [[1.3, 103.8], [-33.8, 151.2]],  // 新加坡 -> 悉尼
-      [[40.7, -74.0], [50.1, 8.6]],    // 纽约 -> 法兰克福
-      [[35.6, 139.7], [37.7, -122.4]], // 东京 -> 旧金山
-      [[51.5, -0.1], [22.3, 114.1]]    // 伦敦 -> 香港
+      [[31.2, 121.5], [37.7, -122.4]],
+      [[39.9, 116.4], [51.5, -0.1]],
+      [[22.3, 114.1], [35.6, 139.7]],
+      [[1.3, 103.8], [-33.8, 151.2]],
+      [[40.7, -74.0], [50.1, 8.6]],
+      [[35.6, 139.7], [37.7, -122.4]],
+      [[51.5, -0.1], [22.3, 114.1]]
     ];
-
     const globeArcs = [];
     const arcMaterials = [];
     const pulseGeo = new THREE.SphereGeometry(0.075, 10, 10);
 
     cityPairs.forEach(([cA, cB]) => {
-      const pA = latLonToVec3(cA[0], cA[1], globeRadius);
-      const pB = latLonToVec3(cB[0], cB[1], globeRadius);
+      const pA = latLonToVec3(cA[0], cA[1], globeR);
+      const pB = latLonToVec3(cB[0], cB[1], globeR);
       const mid = pA.clone().add(pB).multiplyScalar(0.5);
-      const dist = pA.distanceTo(pB);
-      mid.normalize().multiplyScalar(globeRadius + dist * 0.32);
+      mid.normalize().multiplyScalar(globeR + pA.distanceTo(pB) * 0.32);
 
       const curve = new THREE.QuadraticBezierCurve3(pA, mid, pB);
-      const pts = curve.getPoints(44);
-      const arcGeo = new THREE.BufferGeometry().setFromPoints(pts);
       const arcMat = new THREE.LineBasicMaterial({
-        color: THEMES.blue.arc,
+        color: THEMES.aurora.arc,
         transparent: true,
         opacity: 0.45,
         blending: THREE.AdditiveBlending
       });
       arcMaterials.push(arcMat);
-      globeExtras.add(new THREE.Line(arcGeo, arcMat));
+      globeExtras.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(44)), arcMat));
 
-      // 飞行光点脉冲
       const pulse = new THREE.Mesh(pulseGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
       globeExtras.add(pulse);
       globeArcs.push({ curve, pulse, t: Math.random(), speed: 0.25 + Math.random() * 0.25 });
     });
 
-    // 大气层外圈光环
     const atmoHaloMat = new THREE.MeshBasicMaterial({
-      color: THEMES.blue.halo,
+      color: THEMES.aurora.halo,
       transparent: true,
       opacity: 0.28,
       side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending
     });
-    const atmoHalo = new THREE.Mesh(new THREE.RingGeometry(3.38, 3.55, 64), atmoHaloMat);
+    const atmoHalo = new THREE.Mesh(new THREE.RingGeometry(3.38, 3.56, 64), atmoHaloMat);
     globeExtras.add(atmoHalo);
 
     // =========================================================
-    // 6. 状态控制：形态切换、超新星爆发、配色切换、力场与键盘移动
+    // 6. 状态控制变量
     // =========================================================
     let currentMode = 'ring';
-    let currentTheme = 'blue';
-    let forceMode = 'repel'; // 'repel' | 'attract'
+    let currentTheme = 'aurora';
+    let forceMode = 'repel';
     let isResetting = false;
+    let gravityMode = false;
+    let discoEndTime = 0;
+    let barrelRollProgress = -1; // >= 0 时执行 360° 翻转
+    let collapsePhase = 0; // 0: 正常, 1: 警报, 2: 崩塌坠落, 3: 逆转还原
+    let isCollapsing = false;
 
     const hudModeEl = document.getElementById('hud-mode');
-    const hudCoordsEl = document.getElementById('hud-coords');
 
-    function triggerSupernova(strength = 0.36) {
+    function triggerSupernova(strength = 0.38) {
       for (let i = 0; i < PARTICLE_COUNT; i++) {
         const ix = i * 3;
-        const x = positions[ix];
-        const y = positions[ix + 1];
-        const z = positions[ix + 2];
+        const x = positions[ix], y = positions[ix + 1], z = positions[ix + 2];
         const len = Math.sqrt(x * x + y * y + z * z) || 1;
         const burst = strength * (0.5 + Math.random() * 1.1);
         velocities[ix] += (x / len) * burst + (Math.random() - 0.5) * 0.18;
@@ -813,13 +876,9 @@
       if (!formations[mode]) return;
       currentMode = mode;
       hudModeEl.textContent = MODE_NAMES[mode];
-
       ringExtras.visible = mode === 'ring';
       globeExtras.visible = mode === 'globe';
-
-      // 切换时给予轻微的径向扩散脉冲，增强重组的仪式感
       triggerSupernova(0.24);
-
       document.querySelectorAll('[data-morph]').forEach((btn) => {
         const active = btn.dataset.morph === mode;
         btn.classList.toggle('active', active);
@@ -837,7 +896,6 @@
       plexusMat.color.setHex(t.arc);
       atmoHaloMat.color.setHex(t.halo);
       arcMaterials.forEach((m) => m.color.setHex(t.arc));
-
       document.querySelectorAll('[data-theme]').forEach((dot) => {
         dot.classList.toggle('active', dot.dataset.theme === themeKey);
       });
@@ -845,23 +903,13 @@
 
     function setForceMode(mode) {
       forceMode = mode;
-      const btn = document.getElementById('btn-force');
-      btn.textContent = mode === 'repel' ? '力场: 排斥波' : '力场: 引力场';
+      document.getElementById('btn-force').textContent = mode === 'repel' ? '力场: 排斥' : '力场: 引力';
     }
 
-    // 绑定底部 Dock 按钮
-    document.querySelectorAll('[data-morph]').forEach((btn) => {
-      btn.addEventListener('click', () => setMorphMode(btn.dataset.morph));
-    });
-
-    document.querySelectorAll('[data-theme]').forEach((dot) => {
-      dot.addEventListener('click', () => setTheme(dot.dataset.theme));
-    });
-
-    document.getElementById('btn-force').addEventListener('click', () => {
-      setForceMode(forceMode === 'repel' ? 'attract' : 'repel');
-    });
-
+    // 绑定 Dock 按钮
+    document.querySelectorAll('[data-morph]').forEach((b) => b.addEventListener('click', () => setMorphMode(b.dataset.morph)));
+    document.querySelectorAll('[data-theme]').forEach((d) => d.addEventListener('click', () => setTheme(d.dataset.theme)));
+    document.getElementById('btn-force').addEventListener('click', () => setForceMode(forceMode === 'repel' ? 'attract' : 'repel'));
     document.getElementById('btn-boom').addEventListener('click', () => triggerSupernova(0.42));
 
     const btnAutoRotate = document.getElementById('btn-autorotate');
@@ -872,14 +920,14 @@
 
     document.getElementById('btn-reset').addEventListener('click', () => {
       targetCorePos.set(0, 0, 0);
+      gravityMode = false;
       isResetting = true;
     });
 
-    // 双击画布触发超新星爆发
     renderer.domElement.addEventListener('dblclick', () => triggerSupernova(0.38));
 
     // =========================================================
-    // 7. 实时 3D 鼠标力场投影 & WASD 键盘移动
+    // 7. 鼠标力场 & WASD/方向键 3D 移动
     // =========================================================
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2(999, 999);
@@ -893,32 +941,23 @@
       pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
       isPointerActive = true;
     });
-
-    window.addEventListener('pointerleave', () => {
-      isPointerActive = false;
-    });
+    window.addEventListener('pointerleave', () => { isPointerActive = false; });
 
     const keysPressed = new Set();
     window.addEventListener('keydown', (e) => {
-      // 按 ~ / ` 键快速开关 CLI 终端
       if (e.code === 'Backquote') {
         e.preventDefault();
         toggleCLI();
         return;
       }
       if (e.code === 'Escape') {
-        closeModal();
         closeCLI();
         return;
       }
-      // 输入框聚焦时不拦截键盘移动
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       keysPressed.add(e.code);
     });
-
-    window.addEventListener('keyup', (e) => {
-      keysPressed.delete(e.code);
-    });
+    window.addEventListener('keyup', (e) => keysPressed.delete(e.code));
 
     function updateKeyboardMovement(dt) {
       const speed = 5.5 * dt;
@@ -933,96 +972,31 @@
     }
 
     // =========================================================
-    // 8. 玻璃拟态弹窗（关于我 / 项目展示）
-    // =========================================================
-    const modalBackdrop = document.getElementById('modal-backdrop');
-    const modalContent = document.getElementById('modal-content');
-
-    function openModal(html) {
-      modalContent.innerHTML = html;
-      modalBackdrop.classList.remove('hidden-modal');
-    }
-
-    function closeModal() {
-      modalBackdrop.classList.add('hidden-modal');
-    }
-
-    document.getElementById('modal-close').addEventListener('click', closeModal);
-    modalBackdrop.addEventListener('click', (e) => {
-      if (e.target === modalBackdrop) closeModal();
-    });
-
-    document.getElementById('nav-about').addEventListener('click', () => {
-      const skillsHtml = SITE_CONFIG.skills
-        .map((s) => `<span class="px-2.5 py-1 rounded-lg text-xs font-mono-code bg-sky-500/15 border border-sky-400/30 text-sky-200">${s}</span>`)
-        .join('');
-
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-purple-600 flex items-center justify-center font-orbitron font-bold text-lg text-white shadow-lg">
-              OV
-            </div>
-            <div>
-              <h2 class="font-orbitron text-xl font-bold text-white">${SITE_CONFIG.name}</h2>
-              <p class="text-xs font-mono-code text-sky-300">@${SITE_CONFIG.handle} · ${SITE_CONFIG.tagline}</p>
-            </div>
-          </div>
-          <p class="text-sm leading-relaxed text-slate-300">${SITE_CONFIG.bio}</p>
-          <div>
-            <h3 class="text-xs font-mono-code uppercase tracking-wider text-slate-400 mb-2">Tech Stack</h3>
-            <div class="flex flex-wrap gap-1.5">${skillsHtml}</div>
-          </div>
-          <div class="pt-2 flex flex-wrap gap-2">
-            <a href="${SITE_CONFIG.githubUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-white transition">
-              访问 GitHub 主页
-            </a>
-            <a href="./404.html" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 transition">
-              体验 3D 网络 404 彩蛋
-            </a>
-          </div>
-        </div>
-      `);
-    });
-
-    document.getElementById('nav-projects').addEventListener('click', () => {
-      const cardsHtml = SITE_CONFIG.projects
-        .map((p) => `
-          <a href="${p.url}" ${p.url.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''} class="block p-3.5 rounded-2xl bg-slate-900/60 hover:bg-sky-500/15 border border-sky-400/20 hover:border-sky-400/50 transition group">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-semibold text-sm text-sky-100 group-hover:text-white">${p.name}</h3>
-              <span class="font-mono-code text-[10px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300">${p.tag}</span>
-            </div>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${p.desc}</p>
-          </a>
-        `)
-        .join('');
-
-      openModal(`
-        <div class="space-y-4">
-          <div>
-            <h2 class="font-orbitron text-xl font-bold text-white">精选项目 · Projects</h2>
-            <p class="text-xs text-slate-400 mt-0.5">点击卡片可直达演示或 GitHub 仓库</p>
-          </div>
-          <div class="space-y-2.5">${cardsHtml}</div>
-        </div>
-      `);
-    });
-
-    // =========================================================
-    // 9. 极客 CLI 终端（实时控制 3D 场景）
+    // 8. 极客 CLI 终端（历史记录 + Tab 补全 + 高危崩塌整蛊 + 彩蛋）
     // =========================================================
     const cliDrawer = document.getElementById('cli-drawer');
     const cliOutput = document.getElementById('cli-output');
     const cliForm = document.getElementById('cli-form');
     const cliInput = document.getElementById('cli-input');
+    const dangerOverlay = document.getElementById('danger-overlay');
+    const destroyedOverlay = document.getElementById('destroyed-overlay');
+    const prankToast = document.getElementById('prank-toast');
+
     let cliOpen = false;
+    const cmdHistory = [];
+    let historyIdx = -1;
+
+    const KNOWN_COMMANDS = [
+      'help', 'rm -rf *', 'neofetch', 'hack', 'sl', 'disco', 'barrel',
+      'gravity', 'cowsay', 'coffee', 'sudo', 'ping 404', 'whoami',
+      'ls', 'cat README.md', 'date', 'morph', 'theme', 'force', 'boom', 'reset', 'clear', 'exit'
+    ];
 
     function openCLI() {
       cliOpen = true;
       cliDrawer.classList.remove('cli-closed');
       cliDrawer.classList.add('cli-open');
-      setTimeout(() => cliInput.focus(), 120);
+      setTimeout(() => cliInput.focus(), 100);
     }
 
     function closeCLI() {
@@ -1036,8 +1010,42 @@
       cliOpen ? closeCLI() : openCLI();
     }
 
-    document.getElementById('nav-cli').addEventListener('click', toggleCLI);
+    document.getElementById('btn-cli-toggle').addEventListener('click', toggleCLI);
     document.getElementById('cli-close').addEventListener('click', closeCLI);
+
+    // 快捷彩蛋标签一键执行
+    document.querySelectorAll('[data-cmd]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        executeCommand(chip.dataset.cmd);
+        cliInput.focus();
+      });
+    });
+
+    // 命令历史 ↑/↓ 与 Tab 自动补全
+    cliInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (cmdHistory.length > 0 && historyIdx > 0) {
+          historyIdx--;
+          cliInput.value = cmdHistory[historyIdx];
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (historyIdx < cmdHistory.length - 1) {
+          historyIdx++;
+          cliInput.value = cmdHistory[historyIdx];
+        } else {
+          historyIdx = cmdHistory.length;
+          cliInput.value = '';
+        }
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        const val = cliInput.value.trim().toLowerCase();
+        if (!val) return;
+        const match = KNOWN_COMMANDS.find((c) => c.startsWith(val));
+        if (match) cliInput.value = match;
+      }
+    });
 
     function printCLI(html, cls = 'text-slate-200') {
       const div = document.createElement('div');
@@ -1045,72 +1053,331 @@
       div.innerHTML = html;
       cliOutput.appendChild(div);
       cliOutput.scrollTop = cliOutput.scrollHeight;
+      return div;
     }
 
-    cliForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const raw = cliInput.value.trim();
-      if (!raw) return;
-      cliInput.value = '';
+    // ---------------------------------------------------------
+    // 招牌整蛊：高危指令网页崩塌 & “哈哈，逗你玩呢” 自动还原演出
+    // ---------------------------------------------------------
+    function runCollapsePrank(rawCmd) {
+      if (isCollapsing) {
+        printCLI('系统正在崩塌抢救中，请勿反复补刀！', 'text-rose-400');
+        return;
+      }
+      isCollapsing = true;
+      collapsePhase = 1;
 
-      printCLI(`<span class="text-emerald-400">$</span> ${raw}`, 'text-white');
-      const parts = raw.toLowerCase().split(/\s+/);
+      const uiNodes = Array.from(document.querySelectorAll('.collapsible-ui'));
+      const savedTheme = currentTheme;
+
+      // Stage 1 (0s - 1.6s): 红色警报 + 疯狂删库日志 + 屏幕剧烈抖动
+      document.body.classList.add('shaking');
+      dangerOverlay.classList.add('active');
+      bloomPass.strength = 2.1;
+
+      printCLI(`[WARN] 检测到核弹级高危指令 "${rawCmd}"！正在尝试阻止... 阻止失败！`, 'text-rose-400 font-bold');
+
+      const fakeLogs = [
+        [260, "rm: removing '/var/www/ovovco/index.html'"],
+        [520, "rm: removing '/sys/webgl/9600_particles.glsl'"],
+        [780, "rm: removing '/etc/network/bgp_routes.conf'"],
+        [1040, "rm: removing '/usr/lib/gravity_engine.so'"],
+        [1300, "CRITICAL: FATAL KERNEL PANIC - 0xDEADBEEF (物理引擎已脱轨)"]
+      ];
+      fakeLogs.forEach(([delay, msg]) => {
+        setTimeout(() => printCLI(msg, delay > 1200 ? 'text-rose-500 font-bold' : 'text-amber-300'), delay);
+      });
+
+      // Stage 2 (1.6s - 4.3s): 网页组件依次裂开坠落 + 3D 粒子失控崩塌
+      setTimeout(() => {
+        collapsePhase = 2;
+        triggerSupernova(0.45);
+        uiNodes.forEach((el, idx) => {
+          const delay = idx * 240;
+          setTimeout(() => {
+            el.classList.add('ui-cracked');
+            const rot = (idx % 2 === 0 ? 1 : -1) * (14 + Math.random() * 24);
+            const driftX = (Math.random() - 0.5) * 180;
+            setTimeout(() => {
+              el.classList.add('ui-falling');
+              el.style.transform = `translate(${driftX}px, 120vh) rotate(${rot}deg)`;
+            }, 180);
+          }, delay);
+        });
+      }, 1600);
+
+      // 3.5s: 全屏 SYSTEM DESTROYED 故障遮罩闪现 1.2s
+      setTimeout(() => {
+        document.body.classList.remove('shaking');
+        destroyedOverlay.classList.add('active');
+      }, 3500);
+
+      // Stage 3 (4.8s - 6.8s): 逆转重力还原 + “哈哈，逗你玩呢！”
+      setTimeout(() => {
+        destroyedOverlay.classList.remove('active');
+        dangerOverlay.classList.remove('active');
+        collapsePhase = 3;
+        bloomPass.strength = 1.65;
+
+        // 弹出俏皮霓虹卡片
+        prankToast.classList.add('active');
+
+        // 粒子从底部逆转重力向上螺旋回归
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          velocities[i * 3 + 1] = 0.35 + Math.random() * 0.4;
+        }
+
+        // 所有 UI 面板平滑弹回原位
+        uiNodes.forEach((el) => {
+          el.classList.remove('ui-falling', 'ui-cracked');
+          el.style.transform = '';
+        });
+
+        setTheme(savedTheme);
+        isResetting = true;
+      }, 4800);
+
+      // 6.8s: 收尾恢复常态
+      setTimeout(() => {
+        prankToast.classList.remove('active');
+        collapsePhase = 0;
+        bloomPass.strength = 0.86;
+        isCollapsing = false;
+        printCLI('[OK] 哈哈，逗你玩呢！你的主页、代码和服务器一根毫毛都没少 😎', 'text-emerald-400 font-semibold');
+      }, 7200);
+    }
+
+    // ---------------------------------------------------------
+    // 彩蛋：sl 蒸汽小火车动画
+    // ---------------------------------------------------------
+    function runTrainAnimation() {
+      const pre = document.createElement('pre');
+      pre.className = 'text-amber-300 text-[10px] leading-tight overflow-hidden whitespace-pre my-1';
+      cliOutput.appendChild(pre);
+
+      const train = [
+        '      ====        ________                ___________ ',
+        '  _D _|  |_______/        \\__I_I_____===__|_________| ',
+        '   |(_)---  |   H\\________/ |   |        =|___ ___|   ',
+        '   /     |  |   H  |  |     |   |         ||_| |_||   ',
+        '  |      |  |   H  |__--------------------| [___] |   ',
+        '  | ________|___H__/__|_____/[][]~\\_______|       |   ',
+        '  |/ |   |-----------I_____I [][] []  D   |=======|__ ',
+        '__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__ ',
+        ' |/-=|___|=    ||    ||    ||    |_____/~\\___/        '
+      ];
+
+      let offset = 46;
+      const timer = setInterval(() => {
+        const pad = offset > 0 ? ' '.repeat(offset) : '';
+        const sliceStart = offset < 0 ? -offset : 0;
+        pre.textContent = train.map((line) => (pad + line).slice(sliceStart, sliceStart + 58)).join('\n');
+        cliOutput.scrollTop = cliOutput.scrollHeight;
+        offset -= 2;
+        if (offset < -56) {
+          clearInterval(timer);
+          pre.textContent = '🚂 呜呜呜——火车开走了！下次别把 ls 打成 sl 啦~';
+          pre.className = 'text-amber-300 text-xs';
+        }
+      }, 65);
+    }
+
+    // ---------------------------------------------------------
+    // 彩蛋：好莱坞式假黑客入侵进度条
+    // ---------------------------------------------------------
+    function runHackPrank(target = 'NASA') {
+      const savedTheme = currentTheme;
+      const savedSpeed = controls.autoRotateSpeed;
+      setTheme('matrix');
+      controls.autoRotateSpeed = 5.0;
+
+      printCLI(`[*] Initializing quantum exploit against ${target.toUpperCase()}...`, 'text-emerald-400');
+      const barEl = printCLI('[░░░░░░░░░░] 0%  Bypassing firewall...', 'text-emerald-300');
+      let pct = 0;
+      const stages = ['Bypassing firewall...', 'Cracking 4096-bit RSA...', 'Injecting 3D particles...', 'Downloading secrets...'];
+      const iv = setInterval(() => {
+        pct += 10;
+        const filled = Math.floor(pct / 10);
+        const bar = '█'.repeat(filled) + '░'.repeat(10 - filled);
+        const stageText = stages[Math.min(stages.length - 1, Math.floor(pct / 30))];
+        barEl.textContent = `[${bar}] ${pct}%  ${stageText}`;
+        cliOutput.scrollTop = cliOutput.scrollHeight;
+        if (pct >= 100) {
+          clearInterval(iv);
+          controls.autoRotateSpeed = savedSpeed;
+          setTheme(savedTheme);
+          printCLI('入侵完成！收获：空气 x1，以及来自防火墙的死亡凝视。👀', 'text-amber-300 font-semibold');
+        }
+      }, 170);
+    }
+
+    // ---------------------------------------------------------
+    // 统一命令解析器
+    // ---------------------------------------------------------
+    function executeCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+
+      cmdHistory.push(trimmed);
+      historyIdx = cmdHistory.length;
+      printCLI(`<span class="text-emerald-400">ovov@homepage:~$</span> ${trimmed}`, 'text-white');
+
+      // 检测高危命令 -> 触发网页崩塌整蛊
+      const highRiskRegex = /^(sudo\s+)?(rm\s+-[a-z]*r[a-z]*f|rm\s+-[a-z]*f[a-z]*r|rm\s+-rf|format\s+c:|drop\s+(database|table)|del\s+\/f|shutdown\s+-h)/i;
+      if (highRiskRegex.test(trimmed)) {
+        runCollapsePrank(trimmed);
+        return;
+      }
+
+      const lower = trimmed.toLowerCase();
+      const parts = lower.split(/\s+/);
       const cmd = parts[0];
       const arg = parts[1];
+      const restText = trimmed.slice(cmd.length).trim();
 
       switch (cmd) {
         case 'help':
           printCLI(`
-            <div class="text-sky-300">可用命令列表：</div>
-            <div>  <span class="text-amber-300">whoami</span>              - 查看 ovovco 个人简介</div>
-            <div>  <span class="text-amber-300">ls / projects</span>       - 列出精选项目</div>
-            <div>  <span class="text-amber-300">morph [ring|globe|ovov|knot]</span> - 切换 3D 粒子形态</div>
-            <div>  <span class="text-amber-300">theme [blue|matrix|neon]</span>     - 切换星云配色主题</div>
-            <div>  <span class="text-amber-300">repel / attract</span>     - 切换鼠标排斥波 / 引力场</div>
-            <div>  <span class="text-amber-300">boom</span>                - 触发粒子超新星爆发</div>
-            <div>  <span class="text-amber-300">ping 404</span>            - 探测 3D 网络 404 彩蛋</div>
-            <div>  <span class="text-amber-300">clear</span>               - 清空终端屏幕</div>
+            <div class="text-sky-300 font-semibold mb-1">=== 3D 场景控制 ===</div>
+            <div>  <span class="text-amber-300">morph [ring|globe|ovov|infinity]</span> - 切换 3D 粒子形态</div>
+            <div>  <span class="text-amber-300">theme [aurora|matrix|cyber]</span>      - 切换星云主题配色</div>
+            <div>  <span class="text-amber-300">force [repel|attract]</span>            - 切换鼠标排斥 / 引力场</div>
+            <div>  <span class="text-amber-300">boom / gravity / reset</span>           - 粒子爆发 / 重力开关 / 重置视角</div>
+            <div class="text-emerald-300 font-semibold mt-2 mb-1">=== 趣味彩蛋命令 ===</div>
+            <div>  <span class="text-rose-400">rm -rf *</span>          - ⚠️ 高能警告！千万别手滑输入</div>
+            <div>  <span class="text-amber-300">neofetch</span>          - 查看 OvovOS 系统配置信息</div>
+            <div>  <span class="text-amber-300">hack [target]</span>     - 好莱坞式假黑客入侵演出</div>
+            <div>  <span class="text-amber-300">sl</span>                - 经典 Linux 蒸汽小火车彩蛋</div>
+            <div>  <span class="text-amber-300">disco / barrel</span>    - 8秒霓虹蹦迪 / 镜头360°翻滚</div>
+            <div>  <span class="text-amber-300">cowsay [文字]</span>     - 召唤 ASCII 小牛说话</div>
+            <div>  <span class="text-amber-300">coffee / sudo</span>     - 咖啡机 418 / 荣誉 Root 卡</div>
+            <div>  <span class="text-amber-300">ping 404 / 404</span>    - 追踪并直达 3D 网络 404 彩蛋页</div>
+            <div>  <span class="text-slate-400">whoami / ls / cat README.md / date / clear / exit</span></div>
           `);
           break;
 
+        case 'neofetch':
+          printCLI(`<pre class="text-[10.5px] leading-snug text-sky-300 my-1">
+  ██████╗ ██╗   ██╗ ██████╗ ██╗   ██╗   <span class="text-emerald-300 font-bold">ovov@homepage</span>
+ ██╔═══██╗██║   ██║██╔═══██╗██║   ██║   <span class="text-slate-500">------------------------</span>
+ ██║   ██║██║   ██║██║   ██║██║   ██║   <span class="text-amber-300">OS:</span> OvovOS 2026 LTS
+ ██║   ██║╚██╗ ██╔╝██║   ██║╚██╗ ██╔╝   <span class="text-amber-300">GPU:</span> WebGL2 + 9,600 GLSL Shaders
+ ╚██████╔╝ ╚████╔╝ ╚██████╔╝ ╚████╔╝    <span class="text-amber-300">Network:</span> Switch + Router + FW-404
+  ╚═════╝   ╚═══╝   ╚═════╝   ╚═══╝     <span class="text-amber-300">Coffee Level:</span> 99% ☕</pre>`);
+          break;
+
+        case 'hack':
+          runHackPrank(arg || 'NASA');
+          break;
+
+        case 'sl':
+          runTrainAnimation();
+          break;
+
+        case 'disco':
+        case 'party':
+          discoEndTime = clock.getElapsedTime() + 8.0;
+          printCLI('🪩 DISCO PARTY MODE ACTIVATED! 霓虹粒子开启 8 秒狂欢蹦迪！', 'text-fuchsia-300 font-semibold');
+          break;
+
+        case 'barrel':
+        case 'flip':
+          barrelRollProgress = 0;
+          printCLI('🌀 Do a barrel roll! 坐稳了，360° 空中翻滚启动！', 'text-sky-300');
+          break;
+
+        case 'gravity':
+          gravityMode = !gravityMode;
+          printCLI(gravityMode ? '🪐 重力引擎已开启：粒子开始自由落体弹跳！' : '✨ 反重力已恢复：粒子重新悬浮聚合！', 'text-amber-300');
+          break;
+
+        case 'cowsay': {
+          const msg = restText || '别乱敲 rm -rf，小心心脏受不了！';
+          const border = '-'.repeat(Math.min(34, msg.length * 2 + 2));
+          printCLI(`<pre class="text-cyan-300 text-[11px] leading-tight my-1">
+ ${border}
+< ${msg} >
+ ${border}
+        \\   ^__^
+         \\  (oo)\\_______
+            (__)\\       )\\/\\
+                ||----w |
+                ||     ||</pre>`);
+          break;
+        }
+
+        case 'coffee':
+        case 'brew':
+          printCLI(`<pre class="text-amber-300 text-[11px] leading-tight my-1">
+    ( (
+     ) )
+  ........
+  |      |]   HTTP 418 I'm a teapot
+  \\      /    咖啡机正在给路由器续命...
+   \`----'</pre>`);
+          break;
+
+        case 'sudo':
+          printCLI('ovovco is not in the sudoers file. This incident will be reported... 不过看你是站长，给你颁一张“荣誉 Root 体验卡”！🪪', 'text-amber-300');
+          break;
+
+        case '404':
+        case 'ping':
+          if (cmd === '404' || arg === '404') {
+            printCLI('PING /404.html: 64 bytes sent...', 'text-slate-300');
+            printCLI(' 1  SW-CORE-01   MAC miss -> 转发给路由器', 'text-cyan-400');
+            printCLI(' 2  RTR-EDGE-01  No route to host (跳数 ∞)', 'text-amber-400');
+            printCLI(' 3  FW-SEC-404   DENY 404 (走错路了！) -> <a href="./404.html" class="underline text-rose-400 hover:text-rose-300 font-semibold">点击传送至 3D 404 现场</a>', 'text-rose-400');
+          } else {
+            printCLI(`PING ${arg || 'ovovco.github.io'}: 64 bytes, ttl=64, time=0.38ms (OK)`, 'text-emerald-400');
+          }
+          break;
+
         case 'whoami':
-          printCLI(`${SITE_CONFIG.handle} (${SITE_CONFIG.name}) — ${SITE_CONFIG.tagline}`, 'text-sky-300');
-          printCLI(SITE_CONFIG.bio, 'text-slate-300');
+          printCLI('ovovco (Ovov Here!) — 网络工程 · 创意前端 · 3D WebGL 探索者', 'text-sky-300');
           break;
 
         case 'ls':
-        case 'projects':
-          SITE_CONFIG.projects.forEach((p, idx) => {
-            printCLI(`[0${idx + 1}] <span class="text-sky-300">${p.name}</span> <span class="text-slate-500">(${p.tag})</span>`);
-          });
+          printCLI('index.html   404.html   README.md   LICENSE   assets/', 'text-sky-200');
+          break;
+
+        case 'cat':
+          if (arg && arg.includes('readme')) {
+            printCLI('# homepage — ovovco 的 3D 交互个人主页，支持 9,600 GLSL 粒子变形、HDR 泛光与极客 CLI 彩蛋。', 'text-slate-300');
+          } else {
+            printCLI(`cat: ${arg || ''}: 没有那个文件，试试 cat README.md`, 'text-rose-400');
+          }
+          break;
+
+        case 'date':
+          printCLI(new Date().toString(), 'text-slate-300');
           break;
 
         case 'morph':
           if (formations[arg]) {
             setMorphMode(arg);
-            printCLI(`已切换 3D 形态 -> <span class="text-emerald-300">${MODE_NAMES[arg]}</span>`);
+            printCLI(`3D 粒子形态已切换 -> ${MODE_NAMES[arg]}`, 'text-emerald-300');
           } else {
-            printCLI('用法: morph ring | globe | ovov | knot', 'text-amber-300');
+            printCLI('用法: morph ring | globe | ovov | infinity', 'text-amber-300');
           }
           break;
 
         case 'theme':
           if (THEMES[arg]) {
             setTheme(arg);
-            printCLI(`已切换配色主题 -> <span class="text-emerald-300">${THEMES[arg].label}</span>`);
+            printCLI(`视觉主题已切换 -> ${THEMES[arg].label}`, 'text-emerald-300');
           } else {
-            printCLI('用法: theme blue | matrix | neon', 'text-amber-300');
+            printCLI('用法: theme aurora | matrix | cyber', 'text-amber-300');
           }
           break;
 
-        case 'repel':
-          setForceMode('repel');
-          printCLI('鼠标力场已切换为：排斥波 (Repel)', 'text-sky-300');
-          break;
-
-        case 'attract':
-          setForceMode('attract');
-          printCLI('鼠标力场已切换为：引力场 (Attract)', 'text-sky-300');
+        case 'force':
+          if (arg === 'repel' || arg === 'attract') {
+            setForceMode(arg);
+            printCLI(`鼠标力场已切换 -> ${arg === 'repel' ? '排斥波' : '引力漩涡'}`, 'text-sky-300');
+          } else {
+            printCLI('用法: force repel | attract', 'text-amber-300');
+          }
           break;
 
         case 'boom':
@@ -1118,28 +1385,35 @@
           printCLI('💥 超新星粒子爆发已触发！', 'text-rose-400');
           break;
 
-        case 'ping':
-          if (arg === '404') {
-            printCLI('PING /404.html: 64 bytes sent...', 'text-slate-300');
-            printCLI('[SW-CAM] MAC 表查无此路，已泛洪广播...', 'text-cyan-400');
-            printCLI('[RTR-OSPF] 默认网关无路由，TTL 即将耗尽！', 'text-amber-400');
-            printCLI('[FW-ACL] DENY 404! 已被防火墙护盾拦截 -> <a href="./404.html" class="underline text-rose-400 hover:text-rose-300">点击直达 3D 404 现场</a>', 'text-rose-400');
-          } else {
-            printCLI(`PING ${arg || 'localhost'}: 64 bytes, time=0.42ms (OK)`, 'text-emerald-400');
-          }
+        case 'reset':
+          targetCorePos.set(0, 0, 0);
+          gravityMode = false;
+          isResetting = true;
+          printCLI('🎯 视角与 3D 核心位置已重置。', 'text-sky-300');
           break;
 
         case 'clear':
           cliOutput.innerHTML = '';
           break;
 
+        case 'exit':
+          closeCLI();
+          break;
+
         default:
-          printCLI(`command not found: ${cmd} (输入 help 查看所有命令)`, 'text-rose-400');
+          printCLI(`bash: ${cmd}: command not found (输入 help 查看可用命令)`, 'text-rose-400');
       }
+    }
+
+    cliForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = cliInput.value;
+      cliInput.value = '';
+      executeCommand(val);
     });
 
     // =========================================================
-    // 10. 窗口自适应
+    // 9. 窗口自适应
     // =========================================================
     window.addEventListener('resize', () => {
       const w = window.innerWidth;
@@ -1153,10 +1427,11 @@
     });
 
     // =========================================================
-    // 11. 主动画循环 (60fps GPU 粒子弹性物理 + Bloom 渲染)
+    // 10. 主动画循环 (60fps 粒子物理 + 整蛊崩塌 + Disco + Barrel Roll)
     // =========================================================
     const clock = new THREE.Clock();
     const camDir = new THREE.Vector3();
+    const discoColor = new THREE.Color();
 
     function animate() {
       requestAnimationFrame(animate);
@@ -1165,7 +1440,28 @@
 
       particleUniforms.uTime.value = elapsed;
 
-      // 1. 计算 3D 鼠标力场在 coreGroup 局部坐标系中的位置
+      // 1. 崩塌危险红色混合过渡
+      const targetDanger = collapsePhase === 1 || collapsePhase === 2 ? 1.0 : 0.0;
+      particleUniforms.uDangerMix.value += (targetDanger - particleUniforms.uDangerMix.value) * 0.08;
+
+      // 2. Disco 8 秒霓虹蹦迪模式
+      if (elapsed < discoEndTime) {
+        const hue = (elapsed * 0.65) % 1;
+        discoColor.setHSL(hue, 0.95, 0.58);
+        particleUniforms.uColor1.value.copy(discoColor);
+        discoColor.setHSL((hue + 0.33) % 1, 0.95, 0.58);
+        particleUniforms.uColor2.value.copy(discoColor);
+        discoColor.setHSL((hue + 0.66) % 1, 0.95, 0.58);
+        particleUniforms.uColor3.value.copy(discoColor);
+        bloomPass.strength = 1.15 + Math.sin(elapsed * 14) * 0.35;
+        coreGroup.rotation.y += dt * 2.2;
+      } else if (discoEndTime > 0) {
+        discoEndTime = 0;
+        bloomPass.strength = 0.86;
+        setTheme(currentTheme);
+      }
+
+      // 3. 3D 鼠标力场投影
       if (isPointerActive) {
         raycaster.setFromCamera(pointerNDC, camera);
         camera.getWorldDirection(camDir);
@@ -1176,50 +1472,61 @@
         }
       }
 
-      // 2. 粒子弹性变形插值 + 鼠标力场物理
+      // 4. 更新 9,600 颗粒子物理
       const targetArr = formations[currentMode];
-      const stiffness = 0.055;
-      const damping = 0.86;
+      const stiffness = collapsePhase === 3 ? 0.085 : 0.055;
+      const damping = collapsePhase === 2 ? 0.985 : 0.86;
       const forceRadiusSq = 2.6 * 2.6;
 
       for (let i = 0; i < PARTICLE_COUNT; i++) {
         const ix = i * 3;
-        let tx = targetArr[ix];
-        let ty = targetArr[ix + 1];
-        let tz = targetArr[ix + 2];
 
-        // 流体光环模式下附加实时谐波呼吸波动
-        if (currentMode === 'ring') {
-          const wave = Math.sin(elapsed * 1.8 + randoms[i]) * 0.12;
-          tx += Math.cos(randoms[i]) * wave;
-          ty += Math.sin(randoms[i]) * wave;
-          tz += Math.sin(elapsed * 1.5 + tx) * 0.16;
-        }
+        if (collapsePhase === 2) {
+          // 高危指令崩塌：失去凝聚力，重重力坠落并散开
+          velocities[ix + 1] -= 0.022;
+          velocities[ix] += (Math.random() - 0.5) * 0.008;
+          velocities[ix + 2] += (Math.random() - 0.5) * 0.008;
+        } else if (gravityMode) {
+          // 趣味重力开关：自由落体并在 y = -4.2 地面弹跳
+          velocities[ix + 1] -= 0.015;
+          if (positions[ix + 1] < -4.2) {
+            positions[ix + 1] = -4.2;
+            velocities[ix + 1] = Math.abs(velocities[ix + 1]) * 0.72 + Math.random() * 0.04;
+          }
+        } else {
+          // 正常弹性变形插值
+          let tx = targetArr[ix];
+          let ty = targetArr[ix + 1];
+          let tz = targetArr[ix + 2];
 
-        // 弹性回位加速度
-        velocities[ix] += (tx - positions[ix]) * stiffness;
-        velocities[ix + 1] += (ty - positions[ix + 1]) * stiffness;
-        velocities[ix + 2] += (tz - positions[ix + 2]) * stiffness;
+          if (currentMode === 'ring') {
+            const wave = Math.sin(elapsed * 1.8 + randoms[i]) * 0.12;
+            tx += Math.cos(randoms[i]) * wave;
+            ty += Math.sin(randoms[i]) * wave;
+            tz += Math.sin(elapsed * 1.5 + tx) * 0.16;
+          }
 
-        // 鼠标排斥波 / 引力场交互
-        if (isPointerActive) {
-          const dx = positions[ix] - mouse3DLocal.x;
-          const dy = positions[ix + 1] - mouse3DLocal.y;
-          const dz = positions[ix + 2] - mouse3DLocal.z;
-          const distSq = dx * dx + dy * dy + dz * dz;
+          velocities[ix] += (tx - positions[ix]) * stiffness;
+          velocities[ix + 1] += (ty - positions[ix + 1]) * stiffness;
+          velocities[ix + 2] += (tz - positions[ix + 2]) * stiffness;
 
-          if (distSq < forceRadiusSq && distSq > 0.0001) {
-            const dist = Math.sqrt(distSq);
-            const strength = (1 - dist / 2.6) * 0.24;
-            if (forceMode === 'repel') {
-              velocities[ix] += (dx / dist) * strength;
-              velocities[ix + 1] += (dy / dist) * strength;
-              velocities[ix + 2] += (dz / dist) * strength;
-            } else {
-              // 引力 + 轻微漩涡切向力
-              velocities[ix] += (-dx / dist) * strength * 0.7 - (dy / dist) * strength * 0.35;
-              velocities[ix + 1] += (-dy / dist) * strength * 0.7 + (dx / dist) * strength * 0.35;
-              velocities[ix + 2] += (-dz / dist) * strength * 0.7;
+          if (isPointerActive && collapsePhase === 0) {
+            const dx = positions[ix] - mouse3DLocal.x;
+            const dy = positions[ix + 1] - mouse3DLocal.y;
+            const dz = positions[ix + 2] - mouse3DLocal.z;
+            const distSq = dx * dx + dy * dy + dz * dz;
+            if (distSq < forceRadiusSq && distSq > 0.0001) {
+              const dist = Math.sqrt(distSq);
+              const str = (1 - dist / 2.6) * 0.24;
+              if (forceMode === 'repel') {
+                velocities[ix] += (dx / dist) * str;
+                velocities[ix + 1] += (dy / dist) * str;
+                velocities[ix + 2] += (dz / dist) * str;
+              } else {
+                velocities[ix] += (-dx / dist) * str * 0.7 - (dy / dist) * str * 0.35;
+                velocities[ix + 1] += (-dy / dist) * str * 0.7 + (dx / dist) * str * 0.35;
+                velocities[ix + 2] += (-dz / dist) * str * 0.7;
+              }
             }
           }
         }
@@ -1234,7 +1541,7 @@
       }
       particleGeo.attributes.position.needsUpdate = true;
 
-      // 3. 更新形态专属特效
+      // 5. 形态专属特效更新
       if (currentMode === 'ring') {
         const u = (elapsed * 0.45) % (Math.PI * 2);
         const r = 3.4 + Math.sin(u * 3) * 0.26 + Math.cos(u * 5) * 0.14;
@@ -1244,7 +1551,6 @@
           Math.sin(u * 2) * 0.45 + Math.cos(u * 4) * 0.2
         );
         plexusLines.rotation.y = elapsed * 0.15;
-        plexusLines.rotation.x = Math.sin(elapsed * 0.2) * 0.15;
       } else if (currentMode === 'globe') {
         atmoHalo.lookAt(camera.position);
         for (let i = 0; i < globeArcs.length; i++) {
@@ -1252,23 +1558,14 @@
           arc.t = (arc.t + dt * arc.speed) % 1;
           arc.curve.getPointAt(arc.t, arc.pulse.position);
         }
-      } else if (currentMode === 'knot') {
-        coreGroup.rotation.z = Math.sin(elapsed * 0.4) * 0.15;
-      } else {
-        coreGroup.rotation.z *= 0.92;
       }
 
-      // 4. 背景星尘缓慢漂移
+      // 6. 背景星尘 & 键盘移动
       starField.rotation.y = elapsed * 0.015;
-
-      // 5. 键盘移动与坐标遥测更新
       updateKeyboardMovement(dt);
       coreGroup.position.lerp(targetCorePos, 0.1);
-      if (hudCoordsEl) {
-        hudCoordsEl.textContent = `POS: ${coreGroup.position.x.toFixed(1)}, ${coreGroup.position.y.toFixed(1)}, ${coreGroup.position.z.toFixed(1)}`;
-      }
 
-      // 6. 平滑重置视角
+      // 7. 视角重置 & Barrel Roll 360° 翻滚
       if (isResetting) {
         camera.position.lerp(DEFAULT_CAM_POS, 0.08);
         controls.target.lerp(new THREE.Vector3(0, 0, 0), 0.08);
@@ -1278,11 +1575,26 @@
       }
 
       controls.update();
+
+      if (barrelRollProgress >= 0) {
+        barrelRollProgress += dt * 1.15;
+        if (barrelRollProgress >= 1) {
+          barrelRollProgress = -1;
+          camera.rotation.z = 0;
+        } else {
+          const ease = barrelRollProgress < 0.5
+            ? 2 * barrelRollProgress * barrelRollProgress
+            : 1 - Math.pow(-2 * barrelRollProgress + 2, 2) / 2;
+          camera.rotation.z = ease * Math.PI * 2;
+        }
+      } else if (collapsePhase === 2) {
+        camera.rotation.z += (0.28 - camera.rotation.z) * 0.06;
+      }
+
       composer.render();
     }
 
     window.addEventListener('load', () => {
-      // 初始出场爆发动画
       triggerSupernova(0.32);
       animate();
     });
