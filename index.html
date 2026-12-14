@@ -1,87 +1,811 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Network Picker - Ovov Here!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;500;600&display=swap');
 
-	<head>
-		<meta charset="UTF-8">
-		<title>Network picker</title>
-	<link rel="stylesheet" href="css/style.css">
-	</head>
-	
-	<body>
-		<svg class="mainSVG" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
-			<defs>
-				<filter id="goo">
-					<feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
-					<feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 21 -9" result="cm" />
-					<feBlend/>
-				</filter>
-				<filter id="glow" x="-100%" y="-100%" width="250%" height="250%" color-interpolation-filters="sRGB">
-					<feGaussianBlur stdDeviation="10" result="coloredBlur" />
-					<feOffset dx="0" dy="0" result="offsetblur"></feOffset>
-					<feFlood id="glowAlpha" flood-color="#43598F" flood-opacity="1"></feFlood>
-					<feComposite in2="offsetblur" operator="in"></feComposite>
-					<feMerge>
-						<feMergeNode/>
-						<feMergeNode in="SourceGraphic"></feMergeNode>
-					</feMerge>
-				</filter>
-				<filter id="blur" x="-100%" y="-100%" width="250%" height="250%" color-interpolation-filters="sRGB">
-					<feGaussianBlur stdDeviation="3" />
-					<feMerge>
-						<feMergeNode/>
-						<feMergeNode in="SourceGraphic"></feMergeNode>
-					</feMerge>
-				</filter>
-				<radialGradient id="bgGrad" cx="400" cy="300" r="320" gradientUnits="userSpaceOnUse">
-					<stop offset="0" style="stop-color:#10316B" />
-					<stop offset="0.86" style="stop-color:#081029" />
-				</radialGradient>
-				<circle id="particle" cx="0" cy="0" r="1" fill="#FFF" />
-			</defs>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-			<rect fill="url(#bgGrad)" width="800" height="600" />
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      /* 还原原 SVG 的深蓝径向渐变背景 (#10316B -> #081029) */
+      background: radial-gradient(circle at 50% 50%, #10316B 0%, #081029 86%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #e2e8f0;
+    }
 
-			<radialGradient id="dotGrad" cx="0" cy="0" r="24" gradientUnits="userSpaceOnUse">
-				<stop offset="0" style="stop-color:#FFFFFF;stop-opacity:1" />
-				<stop offset="0.3" style="stop-color:#0867C7;stop-opacity:0.6" />
-				<stop offset="0.8" style="stop-color:#081029;stop-opacity:0" />
-			</radialGradient>
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
 
-			<!-- </g> -->
-			<g id="shapeGroup" filter="url(#glow)">
-				<path id="startShape" class="shape" fill="none" stroke="#1276DB" stroke-width="5" stroke-miterlimit="10" d="M570.1,305
-	c2,17-10.8,21.3-14.1,38c-1.9,17.1,7.8,45.5,1.6,59.4c-5.9,14.6-29.8,11.8-45.5,25.3c-7,6-14.6,19-23.8,28.6
-	c-9.1,9.9-19.9,16.3-31.8,17.7c-21.1,3.2-33.6-8.1-55.8-8.4c-21.9,1.8-53.9,11.2-70.2,8.5c-17.2-1.2-15.5-21.3-31.4-30.7
-	c-16.1-8.4-51.4-8.8-60.8-24.5c-9.7-15.1,3.9-35-1.6-53.6c-2.4-8.1-10.1-19.3-14.5-29.9c-4.8-10.7-6.4-20.9-6.3-30.1
-	c0.3-8.6,3-14.5,8.3-20.5c5-6,12.7-12.1,14.9-20.9c5.2-18.1-1.3-49.5,9.4-63.8c10.4-14.6,32.6-10,47.3-22.6c6.7-5.6,14.5-17.6,23-26
-	c8.5-8.8,17.9-13.9,27.1-15.1c16.1-3,23.2,7.5,40.1,8c16.5-1.7,41.3-10.6,53-8c12.4,0.6,12.8,18.9,27.9,27.9
-	c14.9,7.9,45.8,6.3,59.5,21.4c13.8,14.9,5.5,37.5,14.7,56.6c4,8.5,13.7,20.3,19.6,31.6C567.3,284.9,569.8,295.7,570.1,305z" />
-				<path id="orbit" fill="none" stroke="none" stroke-width="4" stroke-miterlimit="10" d="M561.3,302.1c0.6,10-2.4,23.7-4.8,34.9
-	c-2.3,11.5-1.5,21.5-7.3,33.3c-5.8,12.1-21,23.2-32,33.5c-11,10.4-16.6,22.9-29.5,33.1c-12.7,10-33.1,15.2-49.4,21.8
-	c-15.7,6.8-28.2,14.7-45.2,15.6c-16.9,1.5-37.1-1-53.9-2.6c-17.2-1.7-33.1,0.7-48.4-5c-15.6-5.8-25.8-23-34.4-34.3
-	c-8.8-11.3-18.2-16.4-22.5-29.1c-4.1-12.5-3.3-32.5-4.9-48.6c-1.7-15.6-4.6-27.5-4.2-46.9c-0.2-19.3,5.3-44.9,12.1-65.7
-	c6.5-21.4,10.5-41.9,23.2-57.9c13.1-16.3,33-23.7,45.4-30.4c12.6-6.9,19.2-13.5,28.3-15.4c8.9-1.9,21.3-0.3,31.3-0.7
-	c9.6-0.4,15.5-2.4,27.9-1.5c12.5,0.5,30.9,6.7,45.8,13.5c15.3,6.6,30,10.8,44,22.6c14.3,12,24,30.7,33,43.2
-	c9.2,12.7,19.7,20.1,26,29.8c6.1,9.6,7.4,22.1,10.8,31.7C556.2,286.3,561.2,292.1,561.3,302.1z" />
-				<path id="endShape" class="shape" fill="none" stroke="#1497FC" stroke-width="5" stroke-miterlimit="10" d="M565.2,305.1
-	c0.2,14.1-7.5,31.8-11.4,46.5c-3.3,15.3,1.5,30-4.3,44c-5.6,14.5-25.8,22.8-37.4,32.9c-11.5,10.5-14.5,26.1-27.8,31.9
-	c-13,5.9-34.7,2.5-50.4,5.5c-15.3,3.5-25.3,11.3-40.8,11.1c-15.7,1.4-36.2-6.5-52.8-11.1c-17.2-3.9-34.7,1.6-49.8-6.1
-	c-15.4-7.8-22.2-30.4-31.5-42.6c-9.8-12.3-23.3-16.1-27-28.7c-3.9-12.2-0.7-32.1-2.6-46.6c-2.4-14-8.4-22.2-8.4-37
-	c-1.6-15.1,6.5-35.7,11.9-51.9c4.7-16.8,0.6-34.6,9.4-49.6c8.9-15.4,31.2-21.7,43.8-31.2c12.6-10,17.7-25.1,29.9-29.4
-	c11.9-4.5,30.3,0,43.6-1.9c13-2.5,20.7-9,33.6-7.9c13.1-0.4,30.6,7.2,44.7,11.6c14.7,3.8,29.2-0.5,43,6.2
-	c14.3,6.5,22.5,26.9,32.9,38.8c10.8,11.8,27.5,15.7,34.3,28.8c6.8,12.9,2.9,33.6,6.1,48.4C557.9,281.3,566.5,291.1,565.2,305.1z" />
-			</g>
+    #canvas-container.dragging {
+      cursor: grabbing;
+    }
 
-			<circle id="dot" fill="url(#dotGrad)" cx="0" cy="0" r="24" />
-			<g id="pContainer" />
-			<text x="50%" y="15%" fill="#14264D" style="text-anchor:middle;">Ovov Here!</text>
-		</svg>
-		<script src='js/TweenMax.min.js'></script>
-		<script src='js/MorphSVGPlugin.min.js'></script>
-		<script src='js/Physics2DPlugin.min.js'></script>
+    #canvas-container.move-mode {
+      cursor: move;
+    }
 
-		<script src="js/index.js"></script>
+    /* 顶部标题：还原 Ovov Here! 风格并增强 3D 霓虹质感 */
+    .hero-title {
+      font-family: 'Orbitron', 'Inter', sans-serif;
+      letter-spacing: 0.14em;
+      color: #4f86e8;
+      text-shadow:
+        0 0 12px rgba(20, 151, 252, 0.55),
+        0 0 28px rgba(18, 118, 219, 0.4),
+        0 2px 6px rgba(8, 16, 41, 0.9);
+      pointer-events: none;
+    }
 
-	</body>
+    /* 底部玻璃拟态控制栏 */
+    .glass-panel {
+      background: rgba(8, 16, 41, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(20, 151, 252, 0.28);
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
 
+    .ctrl-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(20, 151, 252, 0.2);
+      border-color: rgba(20, 151, 252, 0.6);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.active {
+      background: linear-gradient(135deg, rgba(18, 118, 219, 0.85), rgba(20, 151, 252, 0.9));
+      border-color: rgba(125, 211, 252, 0.8);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(20, 151, 252, 0.5);
+    }
+  </style>
+
+  <!-- 引入 Three.js ES Module -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://esm.sh/three@0.160.0",
+        "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- 3D WebGL 容器 -->
+  <div id="canvas-container"></div>
+
+  <!-- 顶部标题 -->
+  <header class="fixed top-6 sm:top-10 left-0 right-0 flex flex-col items-center pointer-events-none z-10 px-4">
+    <h1 class="hero-title text-2xl sm:text-4xl font-bold select-none">Ovov Here!</h1>
+  </header>
+
+  <!-- 底部交互控制栏 -->
+  <footer class="fixed bottom-4 sm:bottom-6 left-0 right-0 flex flex-col items-center gap-2.5 z-10 px-3 pointer-events-none">
+    <div class="glass-panel rounded-2xl p-1.5 sm:p-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 pointer-events-auto max-w-full">
+      <!-- 模式切换：旋转视角 vs 拖动模型 -->
+      <div class="flex items-center bg-slate-950/50 rounded-xl p-1 border border-blue-500/20">
+        <button id="btn-orbit" class="ctrl-btn active px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 border border-transparent">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 000 18M12 3a14.5 14.5 0 010 18" />
+          </svg>
+          <span>旋转视角</span>
+        </button>
+        <button id="btn-move" class="ctrl-btn px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 border border-transparent text-blue-200/80">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 9l-3 3 3 3M9 5l3-3 3 3M19 9l3 3-3 3M9 19l3 3 3-3M2 12h20M12 2v20" />
+          </svg>
+          <span>拖动模型</span>
+        </button>
+      </div>
+
+      <div class="hidden sm:block w-px h-6 bg-blue-400/20 mx-0.5"></div>
+
+      <!-- 自动旋转开关 -->
+      <button id="btn-autorotate" class="ctrl-btn active px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 border border-blue-400/25">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>自动旋转</span>
+      </button>
+
+      <!-- 重置位置按钮 -->
+      <button id="btn-reset" class="ctrl-btn px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 border border-blue-400/25 text-blue-100">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5" />
+        </svg>
+        <span>重置位置</span>
+      </button>
+    </div>
+
+    <!-- 操作提示 -->
+    <p class="text-[11px] sm:text-xs text-blue-200/60 tracking-wide text-center px-2">
+      拖拽旋转/移动 · 滚轮缩放 · WASD / 方向键移动 · Q/E 前后移动
+    </p>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================
+    // 1. 初始化场景、相机与渲染器
+    // =========================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      200
+    );
+    const DEFAULT_CAM_POS = new THREE.Vector3(0, 0, 12.5);
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    // 开启透明背景，让 CSS 径向渐变完美呈现
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    container.appendChild(renderer.domElement);
+
+    // 轨道控制器
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4;
+    controls.maxDistance = 30;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.8;
+
+    // 3D 网络主体容器（方便整体拖动、键盘移动与旋转）
+    const networkGroup = new THREE.Group();
+    scene.add(networkGroup);
+
+    // =========================================================
+    // 2. 工具函数：生成径向发光纹理（替代外部图片）
+    // =========================================================
+    function createGlowTexture(innerColor, midColor, outerColor) {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(
+        size / 2, size / 2, 0,
+        size / 2, size / 2, size / 2
+      );
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.32, midColor);
+      grad.addColorStop(1, outerColor);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    const dotGlowTex = createGlowTexture(
+      'rgba(255, 255, 255, 1)',
+      'rgba(8, 103, 199, 0.75)',
+      'rgba(8, 16, 41, 0)'
+    );
+    const particleTex = createGlowTexture(
+      'rgba(255, 255, 255, 1)',
+      'rgba(100, 210, 255, 0.65)',
+      'rgba(8, 16, 41, 0)'
+    );
+
+    // =========================================================
+    // 3. 3D 有机变形发光环（高性能原地更新 BufferGeometry）
+    // =========================================================
+    /**
+     * 计算 3D 变形曲线上的点（多频三角函数叠加，模拟原 SVG startShape -> endShape 的流体有机变形）
+     */
+    function getMorphRingPoint(u, time, phaseOffset = 0, radiusScale = 1.0, target = new THREE.Vector3()) {
+      const angle = u * Math.PI * 2;
+      const baseR = 3.15 * radiusScale;
+
+      // 多频率径向波动
+      const wave1 = Math.sin(angle * 3 + time * 1.15 + phaseOffset) * 0.24;
+      const wave2 = Math.cos(angle * 5 - time * 0.85 + phaseOffset * 1.3) * 0.14;
+      const wave3 = Math.sin(angle * 7 + time * 1.6 - phaseOffset) * 0.07;
+      const r = baseR + wave1 + wave2 + wave3;
+
+      // 3D Z轴立体起伏
+      const zWave =
+        Math.sin(angle * 2 + time * 0.9 + phaseOffset) * 0.42 +
+        Math.cos(angle * 4 - time * 1.25 + phaseOffset) * 0.22;
+
+      target.set(
+        Math.cos(angle) * r,
+        Math.sin(angle) * r,
+        zWave
+      );
+      return target;
+    }
+
+    /**
+     * 动态 3D 发光管道类：预分配顶点，每帧原地更新，保证 60fps 零 GC 卡顿
+     */
+    class MorphingTube {
+      constructor({
+        tubularSegments = 160,
+        radialSegments = 10,
+        tubeRadius = 0.055,
+        color = 0x1497fc,
+        opacity = 1.0,
+        phaseOffset = 0,
+        radiusScale = 1.0
+      }) {
+        this.tubularSegments = tubularSegments;
+        this.radialSegments = radialSegments;
+        this.tubeRadius = tubeRadius;
+        this.phaseOffset = phaseOffset;
+        this.radiusScale = radiusScale;
+
+        const vertexCount = (tubularSegments + 1) * (radialSegments + 1);
+        const positions = new Float32Array(vertexCount * 3);
+        const indices = [];
+
+        for (let i = 0; i < tubularSegments; i++) {
+          for (let j = 0; j < radialSegments; j++) {
+            const a = i * (radialSegments + 1) + j;
+            const b = (i + 1) * (radialSegments + 1) + j;
+            const c = (i + 1) * (radialSegments + 1) + (j + 1);
+            const d = i * (radialSegments + 1) + (j + 1);
+            indices.push(a, b, d);
+            indices.push(b, c, d);
+          }
+        }
+
+        this.geometry = new THREE.BufferGeometry();
+        this.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        this.geometry.setIndex(indices);
+
+        this.material = new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+
+        this.mesh = new THREE.Mesh(this.geometry, this.material);
+
+        // 复用临时向量以减少内存分配
+        this._p = new THREE.Vector3();
+        this._pNext = new THREE.Vector3();
+        this._tangent = new THREE.Vector3();
+        this._normal = new THREE.Vector3();
+        this._binormal = new THREE.Vector3();
+        this._up = new THREE.Vector3(0, 0, 1);
+      }
+
+      update(time) {
+        const posArr = this.geometry.attributes.position.array;
+        const ts = this.tubularSegments;
+        const rs = this.radialSegments;
+        const r = this.tubeRadius;
+
+        let idx = 0;
+        for (let i = 0; i <= ts; i++) {
+          const u = (i % ts) / ts;
+          const uNext = ((i + 1) % ts) / ts;
+
+          getMorphRingPoint(u, time, this.phaseOffset, this.radiusScale, this._p);
+          getMorphRingPoint(uNext, time, this.phaseOffset, this.radiusScale, this._pNext);
+
+          this._tangent.subVectors(this._pNext, this._p).normalize();
+          this._normal.crossVectors(this._tangent, this._up);
+          if (this._normal.lengthSq() < 0.0001) {
+            this._normal.set(1, 0, 0);
+          } else {
+            this._normal.normalize();
+          }
+          this._binormal.crossVectors(this._tangent, this._normal).normalize();
+
+          for (let j = 0; j <= rs; j++) {
+            const v = (j / rs) * Math.PI * 2;
+            const cosV = Math.cos(v) * r;
+            const sinV = Math.sin(v) * r;
+
+            posArr[idx++] = this._p.x + this._normal.x * cosV + this._binormal.x * sinV;
+            posArr[idx++] = this._p.y + this._normal.y * cosV + this._binormal.y * sinV;
+            posArr[idx++] = this._p.z + this._normal.z * cosV + this._binormal.z * sinV;
+          }
+        }
+
+        this.geometry.attributes.position.needsUpdate = true;
+      }
+    }
+
+    // 主亮蓝色能量环 (#1497FC)
+    const primaryRing = new MorphingTube({
+      tubularSegments: 160,
+      radialSegments: 10,
+      tubeRadius: 0.052,
+      color: 0x1497fc,
+      opacity: 0.95,
+      phaseOffset: 0,
+      radiusScale: 1.0
+    });
+    networkGroup.add(primaryRing.mesh);
+
+    // 主环外层柔和光晕 (#43598F)
+    const auraRing = new MorphingTube({
+      tubularSegments: 120,
+      radialSegments: 8,
+      tubeRadius: 0.22,
+      color: 0x43598f,
+      opacity: 0.22,
+      phaseOffset: 0,
+      radiusScale: 1.0
+    });
+    networkGroup.add(auraRing.mesh);
+
+    // 次级深蓝色能量环 (#1276DB)，带相位与半径微偏移
+    const secondaryRing = new MorphingTube({
+      tubularSegments: 150,
+      radialSegments: 8,
+      tubeRadius: 0.042,
+      color: 0x1276db,
+      opacity: 0.78,
+      phaseOffset: 1.8,
+      radiusScale: 0.96
+    });
+    networkGroup.add(secondaryRing.mesh);
+
+    // =========================================================
+    // 4. 内部 3D 网络节点与动态连线（呼应 Network Picker 主题）
+    // =========================================================
+    const NODE_COUNT = 22;
+    const nodeData = [];
+    const nodePositions = new Float32Array(NODE_COUNT * 3);
+
+    for (let i = 0; i < NODE_COUNT; i++) {
+      // 在球形内部均匀分布
+      const phi = Math.acos(1 - 2 * ((i + 0.5) / NODE_COUNT));
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      const radius = 1.0 + Math.random() * 1.45;
+      nodeData.push({
+        basePos: new THREE.Vector3(
+          radius * Math.sin(phi) * Math.cos(theta),
+          radius * Math.sin(phi) * Math.sin(theta),
+          radius * Math.cos(phi) * 0.75
+        ),
+        pos: new THREE.Vector3(),
+        speed: 0.5 + Math.random() * 0.8,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    const nodeGeo = new THREE.BufferGeometry();
+    nodeGeo.setAttribute('position', new THREE.BufferAttribute(nodePositions, 3));
+    const nodeMat = new THREE.PointsMaterial({
+      size: 0.26,
+      map: particleTex,
+      color: 0x5cc4ff,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const networkNodes = new THREE.Points(nodeGeo, nodeMat);
+    networkGroup.add(networkNodes);
+
+    // 动态连线（最多预留 140 条线段）
+    const MAX_LINES = 140;
+    const linePositions = new Float32Array(MAX_LINES * 2 * 3);
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+    const lineMat = new THREE.LineBasicMaterial({
+      color: 0x1c84eb,
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const networkLines = new THREE.LineSegments(lineGeo, lineMat);
+    networkGroup.add(networkLines);
+
+    // =========================================================
+    // 5. 3D 轨道发光球 (#FFFFFF 核心 + #0867C7 光晕) 与实时粒子尾迹
+    // =========================================================
+    const orbitDotGroup = new THREE.Group();
+    networkGroup.add(orbitDotGroup);
+
+    // 白色高亮内核
+    const dotCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    orbitDotGroup.add(dotCore);
+
+    // 径向蓝色发光 Sprite
+    const dotHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: dotGlowTex,
+        color: 0xffffff,
+        transparent: true,
+        opacity: 1.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    dotHalo.scale.set(1.5, 1.5, 1);
+    orbitDotGroup.add(dotHalo);
+
+    // 实时粒子尾迹池
+    const PARTICLE_COUNT = 260;
+    const pPositions = new Float32Array(PARTICLE_COUNT * 3);
+    const pColors = new Float32Array(PARTICLE_COUNT * 3);
+    const particles = [];
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push({
+        pos: new THREE.Vector3(0, 0, 0),
+        vel: new THREE.Vector3(0, 0, 0),
+        life: 0,
+        maxLife: 1
+      });
+    }
+
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+    const pMat = new THREE.PointsMaterial({
+      size: 0.22,
+      map: particleTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const particleSystem = new THREE.Points(pGeo, pMat);
+    networkGroup.add(particleSystem);
+
+    let particleCursor = 0;
+    function spawnParticle(origin) {
+      const p = particles[particleCursor];
+      particleCursor = (particleCursor + 1) % PARTICLE_COUNT;
+
+      p.pos.copy(origin);
+      p.pos.x += (Math.random() - 0.5) * 0.12;
+      p.pos.y += (Math.random() - 0.5) * 0.12;
+      p.pos.z += (Math.random() - 0.5) * 0.12;
+
+      p.vel.set(
+        (Math.random() - 0.5) * 0.9,
+        (Math.random() - 0.5) * 0.9,
+        (Math.random() - 0.5) * 0.9
+      );
+      p.maxLife = 0.7 + Math.random() * 0.9;
+      p.life = p.maxLife;
+    }
+
+    // =========================================================
+    // 6. 背景微弱漂浮星尘粒子
+    // =========================================================
+    const STAR_COUNT = 260;
+    const starPositions = new Float32Array(STAR_COUNT * 3);
+    for (let i = 0; i < STAR_COUNT; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 38;
+      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 28;
+      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 26 - 4;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({
+      size: 0.14,
+      map: particleTex,
+      color: 0x6ba6ff,
+      transparent: true,
+      opacity: 0.45,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    // =========================================================
+    // 7. 交互逻辑：模式切换、3D 拖拽移动、键盘控制与平滑重置
+    // =========================================================
+    let interactionMode = 'orbit'; // 'orbit' | 'move'
+    let isDraggingObject = false;
+    let isResetting = false;
+
+    const targetObjectPos = new THREE.Vector3(0, 0, 0);
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const dragPlane = new THREE.Plane();
+    const dragOffset = new THREE.Vector3();
+    const intersectPoint = new THREE.Vector3();
+
+    const btnOrbit = document.getElementById('btn-orbit');
+    const btnMove = document.getElementById('btn-move');
+    const btnAutoRotate = document.getElementById('btn-autorotate');
+    const btnReset = document.getElementById('btn-reset');
+
+    function setMode(mode) {
+      interactionMode = mode;
+      if (mode === 'orbit') {
+        controls.enabled = true;
+        btnOrbit.classList.add('active');
+        btnOrbit.classList.remove('text-blue-200/80');
+        btnMove.classList.remove('active');
+        btnMove.classList.add('text-blue-200/80');
+        container.classList.remove('move-mode');
+      } else {
+        controls.enabled = false;
+        btnMove.classList.add('active');
+        btnMove.classList.remove('text-blue-200/80');
+        btnOrbit.classList.remove('active');
+        btnOrbit.classList.add('text-blue-200/80');
+        container.classList.add('move-mode');
+      }
+    }
+
+    btnOrbit.addEventListener('click', () => setMode('orbit'));
+    btnMove.addEventListener('click', () => setMode('move'));
+
+    btnAutoRotate.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      btnAutoRotate.classList.toggle('active', controls.autoRotate);
+    });
+
+    btnReset.addEventListener('click', () => {
+      targetObjectPos.set(0, 0, 0);
+      isResetting = true;
+    });
+
+    // 指针事件：在“拖动模型”模式下，通过面向相机的平面进行平滑 3D 拖拽
+    function updatePointerNDC(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      isResetting = false;
+      if (interactionMode !== 'move') return;
+
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      // 创建穿过当前物体位置且面向相机的拖拽平面
+      const camDir = new THREE.Vector3();
+      camera.getWorldDirection(camDir);
+      dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), networkGroup.position);
+
+      if (raycaster.ray.intersectPlane(dragPlane, intersectPoint)) {
+        isDraggingObject = true;
+        dragOffset.subVectors(networkGroup.position, intersectPoint);
+        container.classList.add('dragging');
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDraggingObject || interactionMode !== 'move') return;
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+      if (raycaster.ray.intersectPlane(dragPlane, intersectPoint)) {
+        targetObjectPos.copy(intersectPoint).add(dragOffset);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDraggingObject = false;
+      container.classList.remove('dragging');
+    });
+
+    // 键盘移动支持 (WASD / 方向键 / Q E)
+    const keysPressed = new Set();
+    window.addEventListener('keydown', (e) => {
+      keysPressed.add(e.code);
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+        isResetting = false;
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keysPressed.delete(e.code);
+    });
+
+    function handleKeyboardMovement(dt) {
+      const speed = 5.5 * dt;
+      let moved = false;
+
+      if (keysPressed.has('KeyW') || keysPressed.has('ArrowUp')) {
+        targetObjectPos.y += speed;
+        moved = true;
+      }
+      if (keysPressed.has('KeyS') || keysPressed.has('ArrowDown')) {
+        targetObjectPos.y -= speed;
+        moved = true;
+      }
+      if (keysPressed.has('KeyA') || keysPressed.has('ArrowLeft')) {
+        targetObjectPos.x -= speed;
+        moved = true;
+      }
+      if (keysPressed.has('KeyD') || keysPressed.has('ArrowRight')) {
+        targetObjectPos.x += speed;
+        moved = true;
+      }
+      if (keysPressed.has('KeyQ')) {
+        targetObjectPos.z += speed;
+        moved = true;
+      }
+      if (keysPressed.has('KeyE')) {
+        targetObjectPos.z -= speed;
+        moved = true;
+      }
+      if (moved) isResetting = false;
+    }
+
+    // 窗口自适应
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    // =========================================================
+    // 8. 主动画循环 (60fps)
+    // =========================================================
+    const clock = new THREE.Clock();
+    const orbitPos = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // 1. 更新 3D 变形发光环
+      primaryRing.update(elapsed);
+      auraRing.update(elapsed);
+      secondaryRing.update(elapsed * 0.92);
+
+      // 2. 更新内部 3D 网络节点与动态连线
+      const nPosArr = nodeGeo.attributes.position.array;
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const nd = nodeData[i];
+        nd.pos.set(
+          nd.basePos.x + Math.sin(elapsed * nd.speed + nd.phase) * 0.22,
+          nd.basePos.y + Math.cos(elapsed * nd.speed * 0.9 + nd.phase) * 0.22,
+          nd.basePos.z + Math.sin(elapsed * nd.speed * 1.1 - nd.phase) * 0.22
+        );
+        nPosArr[i * 3] = nd.pos.x;
+        nPosArr[i * 3 + 1] = nd.pos.y;
+        nPosArr[i * 3 + 2] = nd.pos.z;
+      }
+      nodeGeo.attributes.position.needsUpdate = true;
+
+      let lineIdx = 0;
+      const lPosArr = lineGeo.attributes.position.array;
+      const maxDistSq = 2.05 * 2.05;
+      for (let i = 0; i < NODE_COUNT; i++) {
+        for (let j = i + 1; j < NODE_COUNT; j++) {
+          if (lineIdx >= MAX_LINES) break;
+          if (nodeData[i].pos.distanceToSquared(nodeData[j].pos) < maxDistSq) {
+            const offset = lineIdx * 6;
+            lPosArr[offset] = nodeData[i].pos.x;
+            lPosArr[offset + 1] = nodeData[i].pos.y;
+            lPosArr[offset + 2] = nodeData[i].pos.z;
+            lPosArr[offset + 3] = nodeData[j].pos.x;
+            lPosArr[offset + 4] = nodeData[j].pos.y;
+            lPosArr[offset + 5] = nodeData[j].pos.z;
+            lineIdx++;
+          }
+        }
+      }
+      lineGeo.setDrawRange(0, lineIdx * 2);
+      lineGeo.attributes.position.needsUpdate = true;
+
+      // 3. 更新轨道发光球位置与粒子发射
+      const orbitU = (elapsed * 0.22) % 1;
+      getMorphRingPoint(orbitU, elapsed, 0, 1.0, orbitPos);
+      orbitDotGroup.position.copy(orbitPos);
+
+      // 光晕呼吸脉冲
+      const pulse = 1.45 + Math.sin(elapsed * 6) * 0.16;
+      dotHalo.scale.set(pulse, pulse, 1);
+
+      // 每帧发射 3 颗发光粒子
+      for (let s = 0; s < 3; s++) {
+        spawnParticle(orbitPos);
+      }
+
+      // 更新粒子物理运动与淡出
+      const pPosArr = pGeo.attributes.position.array;
+      const pColArr = pGeo.attributes.color.array;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = particles[i];
+        if (p.life > 0) {
+          p.life -= dt;
+          p.pos.addScaledVector(p.vel, dt);
+          p.vel.multiplyScalar(0.96); // 空气阻尼
+
+          const ratio = Math.max(0, p.life / p.maxLife);
+          pPosArr[i * 3] = p.pos.x;
+          pPosArr[i * 3 + 1] = p.pos.y;
+          pPosArr[i * 3 + 2] = p.pos.z;
+
+          // 白 -> 青蓝平滑衰减
+          pColArr[i * 3] = ratio * 0.9;
+          pColArr[i * 3 + 1] = ratio * 0.95;
+          pColArr[i * 3 + 2] = Math.min(1, ratio * 1.3);
+        } else {
+          pColArr[i * 3] = 0;
+          pColArr[i * 3 + 1] = 0;
+          pColArr[i * 3 + 2] = 0;
+        }
+      }
+      pGeo.attributes.position.needsUpdate = true;
+      pGeo.attributes.color.needsUpdate = true;
+
+      // 4. 背景星尘缓慢漂移
+      starField.rotation.y = elapsed * 0.02;
+      starField.rotation.x = Math.sin(elapsed * 0.03) * 0.05;
+
+      // 5. 键盘移动与模型位置平滑插值
+      handleKeyboardMovement(dt);
+      networkGroup.position.lerp(targetObjectPos, 0.12);
+
+      // 6. 平滑重置视角
+      if (isResetting) {
+        camera.position.lerp(DEFAULT_CAM_POS, 0.08);
+        controls.target.lerp(new THREE.Vector3(0, 0, 0), 0.08);
+        if (
+          camera.position.distanceTo(DEFAULT_CAM_POS) < 0.05 &&
+          networkGroup.position.length() < 0.05
+        ) {
+          isResetting = false;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('load', () => {
+      animate();
+    });
+  </script>
+</body>
 </html>
