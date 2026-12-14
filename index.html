@@ -313,21 +313,82 @@
        顶部 HUD：左上角品牌 / 中央标题 / 右上角快捷导航与 CLI 按钮
        ========================================================= -->
   <header class="fixed top-3 sm:top-5 left-3 right-3 sm:left-5 sm:right-5 z-20 flex items-start justify-between gap-2 pointer-events-none">
-    <!-- 左上角：品牌徽章与实时状态 -->
-    <div class="collapsible-ui glass rounded-2xl px-3.5 py-2.5 pointer-events-auto flex flex-col gap-0.5 min-w-[185px]">
-      <div class="flex items-center gap-2">
-        <span class="relative flex h-2.5 w-2.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
-        </span>
-        <span class="font-orbitron text-xs sm:text-sm font-bold tracking-wider text-sky-100">OVOV // CORE</span>
+    <!-- 左上角：品牌徽章 + 客户端网络遥测 HUD -->
+    <div class="flex flex-col gap-2 items-start pointer-events-none">
+      <div class="collapsible-ui glass rounded-2xl px-3.5 py-2.5 pointer-events-auto flex flex-col gap-0.5 min-w-[185px]">
+        <div class="flex items-center gap-2">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+          </span>
+          <span class="font-orbitron text-xs sm:text-sm font-bold tracking-wider text-sky-100">OVOV // CORE</span>
+        </div>
+        <div class="font-mono-code text-[10px] sm:text-[11px] text-sky-300/80 flex items-center gap-1.5">
+          <span id="hud-fps" class="text-emerald-300">60 FPS</span>
+          <span class="text-slate-600">|</span>
+          <span>9.6K PTS</span>
+          <span class="text-slate-600">|</span>
+          <span id="hud-mode" class="text-sky-200">流体光环</span>
+        </div>
       </div>
-      <div class="font-mono-code text-[10px] sm:text-[11px] text-sky-300/80 flex items-center gap-1.5">
-        <span id="hud-fps" class="text-emerald-300">60 FPS</span>
-        <span class="text-slate-600">|</span>
-        <span>9.6K PTS</span>
-        <span class="text-slate-600">|</span>
-        <span id="hud-mode" class="text-sky-200">流体光环</span>
+
+      <!-- 实时客户端网络遥测卡片 (公网IP / 访问延迟 / 网络抖动 / 迷你波形) -->
+      <div id="net-telemetry-card" class="collapsible-ui glass rounded-2xl px-3.5 py-2.5 pointer-events-auto w-[250px] sm:w-[272px] transition-all">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span id="net-health-dot" class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+            <span class="font-orbitron text-[10px] font-bold tracking-widest text-sky-200/90">NET TELEMETRY</span>
+            <span id="net-health-badge" class="font-mono-code text-[9.5px] px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-300">探测中</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="btn-net-refresh" class="text-[11px] font-mono-code text-slate-400 hover:text-sky-300 px-1 rounded cursor-pointer" title="立即刷新 IP 与延迟">↻</button>
+            <button id="btn-net-toggle" class="text-[11px] font-mono-code text-slate-400 hover:text-white px-1 rounded cursor-pointer" title="折叠 / 展开">−</button>
+          </div>
+        </div>
+
+        <div id="net-telemetry-body" class="mt-2 space-y-2">
+          <!-- 公网 IP 行 -->
+          <div class="bg-slate-950/55 rounded-xl px-2.5 py-1.5 border border-sky-500/15">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] text-slate-400 font-mono-code">PUBLIC IP</span>
+              <div class="flex items-center gap-1.5">
+                <span id="net-copy-badge" class="hidden text-[9.5px] font-mono-code text-emerald-300 bg-emerald-500/15 px-1.5 rounded">已复制</span>
+                <button id="btn-ip-mask" class="text-[11px] text-slate-400 hover:text-sky-300 cursor-pointer" title="隐藏 / 显示 IP">👁</button>
+              </div>
+            </div>
+            <div id="net-ip-value" class="font-mono-code text-xs sm:text-[13px] font-semibold text-sky-200 tracking-wide truncate cursor-pointer hover:text-white transition" title="点击复制公网 IP">
+              探测中...
+            </div>
+            <div id="net-ip-geo" class="text-[10px] text-slate-400 truncate mt-0.5">
+              正在识别归属地与运营商...
+            </div>
+          </div>
+
+          <!-- 延迟 & 抖动双指标 -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <div class="bg-slate-950/55 rounded-xl px-2.5 py-1.5 border border-sky-500/15">
+              <div class="flex items-center justify-between">
+                <span class="text-[9.5px] text-slate-400 font-mono-code">访问延迟</span>
+                <span id="net-probe-src" class="text-[9px] text-sky-400/75 font-mono-code">探测</span>
+              </div>
+              <div id="net-rtt-val" class="font-mono-code text-sm font-bold text-emerald-300 leading-tight mt-0.5">-- ms</div>
+              <div id="net-rtt-avg" class="font-mono-code text-[9.5px] text-slate-400">均值 -- ms</div>
+            </div>
+            <div class="bg-slate-950/55 rounded-xl px-2.5 py-1.5 border border-sky-500/15">
+              <div class="flex items-center justify-between">
+                <span class="text-[9.5px] text-slate-400 font-mono-code">网络抖动</span>
+                <span class="text-[9px] text-slate-500 font-mono-code">JITTER</span>
+              </div>
+              <div id="net-jitter-val" class="font-mono-code text-sm font-bold text-sky-300 leading-tight mt-0.5">-- ms</div>
+              <div id="net-sample-count" class="font-mono-code text-[9.5px] text-slate-400">样本 0/24</div>
+            </div>
+          </div>
+
+          <!-- 实时迷你 RTT 波形图 -->
+          <div class="bg-slate-950/55 rounded-xl p-1.5 border border-sky-500/15">
+            <canvas id="net-sparkline" class="w-full h-9 block"></canvas>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -970,6 +1031,7 @@
       document.querySelectorAll('[data-theme]').forEach((dot) => {
         dot.classList.toggle('active', dot.dataset.theme === themeKey);
       });
+      if (typeof drawSparkline === 'function') drawSparkline();
     }
 
     function setForceMode(mode) {
@@ -1049,6 +1111,298 @@
     }
 
     // =========================================================
+    // 7.5 实时客户端网络遥测：公网 IP、访问延迟 (RTT) 与网络抖动 (Jitter)
+    // =========================================================
+    const netState = {
+      ip: '',
+      geo: '正在识别归属地与运营商...',
+      masked: false,
+      collapsed: false,
+      samples: [],
+      lastRtt: null,
+      avgRtt: null,
+      jitter: null,
+      probeSource: '探测中'
+    };
+
+    const netIpEl = document.getElementById('net-ip-value');
+    const netGeoEl = document.getElementById('net-ip-geo');
+    const netRttEl = document.getElementById('net-rtt-val');
+    const netAvgEl = document.getElementById('net-rtt-avg');
+    const netJitterEl = document.getElementById('net-jitter-val');
+    const netSampleEl = document.getElementById('net-sample-count');
+    const netProbeSrcEl = document.getElementById('net-probe-src');
+    const netHealthBadgeEl = document.getElementById('net-health-badge');
+    const netHealthDotEl = document.getElementById('net-health-dot');
+    const netCopyBadgeEl = document.getElementById('net-copy-badge');
+    const netBodyEl = document.getElementById('net-telemetry-body');
+    const sparkCanvas = document.getElementById('net-sparkline');
+    const sparkCtx = sparkCanvas ? sparkCanvas.getContext('2d') : null;
+
+    function maskIpAddress(ip) {
+      if (!ip) return '未知';
+      if (ip.includes('.')) {
+        const parts = ip.split('.');
+        return parts[0] + '.' + parts[1] + '.***.***';
+      }
+      const parts = ip.split(':');
+      return parts.slice(0, 2).join(':') + ':****:****';
+    }
+
+    function renderIpUI() {
+      if (!netState.ip) {
+        netIpEl.textContent = '获取受限 / 离线';
+      } else {
+        netIpEl.textContent = netState.masked ? maskIpAddress(netState.ip) : netState.ip;
+      }
+      netGeoEl.textContent = netState.geo;
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 4000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchPublicIP() {
+      netIpEl.textContent = '探测中...';
+      netGeoEl.textContent = '正在识别归属地与运营商...';
+
+      const sources = [
+        async () => {
+          const res = await fetchWithTimeout('https://ipwho.is/', { cache: 'no-store' });
+          const d = await res.json();
+          if (!d || !d.ip) throw new Error('empty');
+          const loc = [d.country, d.city].filter(Boolean).join(' · ');
+          const isp = d.connection && (d.connection.isp || d.connection.org) ? d.connection.isp || d.connection.org : '';
+          return { ip: d.ip, geo: [loc, isp].filter(Boolean).join(' · ') || '公网节点就绪' };
+        },
+        async () => {
+          const res = await fetchWithTimeout('https://api.ip.sb/geoip', { cache: 'no-store' });
+          const d = await res.json();
+          if (!d || !d.ip) throw new Error('empty');
+          const loc = [d.country, d.city].filter(Boolean).join(' · ');
+          return { ip: d.ip, geo: [loc, d.isp || d.organization || ''].filter(Boolean).join(' · ') || '公网节点就绪' };
+        },
+        async () => {
+          const res = await fetchWithTimeout('https://api.ipify.org?format=json', { cache: 'no-store' });
+          const d = await res.json();
+          if (!d || !d.ip) throw new Error('empty');
+          return { ip: d.ip, geo: '探测节点就绪 (ipify)' };
+        },
+        async () => {
+          const res = await fetchWithTimeout('https://www.cloudflare.com/cdn-cgi/trace', { cache: 'no-store' });
+          const txt = await res.text();
+          const ipMatch = txt.match(/ip=([^\s]+)/);
+          const locMatch = txt.match(/loc=([^\s]+)/);
+          if (!ipMatch) throw new Error('empty');
+          return { ip: ipMatch[1], geo: (locMatch ? locMatch[1] + ' · ' : '') + 'Cloudflare 边缘识别' };
+        }
+      ];
+
+      for (let i = 0; i < sources.length; i++) {
+        try {
+          const info = await sources[i]();
+          netState.ip = info.ip;
+          netState.geo = info.geo;
+          renderIpUI();
+          return;
+        } catch (e) {
+          // 尝试下一个数据源
+        }
+      }
+      netState.ip = '';
+      netState.geo = '网络请求受限，请点击 ↻ 重试';
+      renderIpUI();
+    }
+
+    function drawSparkline() {
+      if (!sparkCanvas || !sparkCtx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = sparkCanvas.getBoundingClientRect();
+      const w = Math.max(120, Math.floor(rect.width));
+      const h = Math.max(28, Math.floor(rect.height));
+      if (sparkCanvas.width !== w * dpr || sparkCanvas.height !== h * dpr) {
+        sparkCanvas.width = w * dpr;
+        sparkCanvas.height = h * dpr;
+      }
+      sparkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sparkCtx.clearRect(0, 0, w, h);
+
+      const data = netState.samples;
+      if (data.length < 2) return;
+
+      const maxVal = Math.max(60, Math.max.apply(null, data) * 1.18);
+      const minVal = 0;
+      const stepX = w / (24 - 1);
+      const startX = w - (data.length - 1) * stepX;
+
+      const themeColor = THEMES[currentTheme] ? THEMES[currentTheme].c2.getStyle() : '#38bdf8';
+
+      // 渐变填充
+      const grad = sparkCtx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, themeColor.replace('rgb(', 'rgba(').replace(')', ', 0.38)'));
+      grad.addColorStop(1, 'rgba(5, 11, 26, 0.0)');
+
+      sparkCtx.beginPath();
+      data.forEach((val, idx) => {
+        const x = startX + idx * stepX;
+        const y = h - ((val - minVal) / (maxVal - minVal)) * (h - 6) - 3;
+        if (idx === 0) sparkCtx.moveTo(x, y);
+        else sparkCtx.lineTo(x, y);
+      });
+      sparkCtx.strokeStyle = themeColor;
+      sparkCtx.lineWidth = 1.8;
+      sparkCtx.stroke();
+
+      sparkCtx.lineTo(w, h);
+      sparkCtx.lineTo(startX, h);
+      sparkCtx.closePath();
+      sparkCtx.fillStyle = grad;
+      sparkCtx.fill();
+
+      // 最新采样点发光圆点
+      const lastVal = data[data.length - 1];
+      const lx = w - 2;
+      const ly = h - ((lastVal - minVal) / (maxVal - minVal)) * (h - 6) - 3;
+      sparkCtx.beginPath();
+      sparkCtx.arc(lx, ly, 2.5, 0, Math.PI * 2);
+      sparkCtx.fillStyle = '#ffffff';
+      sparkCtx.fill();
+    }
+
+    function updateLatencyUI() {
+      const s = netState.samples;
+      if (s.length === 0) return;
+
+      const cur = s[s.length - 1];
+      const avg = s.reduce((a, b) => a + b, 0) / s.length;
+      let jitter = 0;
+      if (s.length >= 2) {
+        let diffSum = 0;
+        for (let i = 1; i < s.length; i++) diffSum += Math.abs(s[i] - s[i - 1]);
+        jitter = diffSum / (s.length - 1);
+      }
+
+      netState.lastRtt = Math.round(cur);
+      netState.avgRtt = Math.round(avg);
+      netState.jitter = Number(jitter.toFixed(1));
+
+      netRttEl.textContent = netState.lastRtt + ' ms';
+      netAvgEl.textContent = '均值 ' + netState.avgRtt + ' ms';
+      netJitterEl.textContent = s.length >= 2 ? netState.jitter + ' ms' : '-- ms';
+      netSampleEl.textContent = '样本 ' + s.length + '/24';
+      netProbeSrcEl.textContent = netState.probeSource;
+
+      // 健康度状态着色
+      if (netState.lastRtt < 60) {
+        netHealthBadgeEl.textContent = '极佳';
+        netHealthBadgeEl.className = 'font-mono-code text-[9.5px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-300';
+        netHealthDotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        netRttEl.className = 'font-mono-code text-sm font-bold text-emerald-300 leading-tight mt-0.5';
+      } else if (netState.lastRtt <= 150) {
+        netHealthBadgeEl.textContent = '良好';
+        netHealthBadgeEl.className = 'font-mono-code text-[9.5px] px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300';
+        netHealthDotEl.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        netRttEl.className = 'font-mono-code text-sm font-bold text-amber-300 leading-tight mt-0.5';
+      } else {
+        netHealthBadgeEl.textContent = '较高';
+        netHealthBadgeEl.className = 'font-mono-code text-[9.5px] px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-400/35 text-rose-300';
+        netHealthDotEl.className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+        netRttEl.className = 'font-mono-code text-sm font-bold text-rose-300 leading-tight mt-0.5';
+      }
+
+      drawSparkline();
+    }
+
+    async function measureLatency() {
+      const canProbeSelf = /^https?:$/i.test(window.location.protocol) && Boolean(window.location.hostname);
+      const ts = Date.now();
+      let rtt = null;
+
+      if (canProbeSelf) {
+        const selfUrl = window.location.href.split('#')[0] + (window.location.search ? '&' : '?') + '_rtt=' + ts;
+        try {
+          const t0 = performance.now();
+          await fetchWithTimeout(selfUrl, { method: 'HEAD', cache: 'no-store' }, 3500);
+          rtt = performance.now() - t0;
+          netState.probeSource = '本页直连';
+        } catch (e1) {
+          try {
+            const t0 = performance.now();
+            await fetchWithTimeout(selfUrl, { method: 'GET', cache: 'no-store' }, 3500);
+            rtt = performance.now() - t0;
+            netState.probeSource = '本页直连';
+          } catch (e2) {
+            rtt = null;
+          }
+        }
+      }
+
+      if (rtt === null) {
+        try {
+          const t0 = performance.now();
+          await fetchWithTimeout('https://www.cloudflare.com/cdn-cgi/trace?_t=' + ts, { mode: 'no-cors', cache: 'no-store' }, 3500);
+          rtt = performance.now() - t0;
+          netState.probeSource = '边缘探测';
+        } catch (e3) {
+          return;
+        }
+      }
+
+      const clamped = Math.max(1, Math.min(2000, rtt));
+      netState.samples.push(clamped);
+      if (netState.samples.length > 24) netState.samples.shift();
+      updateLatencyUI();
+    }
+
+    // 遥测卡片交互：点击复制 IP、隐私掩码、手动刷新、折叠展开
+    netIpEl.addEventListener('click', () => {
+      if (!netState.ip) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = netState.ip;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        netCopyBadgeEl.classList.remove('hidden');
+        setTimeout(() => netCopyBadgeEl.classList.add('hidden'), 1400);
+      } catch (e) {}
+    });
+
+    document.getElementById('btn-ip-mask').addEventListener('click', () => {
+      netState.masked = !netState.masked;
+      renderIpUI();
+    });
+
+    document.getElementById('btn-net-refresh').addEventListener('click', () => {
+      fetchPublicIP();
+      measureLatency();
+    });
+
+    document.getElementById('btn-net-toggle').addEventListener('click', () => {
+      netState.collapsed = !netState.collapsed;
+      netBodyEl.classList.toggle('hidden', netState.collapsed);
+      document.getElementById('btn-net-toggle').textContent = netState.collapsed ? '+' : '−';
+      if (!netState.collapsed) drawSparkline();
+    });
+
+    function startTelemetry() {
+      fetchPublicIP();
+      measureLatency();
+      setTimeout(measureLatency, 380);
+      setTimeout(measureLatency, 760);
+      setInterval(measureLatency, 2500);
+    }
+
+    // =========================================================
     // 8. 极客 Linux CLI 终端（VFS + 管道 + 70+ 命令 + 整蛊彩蛋）
     // =========================================================
     const cliDrawer = document.getElementById('cli-drawer');
@@ -1112,6 +1466,8 @@
         { label: 'docker ps', cmd: 'docker ps', cls: 'bg-blue-500/15 border-blue-400/35 text-blue-300' }
       ],
       net: [
+        { label: 'netinfo', cmd: 'netinfo', cls: 'bg-sky-500/20 border-sky-400/50 text-sky-200 font-semibold' },
+        { label: 'myip', cmd: 'myip', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
         { label: 'ping ovovco.github.io', cmd: 'ping ovovco.github.io', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
         { label: 'traceroute', cmd: 'traceroute github.com', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-300' },
         { label: 'netstat -tulnp', cmd: 'netstat -tulnp', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
@@ -1314,6 +1670,7 @@
       'whoami', 'id', 'hostname', 'uname', 'uptime', 'date', 'cal', 'w', 'who', 'last', 'env', 'export', 'alias', 'which', 'whereis', 'man', 'history', 'clear',
       'ps', 'top', 'htop', 'free', 'df', 'lscpu', 'lsblk', 'lsusb', 'lspci', 'dmesg', 'journalctl', 'systemctl', 'service', 'kill', 'killall', 'crontab', 'vmstat', 'iostat', 'neofetch', 'fastfetch',
       'ping', 'traceroute', 'mtr', 'ifconfig', 'ip', 'netstat', 'ss', 'dig', 'nslookup', 'host', 'whois', 'curl', 'wget', 'ssh', 'scp', 'rsync', 'arp', 'route', 'iptables', 'ufw', 'tcpdump', 'nmap', 'nc',
+      'myip', 'netinfo', 'latency',
       'git', 'docker', 'kubectl', 'nginx', 'python3', 'node', 'vim', 'vi', 'nano', 'apt', 'yum', 'dnf', 'brew', 'sudo',
       'morph', 'theme', 'force', 'boom', 'rotate', 'reset', 'home', '404',
       'rm -rf *', 'hack', 'sl', 'disco', 'barrel', 'gravity', 'cowsay', 'coffee', 'exit', 'quit'
@@ -2017,7 +2374,25 @@
         case 'host':
           return { text: (posArgs[0] || 'ovovco.github.io') + ' has address 185.199.108.153 (Query time: 3 msec)' };
         case 'whois': return { text: 'Domain: ' + (posArgs[0] || 'OVOVCO.GITHUB.IO').toUpperCase() + ' | Status: ACTIVE (GitHub Pages)' };
+        case 'myip':
+          return { text: (netState.ip || '获取受限 / 离线') + '  (' + netState.geo + ')', cls: 'text-emerald-300' };
+        case 'latency':
+        case 'netinfo':
+          return {
+            text: [
+              'Client Public IP : ' + (netState.ip || '获取受限 / 离线'),
+              'Geo / ISP        : ' + netState.geo,
+              'Current Latency  : ' + (netState.lastRtt !== null ? netState.lastRtt + ' ms' : '-- ms') + ' (' + netState.probeSource + ')',
+              'Average Latency  : ' + (netState.avgRtt !== null ? netState.avgRtt + ' ms' : '-- ms'),
+              'Network Jitter   : ' + (netState.jitter !== null ? netState.jitter + ' ms' : '-- ms') + ' (samples: ' + netState.samples.length + '/24)'
+            ].join('\n'),
+            cls: 'text-sky-300'
+          };
         case 'curl':
+          if (posArgs[0] && /ifconfig\.me|ip\.sb|ipify/i.test(posArgs[0])) {
+            return { text: netState.ip || '获取受限 / 离线', cls: 'text-emerald-300' };
+          }
+          return { text: 'HTTP/2 200 OK\nserver: ovov-nginx/2026\nx-particles: 9600\nx-powered-by: Three.js + UnrealBloomPass', cls: 'text-emerald-300' };
         case 'wget': return { text: 'HTTP/2 200 OK\nserver: ovov-nginx/2026\nx-particles: 9600\nx-powered-by: Three.js + UnrealBloomPass', cls: 'text-emerald-300' };
         case 'arp': return { text: 'sw-core-01 (10.0.0.1) at 00:1a:2b:3c:4d:01\nrtr-edge-01 (10.0.0.254) at 00:1a:2b:3c:4d:fe\nfw-sec-404 (10.0.0.40) at de:ad:be:ef:04:04' };
         case 'route': return { text: 'Destination  Gateway     Genmask        Iface\n0.0.0.0      10.0.0.254  0.0.0.0        eth0\n10.0.0.0     0.0.0.0     255.255.255.0  eth0' };
@@ -2416,6 +2791,7 @@
 
     window.addEventListener('load', () => {
       triggerSupernova(0.32);
+      startTelemetry();
       animate();
     });
   </script>
