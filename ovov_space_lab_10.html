@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ovov Space Lab · 10 大进阶玩法实验室 | @ovovco</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      color: #e2e8f0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 80% 18%, #1e3f7a 0%, #10244d 42%, #09132b 78%, #040916 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    .glass {
+      background: rgba(9, 19, 43, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(96, 165, 250, 0.26);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-soft {
+      background: rgba(15, 29, 62, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .nav-item {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+    .nav-item:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #ffffff;
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(139, 92, 246, 0.34));
+      border-color: rgba(125, 211, 252, 0.8);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    }
+
+    .btn-neon {
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-neon:hover {
+      filter: brightness(1.14);
+      transform: translateY(-1px);
+    }
+    .btn-neon:active {
+      transform: scale(0.97);
+    }
+
+    /* Steam 风格成就解锁弹窗 */
+    #ach-toast {
+      position: fixed;
+      right: 16px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 80;
+      transform: translateX(130%);
+      opacity: 0;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      pointer-events: none;
+    }
+    #ach-toast.show {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 钢琴按键按下反馈 */
+    .piano-key {
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+    .piano-key.pressed {
+      transform: translateY(4px) scale(0.97);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.85) !important;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.55), rgba(168, 85, 247, 0.55)) !important;
+    }
+
+    /* 允许终端/输入框选中文本 */
+    .selectable, input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* 彩虹超新星秘籍动效 */
+    @keyframes rainbowGlow {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+    body.konami-rainbow .konami-target {
+      animation: rainbowGlow 3.2s linear infinite;
+    }
+
+    @media (max-width: 640px) {
+      input { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- =========================================================
+       顶部导航栏：返回主页 + 实验室标题 + 成就进度徽章
+       ========================================================= -->
+  <header class="shrink-0 z-30 px-3 sm:px-5 pt-[max(10px,env(safe-area-inset-top))] pb-2">
+    <div class="glass rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="index.html" class="btn-neon px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-semibold bg-sky-500/20 border border-sky-400/45 text-sky-100 inline-flex items-center gap-1.5 shrink-0">
+          <span>←</span>
+          <span class="hidden sm:inline">返回 3D 主页</span>
+          <span class="sm:hidden">主页</span>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-orbitron text-xs sm:text-sm font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-cyan-300 to-purple-300 konami-target truncate">
+              OVOV SPACE LAB
+            </span>
+            <span class="hidden md:inline font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-300">
+              10 PLAYABLE MODULES
+            </span>
+          </div>
+          <p id="header-active-sub" class="text-[10.5px] sm:text-xs text-slate-300/80 truncate">
+            01 · GitHub 仓库星球系统
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="404.html" class="hidden sm:inline-flex btn-neon px-2.5 py-1.5 rounded-xl text-xs font-medium bg-orange-500/15 border border-orange-400/35 text-orange-200 items-center gap-1">
+          <span>🕳️</span>
+          <span>404 黑洞</span>
+        </a>
+        <button id="btn-open-ach" class="btn-neon px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-mono-code font-semibold bg-amber-500/15 border border-amber-400/40 text-amber-200 inline-flex items-center gap-1.5">
+          <span>🏆</span>
+          <span id="header-ach-count">0/8</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端/平板横向快速切换条（单手一键切 10 个玩法） -->
+    <div id="mobile-tabs" class="lg:hidden mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+  </header>
+
+  <!-- =========================================================
+       主体布局：左侧 10 玩法侧边栏（桌面端）+ 右侧全尺寸交互舞台
+       ========================================================= -->
+  <div class="flex-1 min-h-0 flex gap-3 px-3 sm:px-5 pb-[max(12px,env(safe-area-inset-bottom))]">
+    <!-- 桌面端左侧分类侧边栏 -->
+    <aside class="hidden lg:flex flex-col w-72 shrink-0 glass rounded-2xl p-3 overflow-y-auto no-scrollbar">
+      <div id="desktop-sidebar" class="space-y-4"></div>
+
+      <div class="mt-auto pt-4 border-t border-slate-700/50 text-[11px] text-slate-400 space-y-1.5">
+        <div class="font-mono-code text-sky-300/90">💡 隐藏彩蛋提示</div>
+        <p class="leading-relaxed">任意界面敲击经典秘籍 <span class="font-mono-code text-amber-300">↑↑↓↓←→←→BA</span> 可解锁彩虹超新星成就！</p>
+      </div>
+    </aside>
+
+    <!-- 右侧主玩法交互舞台 -->
+    <main id="lab-stage" class="flex-1 min-w-0 min-h-0 glass rounded-2xl relative overflow-hidden flex flex-col">
+      <!-- 动态挂载当前选中的玩法界面 -->
+    </main>
+  </div>
+
+  <!-- Steam 风格成就解锁弹窗 -->
+  <div id="ach-toast" class="glass rounded-2xl px-4 py-3 border-2 border-amber-400/75 shadow-[0_0_32px_rgba(251,191,36,0.38)] flex items-center gap-3 max-w-[88vw] sm:max-w-sm">
+    <div id="ach-toast-icon" class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-xl shrink-0">🏆</div>
+    <div class="min-w-0">
+      <div class="font-mono-code text-[10px] tracking-widest text-amber-300 font-bold uppercase">Achievement Unlocked!</div>
+      <div id="ach-toast-title" class="text-sm font-bold text-white truncate">成就名称</div>
+      <div id="ach-toast-desc" class="text-xs text-slate-300 truncate">成就描述</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. 工具函数、持久化成就系统 & 全局科乐美秘籍监听
+      // =========================================================
+      var ACH_KEY = 'ovov_lab_achievements_v1';
+      var ACHIEVEMENTS = [
+        { id: 'explorer', icon: '🧭', title: '星际漫游者', desc: '访问 Ovov Space Lab 并体验至少 3 个玩法模块' },
+        { id: 'repo_click', icon: '🪐', title: '星图测绘员', desc: '在「GitHub 仓库星球」中锁定并查看一颗项目星球' },
+        { id: 'dock_tiangong', icon: '🛰️', title: '天宫对接大师', desc: '驾驶飞船成功与中国空间站「天宫」完成轨道对接' },
+        { id: 'blackhole_dive', icon: '🕳️', title: '视界边缘试探', desc: '驾驶飞船靠近或跌入巨型黑洞引力井' },
+        { id: 'ddos_defender', icon: '🛡️', title: '地球守护者', desc: '在「保卫地球」中累计拦截 10 个异常 404 数据包' },
+        { id: 'cosmic_musician', icon: '🎹', title: '宇宙合成器乐手', desc: '在「音画电子琴」中弹奏至少 6 个星际音符' },
+        { id: 'shake_nova', icon: '📳', title: '超新星震荡波', desc: '在「裸眼 3D 视窗」中触发一次摇一摇超新星爆发' },
+        { id: 'arg_master', icon: '🔐', title: 'ARG 黑客解谜大师', desc: '破解全部 4 步终端寻宝线索并解锁机密证书' },
+        { id: 'konami_god', icon: '🌈', title: '秘籍传奇玩家', desc: '输入经典秘籍 ↑↑↓↓←→←→BA 激活彩虹超新星模式' }
+      ];
+
+      var unlockedMap = {};
+      var visitedSet = {};
+      try {
+        unlockedMap = JSON.parse(localStorage.getItem(ACH_KEY) || '{}') || {};
+      } catch (e) { unlockedMap = {}; }
+
+      var toastTimer = null;
+      function saveAchievements() {
+        try { localStorage.setItem(ACH_KEY, JSON.stringify(unlockedMap)); } catch (e) {}
+        updateAchBadgeCount();
+      }
+
+      function updateAchBadgeCount() {
+        var cnt = Object.keys(unlockedMap).length;
+        var el = document.getElementById('header-ach-count');
+        if (el) el.textContent = cnt + '/' + ACHIEVEMENTS.length;
+      }
+
+      function unlockAchievement(id) {
+        if (unlockedMap[id]) return false;
+        var item = ACHIEVEMENTS.find(function (a) { return a.id === id; });
+        if (!item) return false;
+        unlockedMap[id] = new Date().toLocaleTimeString();
+        saveAchievements();
+
+        var toast = document.getElementById('ach-toast');
+        document.getElementById('ach-toast-icon').textContent = item.icon;
+        document.getElementById('ach-toast-title').textContent = item.title;
+        document.getElementById('ach-toast-desc').textContent = item.desc;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 3800);
+
+        if (currentModId === 'achievements') {
+          mountModule('achievements');
+        }
+        return true;
+      }
+
+      function copyTextSafe(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch (e) { return false; }
+      }
+
+      // 科乐美秘籍监听 (↑ ↑ ↓ ↓ ← → ← → B A)
+      var KONAMI_SEQ = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
+      var konamiPos = 0;
+      function feedKonami(code) {
+        if (code === KONAMI_SEQ[konamiPos]) {
+          konamiPos++;
+          if (konamiPos >= KONAMI_SEQ.length) {
+            konamiPos = 0;
+            document.body.classList.toggle('konami-rainbow');
+            unlockAchievement('konami_god');
+          }
+        } else {
+          konamiPos = (code === KONAMI_SEQ[0]) ? 1 : 0;
+        }
+      }
+      window.addEventListener('keydown', function (e) {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        feedKonami(e.code);
+      });
+
+      // 高清 Canvas 尺寸自适应助手
+      function fitCanvas(canvas) {
+        var rect = canvas.parentElement.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = Math.max(100, Math.floor(rect.width));
+        var h = Math.max(100, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx: ctx, w: w, h: h };
+      }
+
+      // =========================================================
+      // 2. 10 大可玩模块实现（每个模块自带 mount / unmount 零泄漏生命周期）
+      // =========================================================
+      var MODULES = [
+        // ---------------------------------------------------------
+        // 01. GitHub 仓库星球系统
+        // ---------------------------------------------------------
+        {
+          id: 'repos',
+          num: '01',
+          cat: '一、活的个人作品集',
+          icon: '🪐',
+          title: 'GitHub 仓库星球',
+          subtitle: '实时拉取 @ovovco 仓库生成 3D 轨道行星，点击锁定查看详情',
+          mount: function (root) {
+            var raf = 0;
+            var destroyed = false;
+            root.innerHTML = [
+              '<div class="relative w-full h-full flex flex-col md:flex-row">',
+              '  <div class="relative flex-1 min-h-0">',
+              '    <canvas id="c-repos" class="w-full h-full block cursor-pointer"></canvas>',
+              '    <div class="absolute top-3 left-3 glass-soft rounded-xl px-3 py-1.5 text-[11px] font-mono-code text-sky-200 flex items-center gap-2">',
+              '      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>',
+              '      <span id="repo-api-status">正在连接 api.github.com/users/ovovco/repos ...</span>',
+              '    </div>',
+              '    <div class="absolute bottom-3 left-3 text-[11px] text-slate-300/80 glass-soft rounded-xl px-3 py-1.5">点击任意公转星球查看项目卡片 · 滚轮/按钮缩放</div>',
+              '  </div>',
+              '  <div id="repo-card" class="w-full md:w-80 shrink-0 border-t md:border-t-0 md:border-l border-sky-400/20 bg-slate-950/65 p-4 flex flex-col gap-3 overflow-y-auto max-h-[42%] md:max-h-full">',
+              '    <div class="flex items-center justify-between">',
+              '      <span class="font-mono-code text-[10px] tracking-widest text-sky-400">PLANET TELEMETRY</span>',
+              '      <span id="repo-lang-badge" class="font-mono-code text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200">HTML/GLSL</span>',
+              '    </div>',
+              '    <h2 id="repo-name" class="font-orbitron text-lg font-bold text-white">选择一颗仓库星球</h2>',
+              '    <p id="repo-desc" class="text-xs text-slate-300 leading-relaxed">每颗星球大小由 Star 数量决定，颜色由主要编程语言决定。点击左侧宇宙中的发光行星即可锁定轨道并查看项目信息。</p>',
+              '    <div class="grid grid-cols-2 gap-2 font-mono-code text-xs">',
+              '      <div class="glass-soft rounded-xl p-2.5"><div class="text-[10px] text-slate-400">STARS</div><div id="repo-stars" class="text-amber-300 font-bold text-base mt-0.5">--</div></div>',
+              '      <div class="glass-soft rounded-xl p-2.5"><div class="text-[10px] text-slate-400">FORKS</div><div id="repo-forks" class="text-sky-300 font-bold text-base mt-0.5">--</div></div>',
+              '    </div>',
+              '    <a id="repo-link" href="https://github.com/ovovco" target="_blank" rel="noopener noreferrer" class="btn-neon mt-auto text-center py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-sky-500 to-indigo-500 text-white">在 GitHub 中打开仓库 ↗</a>',
+              '  </div>',
+              '</div>'
+            ].join('');
+
+            var LANG_COLORS = {
+              JavaScript: '#fbbf24', TypeScript: '#38bdf8', HTML: '#f97316', CSS: '#a855f7',
+              Python: '#60a5fa', Go: '#2dd4bf', Rust: '#fb7185', Vue: '#34d399', Shell: '#4ade80'
+            };
+            var FALLBACK_REPOS = [
+              { name: 'homepage', description: '零构建、单文件驱动的 3D 交互个人主页，含 GLSL 太阳/地球/天宫空间站与 Linux CLI。', language: 'HTML', stargazers_count: 42, forks_count: 9, html_url: 'https://github.com/ovovco/homepage' },
+              { name: 'blackhole-404', description: '无尽黑洞事件视界 404 页面，含漩涡吸积盘、爱因斯坦引力透镜与无限时空隧道。', language: 'JavaScript', stargazers_count: 28, forks_count: 5, html_url: 'https://github.com/ovovco' },
+              { name: 'dual-stack-telemetry', description: '浏览器端纯静态 IPv4/IPv6 双栈探测与实时 RTT/Jitter 波形遥测组件。', language: 'TypeScript', stargazers_count: 19, forks_count: 4, html_url: 'https://github.com/ovovco' },
+              { name: 'net-topology-3d', description: '交换机、路由器与防火墙 3D 数据包拦截可视化引擎。', language: 'Go', stargazers_count: 24, forks_count: 6, html_url: 'https://github.com/ovovco' },
+              { name: 'ovov-vfs-shell', description: '基于浏览器内存的虚拟 Linux 文件系统与管道命令解析器。', language: 'Shell', stargazers_count: 15, forks_count: 3, html_url: 'https://github.com/ovovco' },
+              { name: 'solar-glsl-pack', description: '纯程序化 GLSL 沸腾太阳光球层与昼夜地球着色器合集。', language: 'Rust', stargazers_count: 31, forks_count: 7, html_url: 'https://github.com/ovovco' }
+            ];
+
+            var planets = [];
+            var selectedIdx = 0;
+
+            function buildPlanets(list) {
+              planets = list.slice(0, 9).map(function (r, idx) {
+                var stars = r.stargazers_count || 0;
+                return {
+                  repo: r,
+                  orbitR: 72 + idx * 32,
+                  angle: idx * 1.15 + Math.random(),
+                  speed: 0.34 / (1 + idx * 0.25),
+                  radius: Math.max(9, Math.min(20, 9 + Math.sqrt(stars + 1) * 1.8)),
+                  color: LANG_COLORS[r.language] || '#38bdf8',
+                  sx: 0, sy: 0
+                };
+              });
+              selectPlanet(0, false);
+            }
+
+            function selectPlanet(idx, triggerAch) {
+              selectedIdx = idx;
+              var p = planets[idx];
+              if (!p) return;
+              document.getElementById('repo-name').textContent = p.repo.name;
+              document.getElementById('repo-desc').textContent = p.repo.description || '这是一个充满极客精神的公开仓库，点击下方按钮直达 GitHub 查看源码。';
+              document.getElementById('repo-lang-badge').textContent = p.repo.language || 'Code';
+              document.getElementById('repo-stars').textContent = '★ ' + (p.repo.stargazers_count || 0);
+              document.getElementById('repo-forks').textContent = '⑂ ' + (p.repo.forks_count || 0);
+              document.getElementById('repo-link').href = p.repo.html_url || 'https://github.com/ovovco';
+              if (triggerAch) unlockAchievement('repo_click');
+            }
+
+            buildPlanets(FALLBACK_REPOS);
+            fetch('https://api.github.com/users/ovovco/repos?per_page=10&sort=updated')
+              .then(function (r) { if (!r.ok) throw new Error('limit'); return r.json(); })
+              .then(function (data) {
+                if (destroyed) return;
+                if (Array.isArray(data) && data.length) {
+                  buildPlanets(data);
+                  var st = document.getElementById('repo-api-status');
+                  if (st) st.textContent = '已实时同步 @ovovco 共 ' + Math.min(9, data.length) + ' 颗公开仓库星球';
+                }
+              })
+              .catch(function () {
+                if (destroyed) return;
+                var st = document.getElementById('repo-api-status');
+                if (st) st.textContent = '离线/限流保护：已载入 @ovovco 精选星图快照 (6 颗星球)';
+              });
+
+            var canvas = document.getElementById('c-repos');
+            var bgStars = Array.from({ length: 120 }, function () {
+              return { x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.4, a: Math.random() };
+            });
+
+            function onClick(e) {
+              var rect = canvas.getBoundingClientRect();
+              var mx = e.clientX - rect.left;
+              var my = e.clientY - rect.top;
+              var best = -1, bestD = 36;
+              planets.forEach(function (p, i) {
+                var d = Math.hypot(mx - p.sx, my - p.sy);
+                if (d < Math.max(bestD, p.radius + 14)) { bestD = d; best = i; }
+              });
+              if (best !== -1) selectPlanet(best, true);
+            }
+            canvas.addEventListener('click', onClick);
+
+            var lastT = performance.now();
+            function loop(now) {
+              if (destroyed) return;
+              raf = requestAnimationFrame(loop);
+              var dt = Math.min(0.05, (now - lastT) / 1000);
+              lastT = now;
+
+              var info = fitCanvas(canvas);
+              var ctx = info.ctx, w = info.w, h = info.h;
+              var cx = w * 0.5, cy = h * 0.52;
+              var scale = Math.min(w, h) / 620;
+              scale = Math.max(0.55, Math.min(1.18, scale));
+
+              ctx.clearRect(0, 0, w, h);
+
+              // 背景星尘
+              bgStars.forEach(function (s) {
+                ctx.fillStyle = 'rgba(219,234,254,' + (0.25 + 0.55 * Math.abs(Math.sin(now * 0.001 + s.a * 6))).toFixed(2) + ')';
+                ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill();
+              });
+
+              // 轨道线
+              planets.forEach(function (p, i) {
+                var rx = p.orbitR * scale * 1.18;
+                var ry = p.orbitR * scale * 0.54;
+                ctx.strokeStyle = i === selectedIdx ? 'rgba(125, 211, 252, 0.55)' : 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = i === selectedIdx ? 1.6 : 1;
+                ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, -0.14, 0, Math.PI * 2); ctx.stroke();
+              });
+
+              // 中央恒星 @ovovco
+              var sunR = 30 * scale;
+              var sg = ctx.createRadialGradient(cx, cy, sunR * 0.2, cx, cy, sunR * 2.5);
+              sg.addColorStop(0, 'rgba(255,250,220,1)');
+              sg.addColorStop(0.35, 'rgba(56,189,248,0.65)');
+              sg.addColorStop(1, 'rgba(56,189,248,0)');
+              ctx.fillStyle = sg;
+              ctx.beginPath(); ctx.arc(cx, cy, sunR * 2.5, 0, Math.PI * 2); ctx.fill();
+
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '700 ' + Math.round(11 * scale) + 'px Orbitron, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('OVOV', cx, cy);
+
+              // 更新并绘制行星（按 Y 深度排序）
+              var tilt = -0.14;
+              var ct = Math.cos(tilt), st = Math.sin(tilt);
+              planets.forEach(function (p) {
+                p.angle += dt * p.speed;
+                var rx = p.orbitR * scale * 1.18;
+                var ry = p.orbitR * scale * 0.54;
+                var lx = Math.cos(p.angle) * rx;
+                var ly = Math.sin(p.angle) * ry;
+                p.sx = cx + lx * ct - ly * st;
+                p.sy = cy + lx * st + ly * ct;
+              });
+
+              var sorted = planets.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return a.p.sy - b.p.sy; });
+              sorted.forEach(function (item) {
+                var p = item.p, idx = item.i;
+                var r = p.radius * scale;
+                // 选中锁定光圈
+                if (idx === selectedIdx) {
+                  ctx.strokeStyle = '#ffffff';
+                  ctx.lineWidth = 1.5;
+                  ctx.setLineDash([4, 4]);
+                  ctx.beginPath(); ctx.arc(p.sx, p.sy, r + 9, now * 0.002, now * 0.002 + Math.PI * 2); ctx.stroke();
+                  ctx.setLineDash([]);
+                }
+                // 外晕
+                var g = ctx.createRadialGradient(p.sx, p.sy, r * 0.2, p.sx, p.sy, r * 2.1);
+                g.addColorStop(0, p.color);
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(p.sx, p.sy, r * 2.1, 0, Math.PI * 2); ctx.fill();
+
+                // 星球本体
+                var bg = ctx.createRadialGradient(p.sx - r * 0.3, p.sy - r * 0.3, r * 0.1, p.sx, p.sy, r);
+                bg.addColorStop(0, '#ffffff');
+                bg.addColorStop(0.35, p.color);
+                bg.addColorStop(1, '#091224');
+                ctx.fillStyle = bg;
+                ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx.fill();
+
+                // 标签
+                ctx.fillStyle = idx === selectedIdx ? '#ffffff' : 'rgba(226,232,240,0.8)';
+                ctx.font = '600 11px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(p.repo.name, p.sx, p.sy + r + 14);
+              });
+            }
+            raf = requestAnimationFrame(loop);
+
+            return function () {
+              destroyed = true;
+              cancelAnimationFrame(raf);
+              canvas.removeEventListener('click', onClick);
+            };
+          }
+        },
+
+        // ---------------------------------------------------------
+        // 02. 真实地球昼夜同步 + 访客 IP 坐标光柱
+        // ---------------------------------------------------------
+        {
+          id: 'earth',
+          num: '02',
+          cat: '一、活的个人作品集',
+          icon: '🌍',
+          title: '实时地球 & IP 光柱',
+          subtitle: 'UTC 真实昼夜晨昏线 + 访客 IP 坐标信标与边缘飞线',
+          mount: function (root) {
+            var raf = 0;
+            var destroyed = false;
+            root.innerHTML = [
+              '<div class="relative w-full h-full flex flex-col">',
+              '  <div class="relative flex-1 min-h-0">',
+              '    <canvas id="c-earth" class="w-full h-full block cursor-grab"></canvas>',
+              '    <div class="absolute top-3 left-3 glass-soft rounded-xl px-3 py-2 text-xs font-mono-code space-y-1 max-w-[85%]">',
+              '      <div class="text-sky-300 font-bold">UTC REALTIME TERMINATOR</div>',
+              '      <div id="earth-utc" class="text-slate-200">UTC: --:--:--</div>',
+              '      <div id="earth-visitor" class="text-emerald-300">访客信标: 定位中...</div>',
+              '      <div class="text-amber-300/90 text-[10.5px]">目标节点: GitHub Edge (San Francisco)</div>',
+              '    </div>',
+              '    <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center gap-1.5">',
+              '      <span class="text-[11px] text-slate-300 mr-1">切换坐标模拟:</span>',
+              '      <button data-city="hk" class="btn-neon glass-soft px-2.5 py-1 rounded-lg text-[11px] text-sky-200">香港</button>',
+              '      <button data-city="bj" class="btn-neon glass-soft px-2.5 py-1 rounded-lg text-[11px] text-sky-200">北京</button>',
+              '      <button data-city="tyo" class="btn-neon glass-soft px-2.5 py-1 rounded-lg text-[11px] text-sky-200">东京</button>',
+              '      <button data-city="lon" class="btn-neon glass-soft px-2.5 py-1 rounded-lg text-[11px] text-sky-200">伦敦</button>',
+              '      <button data-city="nyc" class="btn-neon glass-soft px-2.5 py-1 rounded-lg text-[11px] text-sky-200">纽约</button>',
+              '    </div>',
+              '  </div>',
+              '</div>'
+            ].join('');
+
+            var CITIES = {
+              hk: { name: 'Hong Kong', lat: 22.32, lon: 114.17 },
+              bj: { name: 'Beijing', lat: 39.90, lon: 116.40 },
+              tyo: { name: 'Tokyo', lat: 35.68, lon: 139.69 },
+              lon: { name: 'London', lat: 51.51, lon: -0.13 },
+              nyc: { name: 'New York', lat: 40.71, lon: -74.01 }
+            };
+            var visitor = { name: 'Hong Kong (默认)', lat: 22.32, lon: 114.17, ip: 'Detecting...' };
+            var targetEdge = { name: 'GitHub Edge', lat: 37.77, lon: -122.42 };
+            var rotLon = -114.17 * Math.PI / 180;
+            var dragging = false, lastX = 0;
+
+            function updateVisitorLabel() {
+              var el = document.getElementById('earth-visitor');
+              if (el) el.textContent = '访客信标: ' + visitor.name + ' (' + visitor.lat.toFixed(1) + '°, ' + visitor.lon.toFixed(1) + '°)';
+            }
+            updateVisitorLabel();
+
+            root.querySelectorAll('[data-city]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var c = CITIES[btn.dataset.city];
+                visitor.name = c.name; visitor.lat = c.lat; visitor.lon = c.lon;
+                rotLon = -c.lon * Math.PI / 180;
+                updateVisitorLabel();
+              });
+            });
+
+            fetch('https://ipapi.co/json/')
+              .then(function (r) { return r.json(); })
+              .then(function (d) {
+                if (destroyed) return;
+                if (d && typeof d.latitude === 'number') {
+                  visitor.name = (d.city || d.country_name || 'Visitor') + ' · ' + (d.ip || '');
+                  visitor.lat = d.latitude;
+                  visitor.lon = d.longitude;
+                  rotLon = -d.longitude * Math.PI / 180;
+                  updateVisitorLabel();
+                }
+              }).catch(function () {});
+
+            // 预生成球面点阵（简单大陆近似 + 经纬网格点）
+            var globePts = [];
+            for (var i = 0; i < 1400; i++) {
+              var phi = Math.acos(1 - 2 * (i + 0.5) / 1400);
+              var th = Math.PI * (1 + Math.sqrt(5)) * i;
+              var lat = 90 - phi * 180 / Math.PI;
+              var lon = ((th * 180 / Math.PI) % 360) - 180;
+              // 近似大陆分布波函数
+              var land = Math.sin(lat * 0.085) * Math.cos(lon * 0.045) + Math.cos((lat - 25) * 0.06) * Math.sin((lon - 40) * 0.05) > 0.12;
+              globePts.push({ lat: lat, lon: lon, land: land });
+            }
+
+            function latLonTo3D(lat, lon, r) {
+              var la = lat * Math.PI / 180;
+              var lo = lon * Math.PI / 180 + rotLon;
+              return {
+                x: r * Math.cos(la) * Math.sin(lo),
+                y: -r * Math.sin(la),
+                z: r * Math.cos(la) * Math.cos(lo)
+              };
+            }
+
+            var canvas = document.getElementById('c-earth');
+            function onDown(e) { dragging = true; lastX = (e.touches ? e.touches[0].clientX : e.clientX); }
+            function onMove(e) {
+              if (!dragging) return;
+              var x = (e.touches ? e.touches[0].clientX : e.clientX);
+              rotLon += (x - lastX) * 0.008;
+              lastX = x;
+            }
+            function onUp() { dragging = false; }
+            canvas.addEventListener('mousedown', onDown);
+            canvas.addEventListener('touchstart', onDown, { passive: true });
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('touchmove', onMove, { passive: true });
+            window.addEventListener('mouseup', onUp);
+            window.addEventListener('touchend', onUp);
+
+            function loop(now) {
+              if (destroyed) return;
+              raf = requestAnimationFrame(loop);
+              var info = fitCanvas(canvas);
+              var ctx = info.ctx, w = info.w, h = info.h;
+              var cx = w * 0.5, cy = h * 0.49;
+              var R = Math.min(w, h) * 0.34;
+
+              if (!dragging) rotLon += 0.0022;
+
+              // 实时 UTC 太阳直射经度（12:00 UTC 太阳在 0° 经线）
+              var dNow = new Date();
+              var utcHours = dNow.getUTCHours() + dNow.getUTCMinutes() / 60 + dNow.getUTCSeconds() / 3600;
+              var sunLon = (12 - utcHours) * 15;
+              var utcEl = document.getElementById('earth-utc');
+              if (utcEl) utcEl.textContent = 'UTC: ' + dNow.toISOString().slice(11, 19) + ' · 太阳直射 ' + sunLon.toFixed(1) + '°';
+
+              var sunDir = latLonTo3D(10, sunLon, 1);
+
+              ctx.clearRect(0, 0, w, h);
+
+              // 大气外光晕
+              var atmo = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.28);
+              atmo.addColorStop(0, 'rgba(56,189,248,0.28)');
+              atmo.addColorStop(1, 'rgba(56,189,248,0)');
+              ctx.fillStyle = atmo;
+              ctx.beginPath(); ctx.arc(cx, cy, R * 1.28, 0, Math.PI * 2); ctx.fill();
+
+              // 地球深海基底
+              var baseGrad = ctx.createRadialGradient(cx + sunDir.x * R * 0.45, cy + sunDir.y * R * 0.45, R * 0.1, cx, cy, R);
+              baseGrad.addColorStop(0, '#123e7a');
+              baseGrad.addColorStop(0.65, '#091f44');
+              baseGrad.addColorStop(1, '#030816');
+              ctx.fillStyle = baseGrad;
+              ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+              // 渲染昼夜点阵大陆与夜面城市微光
+              for (var i = 0; i < globePts.length; i++) {
+                var gp = globePts[i];
+                var p = latLonTo3D(gp.lat, gp.lon, R);
+                if (p.z < -R * 0.08) continue;
+                var ndotl = (p.x * sunDir.x + p.y * sunDir.y + p.z * sunDir.z) / R;
+                if (gp.land) {
+                  if (ndotl > 0) {
+                    ctx.fillStyle = 'rgba(74, 222, 128,' + (0.3 + ndotl * 0.65).toFixed(2) + ')';
+                    ctx.fillRect(cx + p.x, cy + p.y, 2.3, 2.3);
+                  } else {
+                    ctx.fillStyle = 'rgba(251, 191, 36,' + (0.18 + Math.min(0.7, -ndotl * 0.8)).toFixed(2) + ')';
+                    ctx.fillRect(cx + p.x, cy + p.y, 1.8, 1.8);
+                  }
+                } else {
+                  ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                  ctx.fillRect(cx + p.x, cy + p.y, 1.2, 1.2);
+                }
+              }
+
+              // 访客 IP 坐标光柱 & GitHub 节点连线飞弧
+              var pVis = latLonTo3D(visitor.lat, visitor.lon, R);
+              var pVisTop = latLonTo3D(visitor.lat, visitor.lon, R * 1.24);
+              var pEdg = latLonTo3D(targetEdge.lat, targetEdge.lon, R);
+
+              // 飞线弧线（3D 采样）
+              ctx.beginPath();
+              var arcPts = [];
+              for (var s = 0; s <= 36; s++) {
+                var f = s / 36;
+                var aLat = visitor.lat + (targetEdge.lat - visitor.lat) * f;
+                var aLon = visitor.lon + (targetEdge.lon - visitor.lon) * f;
+                var lift = 1 + Math.sin(f * Math.PI) * 0.28;
+                var ap = latLonTo3D(aLat, aLon, R * lift);
+                arcPts.push(ap);
+                if (s === 0) ctx.moveTo(cx + ap.x, cy + ap.y);
+                else ctx.lineTo(cx + ap.x, cy + ap.y);
+              }
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+
+              // 沿飞线奔跑的高亮数据包光点
+              var pktIdx = Math.floor(((now * 0.00055) % 1) * 36);
+              var pp = arcPts[pktIdx];
+              if (pp) {
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 14;
+                ctx.beginPath(); ctx.arc(cx + pp.x, cy + pp.y, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
+              }
+
+              // 访客发光坐标光柱
+              if (pVis.z > -15) {
+                var beamGrad = ctx.createLinearGradient(cx + pVis.x, cy + pVis.y, cx + pVisTop.x, cy + pVisTop.y);
+                beamGrad.addColorStop(0, 'rgba(52, 211, 153, 0.95)');
+                beamGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
+                ctx.strokeStyle = beamGrad;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(cx + pVis.x, cy + pVis.y);
+                ctx.lineTo(cx + pVisTop.x, cy + pVisTop.y);
+                ctx.stroke();
+
+                var pulse = 5 + Math.sin(now * 0.006) * 3;
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.arc(cx + pVis.x, cy + pVis.y, pulse, 0, Math.PI * 2); ctx.stroke();
+
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = '700 11px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('YOU: ' + visitor.name.split(' · ')[0], cx + pVisTop.x, cy + pVisTop.y - 6);
+              }
+
+              if (pEdg.z > -15) {
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath(); ctx.arc(cx + pEdg.x, cy + pEdg.y, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '700 10px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('GitHub Edge', cx + pEdg.x, cy + pEdg.y - 10);
+              }
+            }
+            raf = requestAnimationFrame(loop);
+
+            return function () {
+              destroyed = true;
+              cancelAnimationFrame(raf);
+              canvas.removeEventListener('mousedown', onDown);
+              canvas.removeEventListener('touchstart', onDown);
+              window.removeEventListener('mousemove', onMove);
+              window.removeEventListener('touchmove', onMove);
+              window.removeEventListener('mouseup', onUp);
+              window.removeEventListener('touchend', onUp);
+            };
+          }
+        },
+
+        // ---------------------------------------------------------
+        // 03. 飞船驾驶 & 天宫空间站对接挑战（靠近黑洞跳转 404）
+        // ---------------------------------------------------------
+        {
+          id: 'fly',
+          num: '03',
+          cat: '二、3D 太空与终端游戏',
+          icon: '🚀',
+          title: '飞船驾驶 & 天宫对接',
+          subtitle: '第一人称星际驾驶舱：对接中国空间站「天宫」或挑战黑洞引力弹弓',
+          mount: function (root) {
+            var raf = 0, destroyed = false;
+            root.innerHTML = [
+              '<div class="relative w-full h-full">',
+              '  <canvas id="c-fly" class="w-full h-full block"></canvas>',
+              '  <div class="absolute top-3 left-3 glass-soft rounded-xl px-3 py-2 font-mono-code text-[11px] space-y-1 pointer-events-none">',
+              '    <div class="text-sky-300 font-bold">STARFIGHTER COCKPIT HUD</div>',
+              '    <div>速度: <span id="fly-spd" class="text-emerald-300 font-bold">1.0 c</span></div>',
+              '    <div>天宫距离: <span id="fly-tg" class="text-sky-200">-- m</span></div>',
+              '    <div>黑洞引力: <span id="fly-bh" class="text-orange-300">安全</span></div>',
+              '  </div>',
+              '  <div id="fly-banner" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 glass rounded-2xl px-6 py-4 text-center border-2 border-emerald-400/75 max-w-[88%]">',
+              '    <div id="fly-banner-title" class="font-orbitron text-lg font-bold text-emerald-300"></div>',
+              '    <p id="fly-banner-desc" class="text-xs text-slate-200 mt-1"></p>',
+              '    <div id="fly-banner-actions" class="mt-3 flex justify-center gap-2"></div>',
+              '  </div>',
+              '  <!-- 移动端与桌面端驾驶操控台 -->',
+              '  <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between pointer-events-none">',
+              '    <div class="grid grid-cols-3 gap-1 pointer-events-auto">',
+              '      <div></div><button data-fly="up" class="btn-neon glass-soft w-10 h-10 rounded-xl text-sm">↑</button><div></div>',
+              '      <button data-fly="left" class="btn-neon glass-soft w-10 h-10 rounded-xl text-sm">←</button>',
+              '      <button data-fly="down" class="btn-neon glass-soft w-10 h-10 rounded-xl text-sm">↓</button>',
+              '      <button data-fly="right" class="btn-neon glass-soft w-10 h-10 rounded-xl text-sm">→</button>',
+              '    </div>',
+              '    <div class="flex flex-col items-end gap-1.5 pointer-events-auto">',
+              '      <div class="flex gap-1.5">',
+              '        <button data-fly="boost" class="btn-neon px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500/30 border border-sky-400/60 text-sky-100">🔥 推进 (W)</button>',
+              '        <button id="fly-reset" class="btn-neon glass-soft px-3 py-2 rounded-xl text-xs text-slate-200">🎯 重置航向</button>',
+              '      </div>',
+              '      <div class="hidden sm:block text-[10.5px] font-mono-code text-slate-400">方向键/WASD 驾驶 · 飞向右侧「天宫」对接 · 靠近左侧黑洞触发引力吸入</div>',
+              '    </div>',
+              '  </div>',
+              '</div>'
+            ].join('');
+
+            var ship = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 14, docked: false, sucked: false };
+            var tiangong = { x: 110, y: -25, z: 320 };
+            var blackhole = { x: -135, y: 20, z: 270 };
+            var stars = Array.from({ length: 220 }, function () {
+              return { x: (Math.random() - 0.5) * 600, y: (Math.random() - 0.5) * 400, z: Math.random() * 500 + 20 };
+            });
+
+            var keys = {};
+            function onKeyDown(e) { keys[e.code] = true; }
+            function onKeyUp(e) { keys[e.code] = false; }
+            window.addEventListener('keydown', onKeyDown);
+            window.addEventListener('keyup', onKeyUp);
+
+            var touchCtrl = { up: false, down: false, left: false, right: false, boost: false };
+            root.querySelectorAll('[data-fly]').forEach(function (b) {
+              var k = b.dataset.fly;
+              b.addEventListener('pointerdown', function () { touchCtrl[k] = true; });
+              b.addEventListener('pointerup', function () { touchCtrl[k] = false; });
+              b.addEventListener('pointerleave', function () { touchCtrl[k] = false; });
+            });
+
+            var banner = document.getElementById('fly-banner');
+            function resetFlight() {
+              ship = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 14, docked: false, sucked: false };
+              tiangong = { x: 110, y: -25, z: 320 };
+              blackhole = { x: -135, y: 20, z: 270 };
+              banner.classList.add('hidden');
+            }
+            document.getElementById('fly-reset').addEventListener('click', resetFlight);
+
+            function showFlyBanner(title, desc, borderCls, actionsHtml) {
+              banner.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 glass rounded-2xl px-6 py-4 text-center border-2 max-w-[88%] ' + borderCls;
+              document.getElementById('fly-banner-title').textContent = title;
+              document.getElementById('fly-banner-desc').textContent = desc;
+              document.getElementById('fly-banner-actions').innerHTML = actionsHtml;
+              var retry = banner.querySelector('[data-retry]');
+              if (retry) retry.addEventListener('click', resetFlight);
+            }
+
+            var canvas = document.getElementById('c-fly');
+            var lastT = performance.now();
+            function loop(now) {
+              if (destroyed) return;
+              raf = requestAnimationFrame(loop);
+              var dt = Math.min(0.05, (now - lastT) / 1000);
+              lastT = now;
+
+              var info = fitCanvas(canvas);
+              var ctx = info.ctx, w = info.w, h = info.h;
+              var cx = w * 0.5, cy = h * 0.5;
+              var fov = Math.min(w, h) * 0.72;
+
+              if (!ship.docked && !ship.sucked) {
+                var steer = 135 * dt;
+                if (keys.ArrowLeft || keys.KeyA || touchCtrl.left) ship.vx -= steer;
+                if (keys.ArrowRight || keys.KeyD || touchCtrl.right) ship.vx += steer;
+                if (keys.ArrowUp || touchCtrl.up) ship.vy -= steer;
+                if (keys.ArrowDown || keys.KeyS || touchCtrl.down) ship.vy += steer;
+                var boosting = keys.KeyW || keys.Space || touchCtrl.boost;
+                var targetVz = boosting ? 72 : 24;
+                ship.vz += (targetVz - ship.vz) * dt * 3;
+
+                // 黑洞实时引力拉扯
+                var bdx = blackhole.x - ship.x;
+                var bdy = blackhole.y - ship.y;
+                var bdz = blackhole.z - ship.z;
+                var bDist = Math.hypot(bdx, bdy, bdz);
+                if (bDist < 175 && bDist > 1) {
+                  var pull = (1 - bDist / 175) * 165 * dt;
+                  ship.vx += (bdx / bDist) * pull;
+                  ship.vy += (bdy / bDist) * pull;
+                  ship.vz += (bdz / bDist) * pull * 0.6;
+                }
+
+                ship.vx *= 0.94; ship.vy *= 0.94;
+                ship.x += ship.vx * dt;
+                ship.y += ship.vy * dt;
+                ship.z += ship.vz * dt;
+
+                // 若飞过太远自动循环刷新前方目标
+                if (ship.z > Math.max(tiangong.z, blackhole.z) + 120) {
+                  ship.z = 0;
+                }
+
+                // 判定天宫对接成功
+                var tgDist = Math.hypot(tiangong.x - ship.x, tiangong.y - ship.y, tiangong.z - ship.z);
+                document.getElementById('fly-tg').textContent = Math.max(0, Math.round(tgDist)) + ' m';
+                document.getElementById('fly-spd').textContent = (ship.vz / 18).toFixed(2) + ' c';
+                var bhEl = document.getElementById('fly-bh');
+                bhEl.textContent = bDist < 95 ? '⚠️ 强引力警告!' : (bDist < 175 ? '轻微拉扯' : '安全');
+                bhEl.className = bDist < 95 ? 'text-rose-400 font-bold animate-pulse' : 'text-orange-300';
+
+                if (tgDist < 38) {
+                  ship.docked = true;
+                  unlockAchievement('dock_tiangong');
+                  showFlyBanner(
+                    '🛰️ 天宫空间站对接成功！',
+                    '精准匹配轨道速度，神舟飞船舱门已开启，欢迎进入中国空间站！',
+                    'border-emerald-400/80',
+                    '<button data-retry class="btn-neon px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/30 border border-emerald-400 text-emerald-100">再次起航</button>'
+                  );
+                } else if (bDist < 42) {
+                  ship.sucked = true;
+                  unlockAchievement('blackhole_dive');
+                  showFlyBanner(
+                    '🕳️ 警告：已越过黑洞事件视界！',
+                    '飞船被 Gargantua 巨型黑洞彻底吞噬，时空已被折叠至 404 奇点！',
+                    'border-orange-500/85',
+                    '<a href="404.html" class="btn-neon px-4 py-1.5 rounded-xl text-xs font-semibold bg-orange-500 text-white">跌入 404 无尽黑洞 →</a>' +
+                    '<button data-retry class="btn-neon px-4 py-1.5 rounded-xl text-xs bg-slate-800 border border-slate-600 text-slate-200">紧急曲率重置</button>'
+                  );
+                }
+              }
+
+              ctx.clearRect(0, 0, w, h);
+
+              // 星流渲染
+              stars.forEach(function (s) {
+                var rz = ((s.z - ship.z) % 500 + 500) % 500 + 5;
+                var px = cx + ((s.x - ship.x) / rz) * fov;
+                var py = cy + ((s.y - ship.y) / rz) * fov;
+                var prevZ = rz + ship.vz * 0.25;
+                var px2 = cx + ((s.x - ship.x) / prevZ) * fov;
+                var py2 = cy + ((s.y - ship.y) / prevZ) * fov;
+                if (px < -20 || px > w + 20 || py < -20 || py > h + 20) return;
+                ctx.strokeStyle = 'rgba(219,234,254,' + Math.min(0.9, 1 - rz / 500).toFixed(2) + ')';
+                ctx.lineWidth = Math.max(1, (1 - rz / 500) * 2.4);
+                ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px2, py2); ctx.stroke();
+              });
+
+              // 绘制远方黑洞
+              var bdz2 = blackhole.z - ship.z;
+              if (bdz2 > 8) {
+                var bx = cx + ((blackhole.x - ship.x) / bdz2) * fov;
+                var by = cy + ((blackhole.y - ship.y) / bdz2) * fov;
+                var br = Math.min(180, (24 / bdz2) * fov);
+                var bhg = ctx.createRadialGradient(bx, by, br * 0.35, bx, by, br * 2.4);
+                bhg.addColorStop(0, 'rgba(255,230,180,0.95)');
+                bhg.addColorStop(0.35, 'rgba(249,115,22,0.55)');
+                bhg.addColorStop(1, 'rgba(249,115,22,0)');
+                ctx.fillStyle = bhg;
+                ctx.beginPath(); ctx.arc(bx, by, br * 2.4, 0, Math.PI * 2); ctx.fill();
+
+                ctx.strokeStyle = 'rgba(253,186,116,0.9)';
+                ctx.lineWidth = Math.max(2, br * 0.12);
+                ctx.beginPath(); ctx.ellipse(bx, by, br * 2.1, br * 0.45, -0.25, 0, Math.PI * 2); ctx.stroke();
+
+                ctx.fillStyle = '#000';
+                ctx.beginPath(); ctx.arc(bx, by, br * 0.65, 0, Math.PI * 2); ctx.fill();
+
+                ctx.fillStyle = '#fdba74';
+                ctx.font = '700 11px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('🕳️ GARGANTUA (404)', bx, by + br * 1.4 + 14);
+              }
+
+              // 绘制中国空间站「天宫」T字构型
+              var tdz = tiangong.z - ship.z;
+              if (tdz > 8) {
+                var tx = cx + ((tiangong.x - ship.x) / tdz) * fov;
+                var ty = cy + ((tiangong.y - ship.y) / tdz) * fov;
+                var tr = Math.min(140, (18 / tdz) * fov);
+                ctx.save();
+                ctx.translate(tx, ty);
+                ctx.rotate(Math.sin(now * 0.001) * 0.08);
+                // 金色太阳翼
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.85)';
+                ctx.fillRect(-tr * 1.6, -tr * 0.9, tr * 0.35, tr * 1.8);
+                ctx.fillRect(tr * 1.25, -tr * 0.9, tr * 0.35, tr * 1.8);
+                // T 字白舱体
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(-tr * 1.4, -tr * 0.16, tr * 2.8, tr * 0.32);
+                ctx.fillRect(-tr * 0.18, -tr * 0.16, tr * 0.36, tr * 1.25);
+                // 对接瞄准绿框
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(-tr * 1.9, -tr * 1.2, tr * 3.8, tr * 2.6);
+                ctx.restore();
+
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = '700 11px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('🛰️ 中国空间站「天宫」[对接目标]', tx, ty - tr * 1.35 - 8);
+              }
+
+              // 驾驶舱准星 HUD
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+              ctx.moveTo(cx - 38, cy); ctx.lineTo(cx - 14, cy);
+              ctx.moveTo(cx + 14, cy); ctx.lineTo(cx + 38, cy);
+              ctx.moveTo(cx, cy - 38); ctx.lineTo(cx, cy - 14);
+              ctx.moveTo(cx, cy + 14); ctx.lineTo(cx, cy + 38);
+              ctx.stroke();
+            }
+            raf = requestAnimationFrame(loop);
+
+            return function () {
+              destroyed = true;
+              cancelAnimationFrame(raf);
+              window.removeEventListener('keydown', onKeyDown);
+              window.removeEventListener('keyup', onKeyUp);
+            };
+          }
+        },
+
+        // ---------------------------------------------------------
+        // 04. 保卫地球 / 拦截 DDoS 404 数据包
+        // ---------------------------------------------------------
+        {
+          id: 'defend',
+          num: '04',
+          cat: '二、3D 太空与终端游戏',
+          icon: '🛡️',
+          title: '保卫地球：拦截 DDoS',
+          subtitle: '点击发射高能激光炮，击碎黑洞涌出的异常 404 / DDoS 攻击包',
+          mount: function (root) {
+            var raf = 0, destroyed = false;
+            root.innerHTML = [
+              '<div class="relative w-full h-full">',
+              '  <canvas id="c-defend" class="w-full h-full block cursor-crosshair"></canvas>',
+              '  <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">',
+              '    <div class="glass-soft rounded-xl px-3 py-1.5 font-mono-code text-xs flex items-center gap-3">',
+              '      <span>得分: <strong id="def-score" class="text-sky-300">0</strong></span>',
+              '      <span>拦截: <strong id="def-kills" class="text-emerald-300">0</strong></span>',
+              '      <span>护盾: <strong id="def-hp" class="text-amber-300">100%</strong></span>',
+              '    </div>',
+              '    <button id="def-restart" class="pointer-events-auto btn-neon glass-soft px-3 py-1.5 rounded-xl text-xs font-mono-code text-sky-200">↻ 重开一局</button>',
+              '  </div>',
+              '  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 glass-soft rounded-xl px-3 py-1 text-[11px] text-slate-300 pointer-events-none whitespace-nowrap">点击或触摸任意红球发射激光拦截！</div>',
+              '</div>'
+            ].join('');
+
+            var canvas = document.getElementById('c-defend');
+            var score = 0, kills = 0, hp = 100, gameOver = false;
+            var enemies = [], lasers = [], sparks = [];
+            var spawnTimer = 0;
+
+            function updateHud() {
+              var sEl = document.getElementById('def-score');
+              if (sEl) sEl.textContent = score;
+              var kEl = document.getElementById('def-kills');
+              if (kEl) kEl.textContent = kills;
+              var hEl = document.getElementById('def-hp');
+              if (hEl) hEl.textContent = Math.max(0, hp) + '%';
+            }
+
+            function resetGame() {
+              score = 0; kills = 0; hp = 100; gameOver = false;
+              enemies = []; lasers = []; sparks = [];
+              updateHud();
+            }
+            document.getElementById('def-restart').addEventListener('click', resetGame);
+
+            function fireAt(mx, my) {
+              if (gameOver) { resetGame(); return; }
+              var rect = canvas.getBoundingClientRect();
+              var w = rect.width, h = rect.height;
+              lasers.push({ x1: w * 0.5, y1: h - 38, x2: mx, y2: my, life: 0.18 });
+              var hit = false;
+              for (var i = enemies.length - 1; i >= 0; i--) {
+                var e = enemies[i];
+                if (Math.hypot(e.x - mx, e.y - my) < e.r + 28) {
+                  hit = true;
+                  kills++;
+                  score += 100;
+                  for (var k = 0; k < 14; k++) {
+                    var a = Math.random() * Math.PI * 2;
+                    var sp = 60 + Math.random() * 140;
+                    sparks.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, color: '#fb923c' });
+                  }
+                  enemies.splice(i, 1);
+                  if (kills >= 10) unlockAchievement('ddos_defender');
+                  break;
+                }
+              }
+              if (hit) updateHud();
+            }
+
+            function onPtr(e) {
+              var rect = canvas.getBoundingClientRect();
+              fireAt(e.clientX - rect.left, e.clientY - rect.top);
+            }
+            canvas.addEventListener('pointerdown', onPtr);
+
+            var lastT = performance.now();
+            function loop(now) {
+              if (destroyed) return;
+              raf = requestAnimationFrame(loop);
+              var dt = Math.min(0.05, (now - lastT) / 1000);
+              lastT = now;
+
+              var info = fitCanvas(canvas);
+              var ctx = info.ctx, w = info.w, h = info.h;
+              ctx.clearRect(0, 0, w, h);
+
+              // 顶部黑洞源头
+              var bhX = w * 0.5, bhY = 46;
+              var bg = ctx.createRadialGradient(bhX, bhY, 6, bhX, bhY, 55);
+              bg.addColorStop(0, '#000');
+              bg.addColorStop(0.45, 'rgba(249,115,22,0.75)');
+              bg.addColorStop(1, 'rgba(249,115,22,0)');
+              ctx.fillStyle = bg;
+              ctx.beginPath(); ctx.arc(bhX, bhY, 55, 0, Math.PI * 2); ctx.fill();
+
+              // 底部地球护盾弧
+              ctx.strokeStyle = hp > 40 ? 'rgba(56,189,248,0.75)' : 'rgba(244,63,94,0.85)';
+              ctx.lineWidth = 4;
+              ctx.beginPath(); ctx.arc(w * 0.5, h + 120, 175, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+
+              // 生成攻击数据包
+              if (!gameOver) {
+                spawnTimer -= dt;
+                if (spawnTimer <= 0) {
+                  spawnTimer = Math.max(0.42, 1.15 - kills * 0.02);
+                  var tags = ['404', 'DDoS', 'SYN', '502', 'DROP'];
+                  enemies.push({
+                    x: w * 0.14 + Math.random() * w * 0.72,
+                    y: 44,
+                    vx: (Math.random() - 0.5) * 45,
+                    vy: 75 + Math.random() * 65 + Math.min(120, kills * 2.5),
+                    r: 17 + Math.random() * 7,
+                    label: tags[Math.floor(Math.random() * tags.length)]
+                  });
+                }
+              }
+
+              // 更新敌人
+              for (var i = enemies.length - 1; i >= 0; i--) {
+                var e = enemies[i];
+                if (!gameOver) {
+                  e.x += e.vx * dt;
+                  e.y += e.vy * dt;
+                  if (e.x < 24 || e.x > w - 24) e.vx *= -1;
+                }
+                // 画红色威胁数据包
+                ctx.fillStyle = 'rgba(239,68,68,0.22)';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff1f2';
+                ctx.font = '700 10px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(e.label, e.x, e.y);
+
+                if (e.y > h - 48) {
+                  enemies.splice(i, 1);
+                  hp -= 20;
+                  updateHud();
+                  if (hp <= 0) gameOver = true;
+                }
+              }
+
+              // 激光与火花
+              for (var li = lasers.length - 1; li >= 0; li--) {
+                var l = lasers[li];
+                l.life -= dt;
+                if (l.life <= 0) { lasers.splice(li, 1); continue; }
+                ctx.strokeStyle = 'rgba(56,189,248,' + (l.life / 0.18).toFixed(2) + ')';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
+              }
+              for (var si = sparks.length - 1; si >= 0; si--) {
+                var sp = sparks[si];
+                sp.life -= dt;
+                if (sp.life <= 0) { sparks.splice(si, 1); continue; }
+                sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+                ctx.fillStyle = sp.color;
+                ctx.globalAlpha = sp.life / 0.45;
+                ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.6, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 1;
+              }
+
+              if (gameOver) {
+                ctx.fillStyle = 'rgba(4,9,22,0.75)';
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '800 24px Orbitron, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('SHIELD BREACHED', w * 0.5, h * 0.46);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText('最终得分: ' + score + ' · 点击任意位置重新防御', w * 0.5, h * 0.54);
+              }
+            }
+            raf = requestAnimationFrame(loop);
+
+            return function () {
+              destroyed = true;
+              cancelAnimationFrame(raf);
+              canvas.removeEventListener('pointerdown', onPtr);
+            };
+          }
+        },
+
+        // ---------------------------------------------------------
+        // 05. CLI 经典终端小游戏合集 (贪吃蛇 / 2048 / 打字测速 / 黑客帝国雨)
+        // ---------------------------------------------------------
+        {
+          id: 'arcade',
+          num: '05',
+          cat: '二、3D 太空与终端游戏',
+          icon: '🕹️',
+          title: '终端经典小游戏合集',
+          subtitle: '贪吃蛇 · 2048 · 极客代码打字测速 · Matrix 字符雨 四合一',
+          mount: function (root) {
+            var subCleanup = null;
+            root.innerHTML = [
+              '<div class="w-full h-full flex flex-col p-3 sm:p-4 gap-3 overflow-y-auto">',
+              '  <div class="flex flex-wrap items-center gap-2 shrink-0">',
+              '    <button data-game="snake" class="btn-neon px-3 py-1.5 rounded-xl text-xs font-mono-code font-semibold bg-emerald-500/25 border border-emerald-400/60 text-emerald-200">🐍 Snake 贪吃蛇</button>',
+              '    <button data-game="2048" class="btn-neon px-3 py-1.5 rounded-xl text-xs font-mono-code glass-soft text-slate-200">🔢 2048</button>',
+              '    <button data-game="type" class="btn-neon px-3 py-1.5 rounded-xl text-xs font-mono-code glass-soft text-slate-200">⌨️ TypeRacer</button>',
+              '    <button data-game="matrix" class="btn-neon px-3 py-1.5 rounded-xl text-xs font-mono-code glass-soft text-slate-200">🟩 Matrix 雨</button>',
+              '  </div>',
+              '  <div id="arcade-body" class="flex-1 min-h-0 flex flex-col items-center justify-center bg-slate-950/65 rounded-2xl border border-emerald-400/25 p-3 relative overflow-hidden"></div>',
+              '</div>'
+            ].join('');
+
+            var body = document.getElementById('arcade-body');
+
+            function switchGame(g) {
+              if (subCleanup) { subCleanup(); subCleanup = null; }
+              root.querySelectorAll('[data-game]').forEach(function (b) {
+                var act = b.dataset.game === g;
+                b.className = act
+                  ? 'btn-neon px-3 py-1.5 rounded-xl text-xs font-mono-code font-semibold bg-emerald-500/25 border border-emerald-400/60 text-emerald-200'
+                  : 'btn-neon px-3 py-1.5 rounded-xl text-xs font-mono-code glass-soft text-slate-200';
+              });
+
+              if (g === 'snake') {
+                body.innerHTML = [
+                  '<div class="font-mono-code text-xs text-emerald-300 mb-2">SCORE: <span id="sn-score">0</span> · 方向键/WASD 或下方按钮控制</div>',
+                  '<canvas id="c-snake" width="320" height="320" class="rounded-xl border border-emerald-400/40 bg-slate-950 max-w-[82vw] max-h-[46vh] aspect-square"></canvas>',
+                  '<div class="mt-2.5 grid grid-cols-3 gap-1.5">',
+                  '  <div></div><button data-sd="0,-1" class="btn-neon glass-soft w-10 h-9 rounded-lg">↑</button><div></div>',
+                  '  <button data-sd="-1,0" class="btn-neon glass-soft w-10 h-9 rounded-lg">←</button>',
+                  '  <button data-sd="0,1" class="btn-neon glass-soft w-10 h-9 rounded-lg">↓</button>',
+                  '  <button data-sd="1,0" class="btn-neon glass-soft w-10 h-9 rounded-lg">→</button>',
+                  '</div>'
+                ].join('');
+                var cv = document.getElementById('c-snake');
+                var ctx = cv.getContext('2d');
+                var N = 16, cell = 20;
+                var snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 }];
+                var dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 };
+                var food = { x: 12, y: 8 }, sc = 0;
+                function setD(dx, dy) { if (dx !== -dir.x || dy !== -dir.y) nextDir = { x: dx, y: dy }; }
+                function kd(e) {
+                  if (e.code === 'ArrowUp' || e.code === 'KeyW') setD(0, -1);
+                  if (e.code === 'ArrowDown' || e.code === 'KeyS') setD(0, 1);
+                  if (e.code === 'ArrowLeft' || e.code === 'KeyA') setD(-1, 0);
+                  if (e.code === 'ArrowRight' || e.code === 'KeyD') setD(1, 0);
+                }
+                window.addEventListener('keydown', kd);
+                body.querySelectorAll('[data-sd]').forEach(function (b) {
+                  var p = b.dataset.sd.split(',');
+                  b.addEventListener('click', function () { setD(+p[0], +p[1]); });
+                });
+                var timer = setInterval(function () {
+                  dir = nextDir;
+                  var head = { x: (snake[0].x + dir.x + N) % N, y: (snake[0].y + dir.y + N) % N };
+                  if (snake.some(function (s) { return s.x === head.x && s.y === head.y; })) {
+                    snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 }]; sc = 0;
+                  } else {
+                    snake.unshift(head);
+                    if (head.x === food.x && head.y === food.y) {
+                      sc += 10;
+                      food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) };
+                    } else snake.pop();
+                  }
+                  var se = document.getElementById('sn-score'); if (se) se.textContent = sc;
+                  ctx.fillStyle = '#030816'; ctx.fillRect(0, 0, 320, 320);
+                  ctx.fillStyle = '#f97316'; ctx.fillRect(food.x * cell + 3, food.y * cell + 3, cell - 6, cell - 6);
+                  snake.forEach(function (s, idx) {
+                    ctx.fillStyle = idx === 0 ? '#34d399' : '#059669';
+                    ctx.fillRect(s.x * cell + 2, s.y * cell + 2, cell - 4, cell - 4);
+                  });
+                }, 125);
+                subCleanup = function () { clearInterval(timer); window.removeEventListener('keydown', kd); };
+              } else if (g === '2048') {
+                body.innerHTML = [
+                  '<div class="flex items-center gap-4 mb-2 font-mono-code text-xs">',
+                  '  <span class="text-amber-300">SCORE: <strong id="g2-score">0</strong></span>',
+                  '  <button id="g2-reset" class="btn-neon glass-soft px-2.5 py-1 rounded-lg text-sky-200">重开</button>',
+                  '</div>',
+                  '<div id="g2-grid" class="grid grid-cols-4 gap-2 p-2.5 rounded-2xl bg-slate-900 border border-sky-400/30 w-64 h-64 sm:w-72 sm:h-72"></div>',
+                  '<div class="mt-2.5 grid grid-cols-3 gap-1.5">',
+                  '  <div></div><button data-m2="u" class="btn-neon glass-soft w-10 h-9 rounded-lg">↑</button><div></div>',
+                  '  <button data-m2="l" class="btn-neon glass-soft w-10 h-9 rounded-lg">←</button>',
+                  '  <button data-m2="d" class="btn-neon glass-soft w-10 h-9 rounded-lg">↓</button>',
+                  '  <button data-m2="r" class="btn-neon glass-soft w-10 h-9 rounded-lg">→</button>',
+                  '</div>'
+                ].join('');
+                var board = [], sc2 = 0;
+                function addTile() {
+                  var emp = [];
+                  for (var i = 0; i < 16; i++) if (!board[i]) emp.push(i);
+                  if (emp.length) board[emp[Math.floor(Math.random() * emp.length)]] = Math.random() < 0.9 ? 2 : 4;
+                }
+                function render2048() {
+                  var el = document.getElementById('g2-grid');
+                  if (!el) return;
+                  var cols = { 0: 'bg-slate-800/60 text-transparent', 2: 'bg-sky-900/80 text-sky-200', 4: 'bg-sky-700/80 text-white', 8: 'bg-indigo-600 text-white', 16: 'bg-purple-600 text-white', 32: 'bg-fuchsia-600 text-white', 64: 'bg-rose-600 text-white', 128: 'bg-amber-500 text-slate-950', 256: 'bg-amber-400 text-slate-950', 512: 'bg-emerald-400 text-slate-950' };
+                  el.innerHTML = board.map(function (v) {
+                    return '<div class="rounded-xl flex items-center justify-center font-orbitron font-bold text-base sm:text-lg ' + (cols[v] || 'bg-cyan-300 text-slate-950') + '">' + (v || '.') + '</div>';
+                  }).join('');
+                  document.getElementById('g2-score').textContent = sc2;
+                }
+                function slide(row) {
+                  var a = row.filter(Boolean);
+                  for (var i = 0; i < a.length - 1; i++) {
+                    if (a[i] === a[i + 1]) { a[i] *= 2; sc2 += a[i]; a.splice(i + 1, 1); }
+                  }
+                  while (a.length < 4) a.push(0);
+                  return a;
+                }
+                function move2048(dir) {
+                  var before = board.join(',');
+                  for (var i = 0; i < 4; i++) {
+                    var idx = [0, 1, 2, 3].map(function (j) {
+                      if (dir === 'l') return i * 4 + j;
+                      if (dir === 'r') return i * 4 + (3 - j);
+                      if (dir === 'u') return j * 4 + i;
+                      return (3 - j) * 4 + i;
+                    });
+                    var res = slide(idx.map(function (k) { return board[k]; }));
+                    idx.forEach(function (k, j) { board[k] = res[j]; });
+                  }
+                  if (board.join(',') !== before) { addTile(); render2048(); }
+                }
+                function init2048() { board = new Array(16).fill(0); sc2 = 0; addTile(); addTile(); render2048(); }
+                init2048();
+                document.getElementById('g2-reset').addEventListener('click', init2048);
+                body.querySelectorAll('[data-m2]').forEach(function (b) { b.addEventListener('click', function () { move2048(b.dataset.m2); }); });
+                function kd2(e) {
+                  if (e.code === 'ArrowLeft' || e.code === 'KeyA') move2048('l');
+                  if (e.code === 'ArrowRight' || e.code === 'KeyD') move2048('r');
+                  if (e.code === 'ArrowUp' || e.code === 'KeyW') move2048('u');
+                  if (e.code === 'ArrowDown' || e.code === 'KeyS') move2048('d');
+                }
+                window.addEventListener('keydown', kd2);
+                subCleanup = function () { window.removeEventListener('keydown', kd2); };
+              } else if (g === 'type') {
+                var snippets = [
+                  'git push origin main --force-with-lease',
+                  'docker compose up -d && docker logs -f ovov-web',
+                  'ps aux | grep nginx | awk \'{print $2}\'',
+                  'const rtt = performance.now() - startTime;'
+                ];
+                var curSnip = snippets[Math.floor(Math.random() * snippets.length)];
+                var startT = 0;
+                body.innerHTML = [
+                  '<div class="w-full max-w-lg space-y-3">',
+                  '  <div class="flex justify-between font-mono-code text-xs">',
+                  '    <span class="text-sky-300">GEEK TYPERACER</span>',
+                  '    <span id="tr-stat" class="text-emerald-300">WPM: 0 · 准确率: 100%</span>',
+                  '  </div>',
+                  '  <div id="tr-target" class="font-mono-code text-sm sm:text-base p-4 rounded-xl bg-slate-900 border border-sky-400/30 leading-relaxed break-all"></div>',
+                  '  <input id="tr-input" type="text" autocomplete="off" spellcheck="false" placeholder="开始敲击上方极客命令..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-emerald-400/45 font-mono-code text-sm text-white outline-none" />',
+                  '  <button id="tr-next" class="btn-neon glass-soft px-3 py-1.5 rounded-xl text-xs text-sky-200">↻ 换一段代码</button>',
+                  '</div>'
+                ].join('');
+                var tEl = document.getElementById('tr-target');
+                var inp = document.getElementById('tr-input');
+                var stEl = document.getElementById('tr-stat');
+                function renderTR(val) {
+                  var html = '', ok = 0;
+                  for (var i = 0; i < curSnip.length; i++) {
+                    var ch = curSnip[i].replace(/</g, '&lt;');
+                    if (i < val.length) {
+                      if (val[i] === curSnip[i]) { ok++; html += '<span class="text-emerald-400">' + ch + '</span>'; }
+                      else html += '<span class="bg-rose-500/40 text-rose-200">' + ch + '</span>';
+                    } else if (i === val.length) html += '<span class="underline text-white">' + ch + '</span>';
+                    else html += '<span class="text-slate-500">' + ch + '</span>';
+                  }
+                  tEl.innerHTML = html;
+                  if (val.length) {
+                    if (!startT) startT = performance.now();
+                    var mins = Math.max(0.01, (performance.now() - startT) / 60000);
+                    var wpm = Math.round((ok / 5) / mins);
+                    var acc = Math.round((ok / val.length) * 100);
+                    stEl.textContent = 'WPM: ' + wpm + ' · 准确率: ' + acc + '%' + (val === curSnip ? ' 🎉 完成!' : '');
+                  }
+                }
+                renderTR('');
+                inp.addEventListener('input', function () { renderTR(inp.value); });
+                document.getElementById('tr-next').addEventListener('click', function () {
+                  curSnip = snippets[Math.floor(Math.random() * snippets.length)];
+                  inp.value = ''; startT = 0; renderTR(''); inp.focus();
+                });
+                inp.focus();
+              } else if (g === 'matrix') {
+                body.innerHTML = '<canvas id="c-matrix" class="w-full h-full block rounded-xl"></canvas>';
+                var mc = document.getElementById('c-matrix');
+                var cols = [], mRaf = 0, alive = true;
+                var chars = '01OVOV404XYZアイウエオカキクケコ';
+                function mLoop() {
+                  if (!alive) return;
+                  mRaf = requestAnimationFrame(mLoop);
+                  var info = fitCanvas(mc);
+                  var ctx = info.ctx, w = info.w, h = info.h;
+                  var nCols = Math.floor(w / 16);
+                  while (cols.length < nCols) cols.push(Math.random() * -40);
+                  ctx.fillStyle = 'rgba(3, 8, 22, 0.16)';
+                  ctx.fillRect(0, 0, w, h);
+                  ctx.fillStyle = '#34d399';
+                  ctx.font = '600 14px JetBrains Mono, monospace';
+                  for (var i = 0; i < nCols; i++) {
+                    var ch = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(ch, i * 16, cols[i] * 16);
+                    if (cols[i] * 16 > h && Math.random() > 0.96) cols[i] = 0;
+                    cols[i] += 0.65;
+                  }
+                }
+                mRaf = requestAnimationFrame(mLoop);
+                subCleanup = function () { alive = false; cancelAnimationFrame(mRaf); };
+              }
+            }
+
+            root.querySelectorAll('[data-game]').forEach(function (b) {
+              b.addEventListener('click', function () { switchGame(b.dataset.game); });
+            });
+            switchGame('snake');
+
+            return function () { if (subCleanup) subCleanup(); };
+          }
+        },
+
+        // ---------------------------------------------------------
+        // 06. Web Audio 音画联动 & 宇宙电子琴
+        // ---------------------------------------------------------
+        {
+          id: 'synth',
+          num: '06',
+          cat: '三、零素材听觉与感官',
+          icon: '🎹',
+          title: 'Web Audio 宇宙电子琴',
+          subtitle: '零外部音频素材！键盘 A-K 弹奏星际合成器、触发流星与音频频谱',
+          mount: function (root) {
+            var raf = 0, destroyed = false;
+            var audioCtx = null, analyser = null, droneOsc = null, droneGain = null, arpTimer = null;
+            var noteCount = 0;
+            var stars = [];
+
+            var NOTES = [
+              { key: 'KeyA', lbl: 'A', note: 'C4', freq: 261.63, col: '#38bdf8' },
+              { key: 'KeyS', lbl: 'S', note: 'D4', freq: 293.66, col: '#60a5fa' },
+              { key: 'KeyD', lbl: 'D', note: 'E4', freq: 329.63, col: '#818cf8' },
+              { key: 'KeyF', lbl: 'F', note: 'G4', freq: 392.00, col: '#a855f7' },
+              { key: 'KeyG', lbl: 'G', note: 'A4', freq: 440.00, col: '#e879f9' },
+              { key: 'KeyH', lbl: 'H', note: 'C5', freq: 523.25, col: '#fb7185' },
+              { key: 'KeyJ', lbl: 'J', note: 'D5', freq: 587.33, col: '#fb923c' },
+              { key: 'KeyK', lbl: 'K', note: 'E5', freq: 659.25, col: '#34d399' }
+            ];
+
+            root.innerHTML = [
+              '<div class="relative w-full h-full flex flex-col">',
+              '  <div class="relative flex-1 min-h-0">',
+              '    <canvas id="c-synth" class="w-full h-full block"></canvas>',
+              '    <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center gap-2">',
+              '      <button id="sy-drone" class="btn-neon glass-soft px-3 py-1.5 rounded-xl text-xs font-medium text-sky-200">🌌 开启深空氛围音</button>',
+              '      <button id="sy-arp" class="btn-neon glass-soft px-3 py-1.5 rounded-xl text-xs font-medium text-purple-200">✨ 自动星际旋律</button>',
+              '      <label class="btn-neon glass-soft px-3 py-1.5 rounded-xl text-xs font-medium text-emerald-200 cursor-pointer">🎵 导入本地音频可视化<input id="sy-file" type="file" accept="audio/*" class="hidden" /></label>',
+              '    </div>',
+              '  </div>',
+              '  <div class="shrink-0 p-3 bg-slate-950/75 border-t border-sky-400/20">',
+              '    <div id="piano-row" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>',
+              '  </div>',
+              '</div>'
+            ].join('');
+
+            function ensureAudio() {
+              if (!audioCtx) {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AC();
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 128;
+                analyser.connect(audioCtx.destination);
+              }
+              if (audioCtx.state === 'suspended') audioCtx.resume();
+            }
+
+            function playNote(nObj, btnEl) {
+              ensureAudio();
+              var now = audioCtx.currentTime;
+              var osc = audioCtx.createOscillator();
+              var osc2 = audioCtx.createOscillator();
+              var gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc2.type = 'sine';
+              osc.frequency.setValueAtTime(nObj.freq, now);
+              osc2.frequency.setValueAtTime(nObj.freq * 2, now);
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.exponentialRampToValueAtTime(0.26, now + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.85);
+              osc.connect(gain); osc2.connect(gain);
+              gain.connect(analyser);
+              osc.start(now); osc2.start(now);
+              osc.stop(now + 0.9); osc2.stop(now + 0.9);
+
+              // 生成对应颜色的星际流星
+              stars.push({
+                x: Math.random() * 0.7 + 0.15,
+                y: 0.1 + Math.random() * 0.4,
+                vx: (Math.random() - 0.5) * 0.8,
+                vy: 0.45 + Math.random() * 0.35,
+                color: nObj.col,
+                life: 1.0,
+                note: nObj.note
+              });
+
+              if (btnEl) {
+                btnEl.classList.add('pressed');
+                setTimeout(function () { btnEl.classList.remove('pressed'); }, 150);
+              }
+              noteCount++;
+              if (noteCount >= 6) unlockAchievement('cosmic_musician');
+            }
+
+            var pianoRow = document.getElementById('piano-row');
+            var keyBtnMap = {};
+            NOTES.forEach(function (n) {
+              var b = document.createElement('button');
+              b.className = 'piano-key glass-soft rounded-xl py-3 sm:py-4 flex flex-col items-center justify-center gap-0.5 cursor-pointer';
+              b.style.borderColor = n.col + '88';
+              b.innerHTML = '<span class="font-orbitron text-xs font-bold text-white">' + n.note + '</span><span class="font-mono-code text-[10px] text-slate-400">[' + n.lbl + ']</span>';
+              b.addEventListener('pointerdown', function () { playNote(n, b); });
+              pianoRow.appendChild(b);
+              keyBtnMap[n.key] = { n: n, el: b };
+            });
+
+            function onKD(e) {
+              if (e.repeat) return;
+              if (keyBtnMap[e.code]) playNote(keyBtnMap[e.code].n, keyBtnMap[e.code].el);
+            }
+            window.addEventListener('keydown', onKD);
+
+            document.getElementById('sy-drone').addEventListener('click', function () {
+              ensureAudio();
+              if (droneOsc) {
+                droneOsc.stop(); droneOsc = null;
+                this.textContent = '🌌 开启深空氛围音';
+              } else {
+                droneOsc = audioCtx.createOscillator();
+                droneGain = audioCtx.createGain();
+                droneOsc.type = 'sine';
+                droneOsc.frequency.value = 65.41; // C2 深空低频嗡鸣
+                droneGain.gain.value = 0.14;
+                droneOsc.connect(droneGain);
+                droneGain.connect(analyser);
+                droneOsc.start();
+                this.textContent = '🔇 关闭深空氛围音';
+              }
+            });
+
+            document.getElementById('sy-arp').addEventListener('click', function () {
+              if (arpTimer) {
+                clearInterval(arpTimer); arpTimer = null;
+                this.textContent = '✨ 自动星际旋律';
+              } else {
+                var idx = 0;
+                var pat = [0, 2, 3, 5, 7, 5, 3, 2];
+                arpTimer = setInterval(function () {
+                  var n = NOTES[pat[idx % pat.length]];
+                  playNote(n, keyBtnMap[n.key].el);
+                  idx++;
+                }, 260);
+                this.textContent = '⏹ 停止自动旋律';
+              }
+            });
+
+            var fileAudioEl = null;
+            document.getElementById('sy-file').addEventListener('change', function (e) {
+              var f = e.target.files && e.target.files[0];
+              if (!f) return;
+              ensureAudio();
+              if (fileAudioEl) { fileAudioEl.pause(); }
+              fileAudioEl = new Audio(URL.createObjectURL(f));
+              var src = audioCtx.createMediaElementSource(fileAudioEl);
+              src.connect(analyser);
+              fileAudioEl.play();
+            });
+
+            var canvas = document.getElementById('c-synth');
+            var freqData = new Uint8Array(64);
+            function loop(now) {
+              if (destroyed) return;
+              raf = requestAnimationFrame(loop);
+              var info = fitCanvas(canvas);
+              var ctx = info.ctx, w = info.w, h = info.h;
+              var cx = w * 0.5, cy = h * 0.52;
+              ctx.fillStyle = 'rgba(4, 9, 22, 0.28)';
+              ctx.fillRect(0, 0, w, h);
+
+              if (analyser) analyser.getByteFrequencyData(freqData);
+              var baseR = Math.min(w, h) * 0.22;
+              for (var i = 0; i < 48; i++) {
+                var amp = analyser ? (freqData[i] / 255) : (0.1 + 0.08 * Math.sin(now * 0.003 + i));
+                var ang = (i / 48) * Math.PI * 2 + now * 0.0004;
+                var r1 = baseR;
+                var r2 = baseR + 12 + amp * baseR * 0.95;
+                ctx.strokeStyle = 'hsl(' + ((i * 7 + now * 0.04) % 360) + ', 90%, 65%)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+                ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+                ctx.stroke();
+              }
+
+              // 流星渲染
+              for (var s = stars.length - 1; s >= 0; s--) {
+                var st = stars[s];
+                st.x += st.vx * 0.016;
+                st.y += st.vy * 0.016;
+                st.life -= 0.022;
+                if (st.life <= 0) { stars.splice(s, 1); continue; }
+                ctx.strokeStyle = st.color;
+                ctx.globalAlpha = st.life;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(st.x * w, st.y * h);
+                ctx.lineTo((st.x - st.vx * 0.08) * w, (st.y - st.vy * 0.08) * h);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+              }
+            }
+            raf = requestAnimationFrame(loop);
+
+            return function () {
+              destroyed = true;
+              cancelAnimationFrame(raf);
+              window.removeEventListener('keydown', onKD);
+              if (arpTimer) clearInterval(arpTimer);
+              if (droneOsc) try { droneOsc.stop(); } catch (e) {}
+              if (fileAudioEl) fileAudioEl.pause();
+              if (audioCtx) try { audioCtx.close(); } catch (e) {}
+            };
+          }
+        },
+
+        // ---------------------------------------------------------
+        // 07. 移动端陀螺仪裸眼 3D 视窗 + 摇一摇彩蛋
+        // ---------------------------------------------------------
+        {
+          id: 'gyro',
+          num: '07',
+          cat: '三、零素材听觉与感官',
+          icon: '📱',
+          title: '陀螺仪裸眼 3D & 摇一摇',
+          subtitle: '倾斜手机或移动鼠标体验多层星际景深，摇一摇触发超新星爆发',
+          mount: function (root) {
+            var raf = 0, destroyed = false;
+            root.innerHTML = [
+              '<div class="relative w-full h-full overflow-hidden">',
+              '  <canvas id="c-gyro" class="w-full h-full block"></canvas>',
+              '  <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">',
+              '    <div class="glass-soft rounded-xl px-3 py-1.5 font-mono-code text-[11px] text-sky-200">',
+              '      倾斜角: <span id="gy-angle">X 0° · Y 0°</span>',
+              '    </div>',
+              '    <div class="flex items-center gap-2">',
+              '      <button id="gy-perm" class="btn-neon glass-soft px-3 py-1.5 rounded-xl text-xs text-emerald-200">🧭 启用手机陀螺仪</button>',
+              '      <button id="gy-shake" class="btn-neon px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/25 border border-rose-400/55 text-rose-200">📳 摇一摇超新星</button>',
+              '    </div>',
+              '  </div>',
+              '  <div class="absolute bottom-4 left-1/2 -translate-x-1/2 text-center pointer-events-none">',
+              '    <div id="gy-card" class="glass rounded-2xl px-6 py-4 border border-sky-300/45 shadow-2xl">',
+              '      <div class="font-orbitron text-lg sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-200 to-purple-300">HOLOGRAPHIC WINDOW</div>',
+              '      <div class="text-[11px] text-slate-300 mt-1">倾斜设备或划动画面感受裸眼 3D 空间深度</div>',
+              '    </div>',
+              '  </div>',
+              '</div>'
+            ].join('');
+
+            var tiltX = 0, tiltY = 0, curX = 0, curY = 0;
+            var hueShift = 200;
+            var shockwave = 0;
+            var layers = [
+              { depth: 0.25, count: 70, size: 1.4, pts: [] },
+              { depth: 0.65, count: 55, size: 2.3, pts: [] },
+              { depth: 1.25, count: 35, size: 3.6, pts: [] }
+            ];
+            layers.forEach(function (l) {
+              for (var i = 0; i < l.count; i++) {
+                l.pts.push({ x: Math.random(), y: Math.random(), p: Math.random() * 6 });
+              }
+            });
+
+            function triggerNova() {
+              shockwave = 1.0;
+              hueShift = (hueShift + 75) % 360;
+              unlockAchievement('shake_nova');
+            }
+            document.getElementById('gy-shake').addEventListener('click', triggerNova);
+
+            function onOri(e) {
+              if (e.gamma !== null && e.beta !== null) {
+                tiltX = Math.max(-1, Math.min(1, e.gamma / 35));
+                tiltY = Math.max(-1, Math.min(1, (e.beta - 45) / 35));
+              }
+            }
+            var lastAcc = 0;
+            function onMot(e) {
+              var a = e.accelerationIncludingGravity;
+              if (!a) return;
+              var mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+              if (mag > 22 && performance.now() - lastAcc > 900) {
+                lastAcc = performance.now();
+                triggerNova();
+              }
+            }
+            function onPtr(e) {
+              var rect = root.getBoundingClientRect();
+              tiltX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+              tiltY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+            }
+            root.addEventListener('pointermove', onPtr);
+            window.addEventListener('deviceorientation', onOri);
+            window.addEventListener('devicemotion', onMot);
+
+            document.getElementById('gy-perm').addEventListener('click', function () {
+              var btn = this;
+              if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission().then(function (res) {
+                  btn.textContent = res === 'granted' ? '✅ 陀螺仪已激活' : '⚠️ 未授权（可用触控）';
+                }).catch(function () { btn.textContent = '⚠️ 当前环境不支持'; });
+              } else {
+                btn.textContent = '✅ 已就绪（倾斜或移动鼠标）';
+              }
+            });
+
+            var canvas = document.getElementById('c-gyro');
+            var card = document.getElementById('gy-card');
+            function loop(now) {
+              if (destroyed) return;
+              raf = requestAnimationFrame(loop);
+              curX += (tiltX - curX) * 0.08;
+              curY += (tiltY - curY) * 0.08;
+              if (shockwave > 0) shockwave = Math.max(0, shockwave - 0.018);
+
+              var angEl = document.getElementById('gy-angle');
+              if (angEl) angEl.textContent = 'X ' + Math.round(curX * 35) + '° · Y ' + Math.round(curY * 35) + '°';
+              if (card) {
+                card.style.transform = 'perspective(700px) rotateY(' + (curX * 16).toFixed(1) + 'deg) rotateX(' + (-curY * 14).toFixed(1) + 'deg)';
+              }
+
+              var info = fitCanvas(canvas);
+              var ctx = info.ctx, w = info.w, h = info.h;
+              var cx = w * 0.5, cy = h * 0.45;
+              ctx.clearRect(0, 0, w, h);
+
+              // 深空网格视差箱体
+              ctx.strokeStyle = 'hsla(' + hueShift + ', 85%, 65%, 0.16)';
+              ctx.lineWidth = 1;
+              for (var d = 1; d <= 5; d++) {
+                var ox = curX * d * 18;
+                var oy = curY * d * 14;
+                var bw = w * (1 - d * 0.13);
+                var bh = h * (1 - d * 0.13);
+                ctx.strokeRect(cx - bw / 2 - ox, cy - bh / 2 - oy, bw, bh);
+              }
+
+              // 多层星尘景深
+              layers.forEach(function (l) {
+                var shiftX = curX * l.depth * 65;
+                var shiftY = curY * l.depth * 55;
+                l.pts.forEach(function (p) {
+                  var px = ((p.x * w - shiftX) % w + w) % w;
+                  var py = ((p.y * h - shiftY) % h + h) % h;
+                  ctx.fillStyle = 'hsla(' + ((hueShift + l.depth * 40) % 360) + ', 90%, 82%, 0.8)';
+                  ctx.beginPath(); ctx.arc(px, py, l.size, 0, Math.PI * 2); ctx.fill();
+                });
+              });
+
+              // 中央悬浮 3D 全息行星
+              var pxC = cx - curX * 42, pyC = cy - curY * 34;
+              var r = Math.min(w, h) * 0.15;
+              var pg = ctx.createRadialGradient(pxC - r * 0.3, pyC - r * 0.3, r * 0.1, pxC, pyC, r * 1.8);
+              pg.addColorStop(0, '#ffffff');
+              pg.addColorStop(0.35, 'hsl(' + hueShift + ', 90%, 60%)');
+              pg.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = pg;
+              ctx.beginPath(); ctx.arc(pxC, pyC, r * 1.8, 0, Math.PI * 2); ctx.fill();
+
+              // 摇一摇超新星冲击波
+              if (shockwave > 0) {
+                var sr = (1 - shockwave) * Math.max(w, h) * 0.75;
+                ctx.strokeStyle = 'hsla(' + ((hueShift + 60) % 360) + ', 95%, 70%, ' + shockwave.toFixed(2) + ')';
+                ctx.lineWidth = 8 * shockwave;
+                ctx.beginPath(); ctx.arc(pxC, pyC, sr, 0, Math.PI * 2); ctx.stroke();
+              }
+            }
+            raf = requestAnimationFrame(loop);
+
+            return function () {
+              destroyed = true;
+              cancelAnimationFrame(raf);
+              root.removeEventListener('pointermove', onPtr);
+              window.removeEventListener('deviceorientation', onOri);
+              window.removeEventListener('devicemotion', onMot);
+            };
+          }
+        },
+
+        // ---------------------------------------------------------
+        // 08. 摄像头隔空手势操控粒子星云（本地光流运算 + 无摄像头演示模式）
+        // ---------------------------------------------------------
+        {
+          id: 'gesture',
+          num: '08',
+          cat: '三、零素材听觉与感官',
+          icon: '✋',
+          title: '隔空手势操控全息台',
+          subtitle: '本地摄像头动作捕捉（绝不上传画面），支持无摄像头手势模拟',
+          mount: function (root) {
+            var raf = 0, destroyed = false, stream = null;
+            root.innerHTML = [
+              '<div class="relative w-full h-full">',
+              '  <canvas id="c-gesture" class="w-full h-full block"></canvas>',
+              '  <video id="g-video" autoplay playsinline muted class="hidden"></video>',
+              '  <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">',
+              '    <div class="glass-soft rounded-xl px-3 py-1.5 font-mono-code text-[11px] text-sky-200">',
+              '      状态: <span id="g-status" class="text-emerald-300">模拟手势模式（可鼠标拖拽或开启摄像头）</span>',
+              '    </div>',
+              '    <div class="flex items-center gap-1.5 flex-wrap">',
+              '      <button id="g-cam-btn" class="btn-neon px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/25 border border-sky-400/55 text-sky-100">📷 开启摄像头隔空控制</button>',
+              '      <button id="g-spread" class="btn-neon glass-soft px-2.5 py-1.5 rounded-xl text-xs text-amber-200">🖐️ 张开扩散</button>',
+              '      <button id="g-fist" class="btn-neon glass-soft px-2.5 py-1.5 rounded-xl text-xs text-purple-200">✊ 握拳奇点</button>',
+              '    </div>',
+              '  </div>',
+              '  <div class="absolute bottom-3 left-3 glass-soft rounded-xl px-3 py-1.5 text-[10.5px] text-slate-300">🔒 隐私保护：摄像头像素仅在浏览器本地做帧差质心运算，绝不上传任何数据</div>',
+              '</div>'
+            ].join('');
+
+            var video = document.getElementById('g-video');
+            var procCanvas = document.createElement('canvas');
+            procCanvas.width = 64; procCanvas.height = 48;
+            var procCtx = procCanvas.getContext('2d');
+            var prevFrame = null;
+            var camActive = false;
+
+            var handX = 0, handY = 0, spreadFactor = 1.0, targetSpread = 1.0;
+            var pts = Array.from({ length: 420 }, function (_, i) {
+              var phi = Math.acos(1 - 2 * (i + 0.5) / 420);
+              var th = Math.PI * (1 + Math.sqrt(5)) * i;
+              return { bx: Math.sin(phi) * Math.cos(th), by: Math.cos(phi), bz: Math.sin(phi) * Math.sin(th), c: i % 3 };
+            });
+
+            document.getElementById('g-spread').addEventListener('click', function () { targetSpread = 2.35; });
+            document.getElementById('g-fist').addEventListener('click', function () { targetSpread = 0.28; });
+
+            document.getElementById('g-cam-btn').addEventListener('click', function () {
+              var btn = this;
+              var st = document.getElementById('g-status');
+              if (camActive && stream) {
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                stream = null; camActive = false; prevFrame = null;
+                btn.textContent = '📷 开启摄像头隔空控制';
+                st.textContent = '已关闭摄像头（切回触控/鼠标模式）';
+                return;
+              }
+              if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                st.textContent = '当前浏览器不支持摄像头，请使用模拟手势按钮';
+                return;
+              }
+              navigator.mediaDevices.getUserMedia({ video: { width: 160, height: 120, facingMode: 'user' } })
+                .then(function (s) {
+                  if (destroyed) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+                  stream = s; video.srcObject = s; camActive = true;
+                  btn.textContent = '⏹ 关闭摄像头';
+                  st.textContent = '🟢 摄像头隔空捕捉中：挥手旋转，大动作扩散，静止聚拢！';
+                })
+                .catch(function () {
+                  st.textContent = '未授予摄像头权限，继续使用触控与手势按钮';
+                });
+            });
+
+            var canvas = document.getElementById('c-gesture');
+            function onPtr(e) {
+              if (camActive) return;
+              var r = canvas.getBoundingClientRect();
+              handX = ((e.clientX - r.left) / r.width) * 2 - 1;
+              handY = ((e.clientY - r.top) / r.height) * 2 - 1;
+            }
+            canvas.addEventListener('pointermove', onPtr);
+
+            var rotY = 0, rotX = 0;
+            function loop() {
+              if (destroyed) return;
+              raf = requestAnimationFrame(loop);
+
+              // 本地摄像头帧差运动捕捉
+              if (camActive && video.readyState >= 2) {
+                procCtx.drawImage(video, 0, 0, 64, 48);
+                var cur = procCtx.getImageData(0, 0, 64, 48).data;
+                if (prevFrame) {
+                  var sumX = 0, sumY = 0, count = 0;
+                  for (var p = 0; p < cur.length; p += 4) {
+                    var diff = Math.abs(cur[p] - prevFrame[p]) + Math.abs(cur[p + 1] - prevFrame[p + 1]);
+                    if (diff > 55) {
+                      var idx = p / 4;
+                      sumX += 64 - (idx % 64); // 镜像翻转
+                      sumY += Math.floor(idx / 64);
+                      count++;
+                    }
+                  }
+                  if (count > 25) {
+                    handX = (sumX / count / 64) * 2 - 1;
+                    handY = (sumY / count / 48) * 2 - 1;
+                    targetSpread = count > 320 ? 2.2 : (count > 120 ? 1.25 : 0.7);
+                  } else {
+                    targetSpread = 0.45;
+                  }
+                }
+                prevFrame = new Uint8ClampedArray(cur);
+              }
+
+              spreadFactor += (targetSpread - spreadFactor) * 0.08;
+              rotY += 0.008 + handX * 0.045;
+              rotX += (handY * 0.7 - rotX) * 0.08;
+
+              var info = fitCanvas(canvas);
+              var ctx = info.ctx, w = info.w, h = info.h;
+              var cx = w * 0.5, cy = h * 0.5;
+              var R = Math.min(w, h) * 0.25 * spreadFactor;
+              ctx.clearRect(0, 0, w, h);
+
+              var cyR = Math.cos(rotY), syR = Math.sin(rotY);
+              var cxR = Math.cos(rotX), sxR = Math.sin(rotX);
+              var cols = ['#38bdf8', '#a855f7', '#34d399'];
+
+              for (var i = 0; i < pts.length; i++) {
+                var pt = pts[i];
+                var x1 = pt.bx * cyR - pt.bz * syR;
+                var z1 = pt.bx * syR + pt.bz * cyR;
+                var y2 = pt.by * cxR - z1 * sxR;
+                var z2 = pt.by * sxR + z1 * cxR;
+                var persp = 420 / (420 - z2 * R * 0.8);
+                var sx = cx + x1 * R * persp;
+                var sy = cy + y2 * R * persp;
+                ctx.fillStyle = cols[pt.c];
+                ctx.globalAlpha = Math.max(0.25, (z2 + 1.2) / 2.2);
+                ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.4, 2.8 * persp), 0, Math.PI * 2); ctx.fill();
+              }
+              ctx.globalAlpha = 1;
+            }
+            raf = requestAnimationFrame(loop);
+
+            return function () {
+              destroyed = true;
+              cancelAnimationFrame(raf);
+              canvas.removeEventListener('pointermove', onPtr);
+              if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+            };
+          }
+        },
+
+        // ---------------------------------------------------------
+        // 09. 极客成就徽章系统 & 科乐美秘籍面板
+        // ---------------------------------------------------------
+        {
+          id: 'achievements',
+          num: '09',
+          cat: '四、彩蛋与深度互动',
+          icon: '🏆',
+          title: '极客成就徽章墙',
+          subtitle: 'LocalStorage 持久化进度 + 科乐美秘籍控制器（解锁彩虹超新星）',
+          mount: function (root) {
+            var count = Object.keys(unlockedMap).length;
+            var pct = Math.round((count / ACHIEVEMENTS.length) * 100);
+            var cardsHtml = ACHIEVEMENTS.map(function (a) {
+              var time = unlockedMap[a.id];
+              return [
+                '<div class="rounded-2xl p-3.5 border flex items-start gap-3 ' + (time ? 'bg-amber-500/12 border-amber-400/55 shadow-[0_0_18px_rgba(251,191,36,0.16)]' : 'bg-slate-950/55 border-slate-700/50 opacity-75') + '">',
+                '  <div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0 ' + (time ? 'bg-amber-500/20 border border-amber-400/50' : 'bg-slate-800/80 grayscale') + '">' + a.icon + '</div>',
+                '  <div class="min-w-0 flex-1">',
+                '    <div class="flex items-center justify-between gap-2">',
+                '      <div class="text-sm font-bold ' + (time ? 'text-amber-200' : 'text-slate-300') + ' truncate">' + a.title + '</div>',
+                '      <span class="font-mono-code text-[10px] shrink-0 ' + (time ? 'text-emerald-300' : 'text-slate-500') + '">' + (time ? '已解锁 ' + time : '未解锁') + '</span>',
+                '    </div>',
+                '    <p class="text-xs text-slate-400 mt-1 leading-relaxed">' + a.desc + '</p>',
+                '  </div>',
+                '</div>'
+              ].join('');
+            }).join('');
+
+            root.innerHTML = [
+              '<div class="w-full h-full p-4 sm:p-6 overflow-y-auto space-y-5">',
+              '  <div class="flex flex-wrap items-center justify-between gap-3">',
+              '    <div>',
+              '      <h2 class="font-orbitron text-lg sm:text-xl font-bold text-white">GEEK ACHIEVEMENTS</h2>',
+              '      <p class="text-xs text-slate-300 mt-0.5">当前探索进度: <span class="text-amber-300 font-bold">' + count + ' / ' + ACHIEVEMENTS.length + ' (' + pct + '%)</span></p>',
+              '    </div>',
+              '    <button id="ach-clear-btn" class="btn-neon glass-soft px-3 py-1.5 rounded-xl text-xs text-rose-300 border-rose-400/35">🗑️ 重置本地成就</button>',
+              '  </div>',
+              '  <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-sky-400/20">',
+              '    <div class="h-full bg-gradient-to-r from-sky-400 via-purple-400 to-amber-400 transition-all duration-500" style="width:' + pct + '%"></div>',
+              '  </div>',
+              '  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">' + cardsHtml + '</div>',
+              '  <div class="glass-soft rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">',
+              '    <div>',
+              '      <div class="font-orbitron text-xs font-bold text-purple-300">🎮 KONAMI 秘籍模拟器（手机也可直接按）</div>',
+              '      <div class="text-xs text-slate-300 mt-1">按顺序点击 <span class="font-mono-code text-amber-300">↑ ↑ ↓ ↓ ← → ← → B A</span> 激活隐藏彩虹模式</div>',
+              '    </div>',
+              '    <div class="flex items-center gap-1.5 flex-wrap">',
+              '      <button data-k="ArrowUp" class="btn-neon glass-soft w-9 h-9 rounded-lg font-bold">↑</button>',
+              '      <button data-k="ArrowDown" class="btn-neon glass-soft w-9 h-9 rounded-lg font-bold">↓</button>',
+              '      <button data-k="ArrowLeft" class="btn-neon glass-soft w-9 h-9 rounded-lg font-bold">←</button>',
+              '      <button data-k="ArrowRight" class="btn-neon glass-soft w-9 h-9 rounded-lg font-bold">→</button>',
+              '      <button data-k="KeyB" class="btn-neon bg-rose-500/25 border border-rose-400/50 text-rose-200 w-9 h-9 rounded-lg font-orbitron font-bold">B</button>',
+              '      <button data-k="KeyA" class="btn-neon bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 w-9 h-9 rounded-lg font-orbitron font-bold">A</button>',
+              '    </div>',
+              '  </div>',
+              '</div>'
+            ].join('');
+
+            root.querySelectorAll('[data-k]').forEach(function (b) {
+              b.addEventListener('click', function () { feedKonami(b.dataset.k); });
+            });
+
+            var armed = false;
+            document.getElementById('ach-clear-btn').addEventListener('click', function () {
+              if (!armed) {
+                armed = true;
+                this.textContent = '⚠️ 再次点击确认清空';
+              } else {
+                unlockedMap = {};
+                saveAchievements();
+                mountModule('achievements');
+              }
+            });
+            return function () {};
+          }
+        },
+
+        // ---------------------------------------------------------
+        // 10. 终端 ARG 黑客解谜寻宝
+        // ---------------------------------------------------------
+        {
+          id: 'arg',
+          num: '10',
+          cat: '四、彩蛋与深度互动',
+          icon: '🔐',
+          title: '终端 ARG 黑客寻宝',
+          subtitle: '4 步 Linux 命令取证解谜，破解隐藏文件并解锁专属极客证书',
+          mount: function (root) {
+            var step = 1;
+            var B64_CLUE = 'S0VZV09SRDogT01FR0FfNDA0IC0+IGdyZXAgT01FR0FfNDA0IC92YXIvbG9nL3N5c2xvZw==';
+            // 解码内容: KEYWORD: OMEGA_404 -> grep OMEGA_404 /var/log/syslog
+
+            root.innerHTML = [
+              '<div class="w-full h-full flex flex-col md:flex-row">',
+              '  <div class="w-full md:w-72 shrink-0 p-4 border-b md:border-b-0 md:border-r border-sky-400/20 bg-slate-950/60 space-y-3 overflow-y-auto max-h-[38%] md:max-h-full">',
+              '    <div class="font-orbitron text-xs font-bold text-emerald-300 tracking-wider">MISSION BRIEFING</div>',
+              '    <div id="arg-steps" class="space-y-2 text-xs font-mono-code"></div>',
+              '    <div class="pt-2 border-t border-slate-800 space-y-1.5">',
+              '      <div class="text-[11px] text-slate-400">卡关了？点击一键填入下一步线索命令：</div>',
+              '      <button id="arg-hint-btn" class="btn-neon w-full py-2 rounded-xl text-xs font-mono-code bg-sky-500/20 border border-sky-400/45 text-sky-200">💡 填入当前步骤命令</button>',
+              '    </div>',
+              '  </div>',
+              '  <div class="flex-1 min-h-0 flex flex-col bg-slate-950/75">',
+              '    <div id="arg-out" class="selectable flex-1 overflow-y-auto p-4 font-mono-code text-xs leading-relaxed space-y-1.5 text-slate-200">',
+              '      <div class="text-emerald-400 font-bold">=== OVOV CLASSIFIED ARG TERMINAL v2.6 ===</div>',
+              '      <div class="text-slate-300">任务目标：在当前目录中寻找隐藏的机密文件，一步步解码并解锁最终口令。</div>',
+              '      <div class="text-sky-300">第一步提示：试试输入 <span class="text-amber-300">ls -la</span> 查看隐藏文件。</div>',
+              '    </div>',
+              '    <form id="arg-form" class="flex items-center gap-2 px-4 py-3 bg-slate-950 border-t border-emerald-400/25">',
+              '      <span class="font-mono-code text-xs text-emerald-400 font-bold shrink-0">agent@ovov:~$</span>',
+              '      <input id="arg-in" type="text" autocomplete="off" spellcheck="false" placeholder="输入命令 (ls -la / cat / base64 -d / grep / unlock)..." class="w-full bg-transparent outline-none font-mono-code text-xs text-white placeholder-slate-500" />',
+              '    </form>',
+              '  </div>',
+              '</div>'
+            ].join('');
+
+            var out = document.getElementById('arg-out');
+            var inp = document.getElementById('arg-in');
+            var STEP_HINTS = [
+              'ls -la',
+              'cat .classified',
+              'base64 -d ' + B64_CLUE,
+              'grep OMEGA_404 /var/log/syslog',
+              'unlock STARDUST-2026'
+            ];
+            var STEP_LABELS = [
+              '1. 发现隐藏文件 (ls -la)',
+              '2. 读取并解码 .classified',
+              '3. 检索系统日志关键字',
+              '4. 输入最终口令 unlock'
+            ];
+
+            function renderSteps() {
+              document.getElementById('arg-steps').innerHTML = STEP_LABELS.map(function (lbl, idx) {
+                var s = idx + 1;
+                var done = step > s;
+                var cur = step === s;
+                return '<div class="px-2.5 py-2 rounded-xl border ' + (done ? 'bg-emerald-500/15 border-emerald-400/45 text-emerald-300' : (cur ? 'bg-sky-500/15 border-sky-400/55 text-sky-100' : 'bg-slate-900/60 border-slate-800 text-slate-500')) + '">' + (done ? '✅ ' : (cur ? '▶ ' : '○ ')) + lbl + '</div>';
+              }).join('');
+            }
+            renderSteps();
+
+            function logArg(txt, cls) {
+              var d = document.createElement('div');
+              d.className = (cls || 'text-slate-200') + ' whitespace-pre-wrap break-all';
+              d.textContent = txt;
+              out.appendChild(d);
+              out.scrollTop = out.scrollHeight;
+            }
+
+            var hintIdx = 0;
+            document.getElementById('arg-hint-btn').addEventListener('click', function () {
+              inp.value = STEP_HINTS[Math.min(hintIdx, STEP_HINTS.length - 1)];
+              inp.focus();
+            });
+
+            document.getElementById('arg-form').addEventListener('submit', function (e) {
+              e.preventDefault();
+              var cmd = inp.value.trim();
+              inp.value = '';
+              if (!cmd) return;
+              logArg('agent@ovov:~$ ' + cmd, 'text-white font-semibold');
+
+              if (cmd === 'clear') { out.innerHTML = ''; return; }
+              if (cmd === 'help') {
+                logArg('可用命令: ls -la | cat .classified | base64 -d <密文> | grep OMEGA_404 /var/log/syslog | unlock <口令>', 'text-sky-300');
+                return;
+              }
+              if (cmd === 'ls' || cmd === 'ls -l') {
+                logArg('README.txt  (提示: 隐藏文件需要加上 -a 参数，试试 ls -la)', 'text-amber-300');
+                return;
+              }
+              if (cmd.indexOf('ls') === 0 && cmd.indexOf('a') !== -1) {
+                logArg('drwxr-xr-x  .  ..\n-rw-r--r--  README.txt\n-rw-------  .classified   <-- 发现隐藏加密文件！', 'text-emerald-300');
+                if (step < 2) { step = 2; hintIdx = 1; renderSteps(); }
+                return;
+              }
+              if (cmd === 'cat .classified') {
+                logArg('[BASE64 CIPHER]\n' + B64_CLUE + '\n提示：使用 base64 -d <上面的密文> 进行解码！', 'text-amber-300');
+                hintIdx = 2;
+                return;
+              }
+              if (cmd.indexOf('base64') === 0 && cmd.indexOf('-d') !== -1) {
+                var b64 = cmd.split(/\s+/).pop();
+                try {
+                  var dec = atob(b64);
+                  logArg('解码成功 => ' + dec, 'text-emerald-300 font-bold');
+                  if (step < 3) { step = 3; hintIdx = 3; renderSteps(); }
+                } catch (err) {
+                  logArg('base64: 无效密文，请复制 .classified 中的整段字符串', 'text-rose-400');
+                }
+                return;
+              }
+              if (cmd.indexOf('grep') === 0 && cmd.indexOf('OMEGA_404') !== -1) {
+                logArg('Dec 15 13:34:08 ovov-core vault[404]: [OMEGA_404] FINAL_PASSCODE="STARDUST-2026"\n提示：输入 unlock STARDUST-2026 完成解谜！', 'text-cyan-300 font-bold');
+                if (step < 4) { step = 4; hintIdx = 4; renderSteps(); }
+                return;
+              }
+              if (cmd.toUpperCase() === 'UNLOCK STARDUST-2026') {
+                step = 5; renderSteps();
+                unlockAchievement('arg_master');
+                var cert = [
+                  '╔══════════════════════════════════════════════════╗',
+                  '║  🎉 ACCESS GRANTED · OVOV GEEK CERTIFICATE 🎉   ║',
+                  '║  Agent   : Verified Space Hacker                ║',
+                  '║  Code    : STARDUST-2026                        ║',
+                  '║  Contact : https://github.com/ovovco            ║',
+                  '║  Status  : 已解锁「ARG 黑客解谜大师」永久徽章！ ║',
+                  '╚══════════════════════════════════════════════════╝'
+                ].join('\n');
+                logArg(cert, 'text-amber-300 font-bold');
+                return;
+              }
+              logArg('bash: 未识别或线索不匹配。输入 help 或点击左侧「💡 填入当前步骤命令」。', 'text-rose-400');
+            });
+
+            return function () {};
+          }
+        }
+      ];
+
+      // =========================================================
+      // 3. 侧边栏渲染、Hash 路由与安全切换调度
+      // =========================================================
+      var stage = document.getElementById('lab-stage');
+      var desktopSidebar = document.getElementById('desktop-sidebar');
+      var mobileTabs = document.getElementById('mobile-tabs');
+      var activeCleanup = null;
+      var currentModId = null;
+
+      function buildNavigation() {
+        var cats = {};
+        MODULES.forEach(function (m) {
+          if (!cats[m.cat]) cats[m.cat] = [];
+          cats[m.cat].push(m);
+        });
+
+        desktopSidebar.innerHTML = '';
+        Object.keys(cats).forEach(function (cat) {
+          var sec = document.createElement('div');
+          sec.innerHTML = '<div class="font-mono-code text-[10px] tracking-wider text-sky-300/75 px-2 mb-1.5">' + cat + '</div>';
+          var list = document.createElement('div');
+          list.className = 'space-y-1';
+          cats[cat].forEach(function (m) {
+            var btn = document.createElement('button');
+            btn.dataset.mod = m.id;
+            btn.className = 'nav-item w-full text-left px-2.5 py-2 rounded-xl border border-transparent flex items-center gap-2.5 text-xs text-slate-200';
+            btn.innerHTML = '<span class="text-base shrink-0">' + m.icon + '</span><span class="font-mono-code text-[10px] text-sky-400/80">' + m.num + '</span><span class="font-medium truncate">' + m.title + '</span>';
+            btn.addEventListener('click', function () { mountModule(m.id); });
+            list.appendChild(btn);
+          });
+          sec.appendChild(list);
+          desktopSidebar.appendChild(sec);
+        });
+
+        mobileTabs.innerHTML = '';
+        MODULES.forEach(function (m) {
+          var chip = document.createElement('button');
+          chip.dataset.mod = m.id;
+          chip.className = 'nav-item glass-soft px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-slate-200 inline-flex items-center gap-1.5 shrink-0';
+          chip.innerHTML = '<span>' + m.icon + '</span><span>' + m.num + ' ' + m.title + '</span>';
+          chip.addEventListener('click', function () { mountModule(m.id); });
+          mobileTabs.appendChild(chip);
+        });
+      }
+
+      function mountModule(idOrNum) {
+        var mod = MODULES.find(function (m) {
+          return m.id === idOrNum || m.num === String(idOrNum).padStart(2, '0') || String(parseInt(m.num, 10)) === String(idOrNum);
+        }) || MODULES[0];
+
+        if (activeCleanup) {
+          try { activeCleanup(); } catch (e) {}
+          activeCleanup = null;
+        }
+        currentModId = mod.id;
+        stage.innerHTML = '';
+
+        document.getElementById('header-active-sub').textContent = mod.num + ' · ' + mod.title + ' — ' + mod.subtitle;
+        document.querySelectorAll('[data-mod]').forEach(function (el) {
+          el.classList.toggle('active', el.dataset.mod === mod.id);
+        });
+
+        // 更新 URL Hash 便于直接分享某个玩法
+        if (window.location.hash !== '#' + mod.id) {
+          history.replaceState(null, '', '#' + mod.id);
+        }
+
+        // 记录探索进度成就
+        visitedSet[mod.id] = true;
+        if (Object.keys(visitedSet).length >= 3) {
+          unlockAchievement('explorer');
+        }
+
+        activeCleanup = mod.mount(stage);
+      }
+
+      document.getElementById('btn-open-ach').addEventListener('click', function () {
+        mountModule('achievements');
+      });
+
+      window.addEventListener('hashchange', function () {
+        var h = window.location.hash.replace('#', '');
+        if (h && h !== currentModId) mountModule(h);
+      });
+
+      buildNavigation();
+      updateAchBadgeCount();
+
+      var initialHash = window.location.hash.replace('#', '');
+      mountModule(initialHash || 'repos');
+    })();
+  </script>
+</body>
+</html>
