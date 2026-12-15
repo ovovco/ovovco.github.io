@@ -426,7 +426,7 @@
     </div>
 
     <p class="collapsible-ui text-[10px] sm:text-[11px] text-sky-100/60 tracking-wide text-center hidden sm:block">
-      拖拽旋转 · 滚轮/双指缩放 · WASD / 方向键 + Q/E 移动 · 双击爆发 · 按 ~ 键打开终端试试 rm -rf * 或 solar focus
+      拖拽旋转 · 滚轮/双指缩放 · WASD / 方向键 + Q/E 移动 · 双击爆发 · 按 ~ 键打开终端试试 tiangong focus / blackhole focus / rm -rf *
     </p>
   </footer>
 
@@ -460,7 +460,7 @@
 
     <div id="cli-output" class="font-mono-code text-xs leading-relaxed p-3.5 h-60 overflow-y-auto no-scrollbar space-y-1.5 text-slate-200 bg-slate-950/60">
       <div class="text-emerald-400 font-semibold">Welcome to OvovOS 2026.12 LTS (GNU/Linux 6.8.0-ovov x86_64 · WebGL)</div>
-      <div class="text-slate-300">已挂载内存虚拟文件系统 (VFS)，内置 70+ Linux 命令与管道支持。输入 <span class="text-sky-300">help</span> 查看命令手册，输入 <span class="text-amber-300">solar focus</span> 近距观赏太阳与地球，或试试 <span class="text-rose-400">rm -rf *</span>！</div>
+      <div class="text-slate-300">已挂载内存虚拟文件系统 (VFS)，内置 70+ Linux 命令与管道支持。输入 <span class="text-sky-300">help</span> 查看命令手册，输入 <span class="text-amber-300">tiangong focus</span> / <span class="text-purple-300">blackhole focus</span> / <span class="text-amber-300">solar focus</span> 巡游深空天体，或试试 <span class="text-rose-400">rm -rf *</span>！</div>
     </div>
 
     <form id="cli-form" class="flex items-center gap-2 px-4 py-2.5 bg-slate-950/90 border-t border-emerald-400/20">
@@ -533,7 +533,7 @@
         gravityMode: false,
         solarOrbitSpeed: 0.14,
         solarPaused: false,
-        solarFocused: false,
+        cameraFocus: 'none', // 'none' | 'solar' | 'blackhole' | 'tiangong'
         collapsePhase: 0, // 0 正常, 1 警报, 2 崩塌坠落, 3 逆转还原
         isCollapsing: false,
         discoUntil: 0,
@@ -547,7 +547,9 @@
         setTheme: function () {},
         boom: function () {},
         reset: function () {},
-        focusSolar: function () {}
+        focusSolar: function () {},
+        focusBlackHole: function () {},
+        focusTiangong: function () {}
       };
 
       // =========================================================
@@ -1126,8 +1128,10 @@
           { label: 'ping 404', cmd: 'ping 404', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' }
         ],
         three: [
+          { label: 'tiangong focus 🛰️', cmd: 'tiangong focus', cls: 'bg-sky-500/20 border-sky-400/50 text-sky-200 font-semibold' },
+          { label: 'blackhole focus 🕳️', cmd: 'blackhole focus', cls: 'bg-orange-500/20 border-orange-400/50 text-orange-200 font-semibold' },
           { label: 'solar focus 🔭', cmd: 'solar focus', cls: 'bg-amber-500/20 border-amber-400/50 text-amber-200 font-semibold' },
-          { label: 'solar reset', cmd: 'solar reset', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-300' },
+          { label: 'solar reset', cmd: 'solar reset', cls: 'bg-slate-800/70 border-slate-600/50 text-slate-200' },
           { label: 'solar fast', cmd: 'solar fast', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' },
           { label: 'morph globe', cmd: 'morph globe', cls: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-300' },
           { label: 'morph text', cmd: 'morph text', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-300' },
@@ -1309,11 +1313,11 @@
                 '[网络排错]  netinfo myip latency ip ifconfig ss netstat ping traceroute',
                 '             dig nslookup whois curl wget tcpdump ssh scp git docker',
                 '[3D 控制台]  solar [focus|reset|fast|slow|pause|resume]',
+                '             tiangong / css [focus|reset] · blackhole / bh [focus|reset]',
                 '             morph [ring|globe|infinity|text] · theme [aurora|matrix|cyber]',
                 '             field [repel|attract] · boom · gravity · reset',
-                '[趣味彩蛋]  neofetch · hack · sl · disco · barrel · cowsay · coffee · sudo',
-                '[高危整蛊]  rm -rf * · dd if=/dev/zero of=/dev/sda · :(){ :|:& };:',
-                '=========================================================='
+                '[趣味彩蛋]  neofetch hack sl disco barrel cowsay coffee sudo rm -rf *',
+                '提示：支持 | 管道（如 ps aux | grep nginx）、; / && 串行、Tab 补全与 Ctrl+C/L'
               ].join('\n'),
               cls: 'text-sky-200'
             };
@@ -1323,7 +1327,6 @@
             return { text: '', suppress: true };
 
           case 'exit':
-          case 'logout':
             closeCLI();
             return { text: '', suppress: true };
 
@@ -1332,8 +1335,8 @@
 
           case 'cd': {
             var dest = resolvePath(posArgs[0] || '~');
-            if (!vfs[dest]) return { text: 'cd: no such file or directory: ' + (posArgs[0] || ''), cls: 'text-rose-400' };
-            if (vfs[dest].type !== 'dir') return { text: 'cd: not a directory: ' + posArgs[0], cls: 'text-rose-400' };
+            if (!vfs[dest]) return { text: 'bash: cd: ' + (posArgs[0] || '') + ': No such file or directory', cls: 'text-rose-400' };
+            if (vfs[dest].type !== 'dir') return { text: 'bash: cd: ' + (posArgs[0] || '') + ': Not a directory', cls: 'text-rose-400' };
             cwd = dest;
             updatePrompt();
             return { text: '' };
@@ -1773,17 +1776,17 @@
           case 'vim':
           case 'nano': return { text: '提示：要退出 Vim 请按 :q! （别慌，这里不会把你困住 😄）', cls: 'text-amber-300' };
 
-          // 3D 场景与太阳系控制
+          // 3D 场景与太阳系 / 黑洞 / 中国空间站控制
           case 'solar':
           case 'sun': {
             var a = (posArgs[0] || '').toLowerCase();
             if (a === 'focus') {
-              appState.solarFocused = true;
+              appState.cameraFocus = 'solar';
               engineHooks.focusSolar();
-              return { text: '🔭 镜头已推进至太阳-地球-月球写实天体系统！（输入 solar reset 返回主页视角）', cls: 'text-amber-300 font-semibold' };
+              return { text: '🔭 镜头已推进至太阳-地球-月球-中国空间站天体系统！（输入 solar reset 返回主页视角）', cls: 'text-amber-300 font-semibold' };
             }
             if (a === 'reset') {
-              appState.solarFocused = false;
+              appState.cameraFocus = 'none';
               engineHooks.reset();
               return { text: '🎯 镜头已恢复主页全景视角。', cls: 'text-sky-300' };
             }
@@ -1792,6 +1795,33 @@
             if (a === 'pause') { appState.solarPaused = true; return { text: '⏸️ 地球公转已暂停', cls: 'text-amber-300' }; }
             if (a === 'resume' || a === 'normal') { appState.solarPaused = false; appState.solarOrbitSpeed = 0.14; return { text: '▶️ 地球公转已恢复默认速度 (0.14 rad/s)', cls: 'text-emerald-300' }; }
             return { text: '☀️ Solar System: Earth orbiting Sun at ' + (appState.solarPaused ? '0.00 (paused)' : appState.solarOrbitSpeed.toFixed(2)) + ' rad/s\n用法: solar focus | reset | fast | slow | pause | resume', cls: 'text-amber-300' };
+          }
+
+          case 'blackhole':
+          case 'bh': {
+            var bhArg = (posArgs[0] || 'focus').toLowerCase();
+            if (bhArg === 'reset') {
+              appState.cameraFocus = 'none';
+              engineHooks.reset();
+              return { text: '🎯 已脱离黑洞引力井，返回主页全景视角。', cls: 'text-sky-300' };
+            }
+            appState.cameraFocus = 'blackhole';
+            engineHooks.focusBlackHole();
+            return { text: '🕳️ 镜头已飞抵深空巨型黑洞「Gargantua」视界边缘！（支持拖拽环视，输入 reset 返回）', cls: 'text-orange-300 font-semibold' };
+          }
+
+          case 'tiangong':
+          case 'css':
+          case 'station': {
+            var tgArg = (posArgs[0] || 'focus').toLowerCase();
+            if (tgArg === 'reset') {
+              appState.cameraFocus = 'none';
+              engineHooks.reset();
+              return { text: '🎯 已解除中国空间站轨道追踪，返回主页视角。', cls: 'text-sky-300' };
+            }
+            appState.cameraFocus = 'tiangong';
+            engineHooks.focusTiangong();
+            return { text: '🛰️ 镜头已锁定并实时追踪中国空间站「天宫」（T字三舱构型 + 神舟/天舟飞船，41.5° 倾角近地轨道）！输入 reset 返回。', cls: 'text-sky-300 font-semibold' };
           }
 
           case 'morph': {
@@ -2013,8 +2043,9 @@
         'touch', 'mkdir', 'cp', 'mv', 'rm', 'rmdir', 'echo', 'date', 'cal', 'uptime', 'uname', 'whoami', 'id',
         'hostname', 'ps', 'top', 'htop', 'free', 'df', 'du', 'lscpu', 'lsblk', 'dmesg', 'systemctl', 'env',
         'netinfo', 'myip', 'latency', 'ip', 'ifconfig', 'ss', 'netstat', 'ping', 'traceroute', 'dig', 'curl',
-        'wget', 'tcpdump', 'git', 'docker', 'kubectl', 'solar', 'sun', 'morph', 'theme', 'field', 'boom',
-        'reset', 'gravity', 'neofetch', 'hack', 'sl', 'disco', 'barrel', 'cowsay', 'coffee', 'sudo', 'clear', 'exit'
+        'wget', 'tcpdump', 'git', 'docker', 'kubectl', 'solar', 'sun', 'blackhole', 'bh', 'tiangong', 'css',
+        'station', 'morph', 'theme', 'field', 'boom', 'reset', 'gravity', 'neofetch', 'hack', 'sl', 'disco',
+        'barrel', 'cowsay', 'coffee', 'sudo', 'clear', 'exit'
       ];
 
       cliInput.addEventListener('keydown', function (e) {
@@ -2218,19 +2249,39 @@
 
           // 7.2 远处“地球绕太阳缓慢公转”电影级写实 3D 天体系统 (fog: false 始终清晰锐利)
           var solarSystem = new THREE.Group();
+          var blackHoleSystem = null;
+          var distantGalaxy = null;
           function layoutSolarSystem() {
             if (window.innerWidth <= 768) {
               solarSystem.position.set(1.8, 7.6, -22);
               solarSystem.scale.setScalar(0.92);
+              if (blackHoleSystem) {
+                blackHoleSystem.position.set(-4.2, -5.8, -26);
+                blackHoleSystem.scale.setScalar(0.76);
+              }
+              if (distantGalaxy) {
+                distantGalaxy.position.set(-5.5, 11.5, -42);
+              }
             } else {
               solarSystem.position.set(10.2, 5.4, -20);
               solarSystem.scale.setScalar(1.08);
+              if (blackHoleSystem) {
+                blackHoleSystem.position.set(-13.8, -3.4, -25);
+                blackHoleSystem.scale.setScalar(1.0);
+              }
+              if (distantGalaxy) {
+                distantGalaxy.position.set(-10.5, 10.6, -40);
+              }
             }
           }
           layoutSolarSystem();
           solarSystem.rotation.x = 0.28;
           solarSystem.rotation.z = -0.12;
           scene.add(solarSystem);
+
+          // 太阳中心真实点光源（用于照亮中国空间站金属舱体与金色太阳翼）
+          var sunPointLight = new THREE.PointLight(0xfff1d0, 2.4, 70);
+          solarSystem.add(sunPointLight);
 
           scene.add(new THREE.AmbientLight(0x93c5fd, 0.45));
 
@@ -2795,6 +2846,397 @@
           moonMesh.position.set(1.92, 0.14, 0);
           moonPivot.add(moonMesh);
 
+          // 3) 中国空间站「天宫」(Tiangong - T 字三舱构型 + 神舟/天舟飞船 + 柔性金色太阳翼)
+          var tiangongOrbitPlane = new THREE.Group();
+          tiangongOrbitPlane.rotation.z = THREE.MathUtils.degToRad(41.5);
+          tiangongOrbitPlane.rotation.x = THREE.MathUtils.degToRad(14);
+          earthPivot.add(tiangongOrbitPlane);
+
+          var TIANGONG_ORBIT_R = 1.48;
+          var tgOrbitPts = [];
+          for (var tgi = 0; tgi <= 72; tgi++) {
+            var tga = (tgi / 72) * Math.PI * 2;
+            tgOrbitPts.push(new THREE.Vector3(Math.cos(tga) * TIANGONG_ORBIT_R, 0, Math.sin(tga) * TIANGONG_ORBIT_R));
+          }
+          tiangongOrbitPlane.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(tgOrbitPts),
+            new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, fog: false })
+          ));
+
+          function makeSolarWingTexture() {
+            var c = document.createElement('canvas');
+            c.width = 256; c.height = 128;
+            var ctx = c.getContext('2d');
+            var g = ctx.createLinearGradient(0, 0, 256, 128);
+            g.addColorStop(0, '#7c4a03');
+            g.addColorStop(0.5, '#d98a16');
+            g.addColorStop(1, '#5c3405');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 256, 128);
+            ctx.strokeStyle = 'rgba(255, 232, 160, 0.62)';
+            ctx.lineWidth = 2;
+            for (var x = 0; x <= 256; x += 16) {
+              ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 128); ctx.stroke();
+            }
+            for (var y = 0; y <= 128; y += 32) {
+              ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+            }
+            ctx.strokeStyle = 'rgba(255, 248, 220, 0.9)';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(2, 2, 252, 124);
+            return new THREE.CanvasTexture(c);
+          }
+
+          var tiangongAnchor = new THREE.Group();
+          tiangongOrbitPlane.add(tiangongAnchor);
+
+          var tiangongModel = new THREE.Group();
+          tiangongModel.scale.setScalar(0.32);
+          tiangongAnchor.add(tiangongModel);
+
+          var tgHullWhite = new THREE.MeshStandardMaterial({
+            color: 0xeaf2ff, metalness: 0.42, roughness: 0.34, emissive: 0x1e3557, emissiveIntensity: 0.32, fog: false
+          });
+          var tgHullDark = new THREE.MeshStandardMaterial({
+            color: 0x334155, metalness: 0.65, roughness: 0.4, emissive: 0x0f172a, emissiveIntensity: 0.25, fog: false
+          });
+          var tgAccentGold = new THREE.MeshStandardMaterial({
+            color: 0xf59e0b, metalness: 0.72, roughness: 0.28, emissive: 0x78350f, emissiveIntensity: 0.38, fog: false
+          });
+          var tgSolarMat = new THREE.MeshStandardMaterial({
+            map: makeSolarWingTexture(), metalness: 0.58, roughness: 0.24, emissive: 0x6b4108, emissiveIntensity: 0.5, side: THREE.DoubleSide, fog: false
+          });
+
+          // 天和核心舱 (沿 Z 轴主体)
+          var tianheMain = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.05, 18), tgHullWhite);
+          tianheMain.rotation.x = Math.PI / 2;
+          tianheMain.position.z = -0.35;
+          tiangongModel.add(tianheMain);
+
+          var tianheSmall = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.15, 0.36, 16), tgHullWhite);
+          tianheSmall.rotation.x = Math.PI / 2;
+          tianheSmall.position.z = 0.32;
+          tiangongModel.add(tianheSmall);
+
+          // 节点舱 (Node Hub)
+          var nodeHub = new THREE.Mesh(new THREE.SphereGeometry(0.165, 16, 16), tgHullWhite);
+          nodeHub.position.z = 0.55;
+          tiangongModel.add(nodeHub);
+
+          // 问天实验舱 (-X 翼) & 梦天实验舱 (+X 翼)，组成标志性 T 字构型
+          var wentian = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.96, 16), tgHullWhite);
+          wentian.rotation.z = Math.PI / 2;
+          wentian.position.set(-0.62, 0, 0.55);
+          tiangongModel.add(wentian);
+
+          var mengtian = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.96, 16), tgHullWhite);
+          mengtian.rotation.z = Math.PI / 2;
+          mengtian.position.set(0.62, 0, 0.55);
+          tiangongModel.add(mengtian);
+
+          // 金属环与舱段涂装细节
+          [-0.55, 0.05].forEach(function (zPos) {
+            var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.168, 0.168, 0.05, 16), tgAccentGold);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.z = zPos;
+            tiangongModel.add(ring);
+          });
+
+          // 神舟载人飞船 (停泊于节点舱径向对接口)
+          var shenzhou = new THREE.Group();
+          shenzhou.position.set(0, -0.36, 0.55);
+          var szOrb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), tgHullWhite);
+          szOrb.position.y = 0.08;
+          var szRet = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.18, 12), tgHullDark);
+          szRet.position.y = -0.06;
+          var szWing = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.14), tgSolarMat);
+          szWing.position.y = -0.1;
+          shenzhou.add(szOrb, szRet, szWing);
+          tiangongModel.add(shenzhou);
+
+          // 天舟货运飞船 (对接于天和尾部)
+          var tianzhou = new THREE.Group();
+          tianzhou.position.z = -1.12;
+          var tzCargo = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.45, 14), tgHullWhite);
+          tzCargo.rotation.x = Math.PI / 2;
+          var tzProp = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.16, 14), tgHullDark);
+          tzProp.rotation.x = Math.PI / 2;
+          tzProp.position.z = -0.28;
+          var tzWing = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.15), tgSolarMat);
+          tzWing.rotation.x = Math.PI / 2;
+          tzWing.position.z = -0.22;
+          tianzhou.add(tzCargo, tzProp, tzWing);
+          tiangongModel.add(tianzhou);
+
+          // 巨型双翼柔性金色太阳帆板 (安装于问天/梦天实验舱末端 + 天和尾部)
+          var tgSolarWingsGroup = [];
+          function addSolarWingPair(xPos, zPos, span, chord) {
+            var pivot = new THREE.Group();
+            pivot.position.set(xPos, 0, zPos);
+            var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, span * 2.15, 8), tgHullDark);
+            pivot.add(mast);
+            var wTop = new THREE.Mesh(new THREE.PlaneGeometry(chord, span), tgSolarMat);
+            wTop.position.y = span * 0.56;
+            var wBot = new THREE.Mesh(new THREE.PlaneGeometry(chord, span), tgSolarMat);
+            wBot.position.y = -span * 0.56;
+            pivot.add(wTop, wBot);
+            tiangongModel.add(pivot);
+            tgSolarWingsGroup.push(pivot);
+          }
+          addSolarWingPair(-1.14, 0.55, 1.05, 0.34);
+          addSolarWingPair(1.14, 0.55, 1.05, 0.34);
+          addSolarWingPair(0, -0.68, 0.62, 0.22);
+
+          // 机械臂 (Robotic Arm) 细节
+          var armSeg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.52, 8), tgAccentGold);
+          armSeg.position.set(0.24, 0.16, 0.15);
+          armSeg.rotation.set(0.4, 0.2, -0.6);
+          tiangongModel.add(armSeg);
+
+          // 空间站航行频闪指示灯 (红/绿/青)
+          var tgBeaconMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, fog: false });
+          var tgBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), tgBeaconMat);
+          tgBeacon.position.set(0, 0.24, 0.55);
+          var tgStrobeL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf43f5e, fog: false }));
+          tgStrobeL.position.set(-1.14, 0, 0.55);
+          var tgStrobeR = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0x34d399, fog: false }));
+          tgStrobeR.position.set(1.14, 0, 0.55);
+          tiangongModel.add(tgBeacon, tgStrobeL, tgStrobeR);
+
+          var tiangongAngle = 1.25;
+
+          // 4) 远处电影级星际穿越黑洞 (Gargantua Black Hole: 事件视界 + 光子环 + GLSL 吸积盘 + 引力透镜 + 极地喷流)
+          blackHoleSystem = new THREE.Group();
+          scene.add(blackHoleSystem);
+
+          var bhTiltedGroup = new THREE.Group();
+          bhTiltedGroup.rotation.x = 0.26;
+          bhTiltedGroup.rotation.z = -0.32;
+          blackHoleSystem.add(bhTiltedGroup);
+
+          var bhUniforms = { uTime: { value: 0 } };
+
+          // 4a. 事件视界纯黑内核 + 锐利光子环 (Photon Ring)
+          var bhHorizonMat = new THREE.ShaderMaterial({
+            uniforms: bhUniforms,
+            fog: false,
+            vertexShader: [
+              'varying vec3 vWorldNormal;',
+              'varying vec3 vWorldPos;',
+              'void main() {',
+              '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+              '  vWorldPos = wp.xyz;',
+              '  vWorldNormal = normalize(mat3(modelMatrix) * normal);',
+              '  gl_Position = projectionMatrix * viewMatrix * wp;',
+              '}'
+            ].join('\n'),
+            fragmentShader: [
+              'uniform float uTime;',
+              'varying vec3 vWorldNormal;',
+              'varying vec3 vWorldPos;',
+              'void main() {',
+              '  vec3 N = normalize(vWorldNormal);',
+              '  vec3 V = normalize(cameraPosition - vWorldPos);',
+              '  float ndotv = clamp(dot(N, V), 0.0, 1.0);',
+              '  float photonRing = pow(1.0 - ndotv, 6.5) * 1.45;',
+              '  float shimmer = 0.9 + 0.1 * sin(uTime * 3.5 + N.x * 10.0);',
+              '  vec3 ringCol = mix(vec3(1.0, 0.42, 0.08), vec3(1.0, 0.92, 0.72), pow(1.0 - ndotv, 10.0));',
+              '  vec3 col = ringCol * photonRing * shimmer;',
+              '  gl_FragColor = vec4(col, 1.0);',
+              '}'
+            ].join('\n')
+          });
+          var bhCoreMesh = new THREE.Mesh(new THREE.SphereGeometry(1.58, 48, 48), bhHorizonMat);
+          bhTiltedGroup.add(bhCoreMesh);
+
+          // 4b. GLSL 漩涡主吸积盘 (无缝极坐标扭曲 fBM + 相对论多普勒增亮)
+          var bhDiskMat = new THREE.ShaderMaterial({
+            uniforms: bhUniforms,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            blending: THREE.AdditiveBlending,
+            fog: false,
+            vertexShader: [
+              'varying vec2 vUv;',
+              'void main() {',
+              '  vUv = uv;',
+              '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+              '}'
+            ].join('\n'),
+            fragmentShader: [
+              'uniform float uTime;',
+              'varying vec2 vUv;',
+              'float hash21(vec2 p) {',
+              '  p = fract(p * vec2(123.34, 456.21));',
+              '  p += dot(p, p + 45.32);',
+              '  return fract(p.x * p.y);',
+              '}',
+              'float noise21(vec2 p) {',
+              '  vec2 i = floor(p);',
+              '  vec2 f = fract(p);',
+              '  f = f * f * (3.0 - 2.0 * f);',
+              '  float a = hash21(i);',
+              '  float b = hash21(i + vec2(1.0, 0.0));',
+              '  float c = hash21(i + vec2(0.0, 1.0));',
+              '  float d = hash21(i + vec2(1.0, 1.0));',
+              '  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);',
+              '}',
+              'float fbm21(vec2 p) {',
+              '  float v = 0.0, a = 0.5;',
+              '  for (int i = 0; i < 4; i++) {',
+              '    v += a * noise21(p);',
+              '    p = p * 2.05 + vec2(1.7, 9.2);',
+              '    a *= 0.5;',
+              '  }',
+              '  return v;',
+              '}',
+              'void main() {',
+              '  vec2 p = (vUv - 0.5) * 2.0;',
+              '  float r = length(p);',
+              '  if (r < 0.22 || r > 1.0) discard;',
+              '  float twist = -uTime * 0.55 + 3.2 / (r + 0.16);',
+              '  float ct = cos(twist), st = sin(twist);',
+              '  vec2 q = mat2(ct, -st, st, ct) * p;',
+              '  float plasma = fbm21(q * 4.2 + vec2(uTime * 0.12, -uTime * 0.08));',
+              '  float rings = 0.58 + 0.42 * sin(r * 46.0 - uTime * 2.6 + plasma * 5.0);',
+              '  float innerMask = smoothstep(0.22, 0.28, r);',
+              '  float outerMask = 1.0 - smoothstep(0.46, 1.0, r);',
+              '  float intensity = innerMask * outerMask * (0.45 + 0.95 * plasma) * rings;',
+              '  float doppler = 0.78 + 0.36 * clamp(-p.x / max(r, 0.01), -1.0, 1.0);',
+              '  float heat = clamp(1.0 - (r - 0.22) * 1.45, 0.0, 1.0);',
+              '  vec3 deepRed = vec3(0.75, 0.16, 0.04);',
+              '  vec3 fieryOrange = vec3(1.0, 0.48, 0.12);',
+              '  vec3 hotGold = vec3(1.0, 0.88, 0.58);',
+              '  vec3 blueWhite = vec3(0.88, 0.95, 1.0);',
+              '  vec3 col = mix(deepRed, fieryOrange, smoothstep(0.0, 0.45, heat));',
+              '  col = mix(col, hotGold, smoothstep(0.38, 0.82, heat));',
+              '  col = mix(col, blueWhite, smoothstep(0.82, 1.0, heat) * clamp(doppler - 0.75, 0.0, 1.0) * 1.6);',
+              '  gl_FragColor = vec4(col * doppler * 1.25, clamp(intensity * 1.25, 0.0, 0.96));',
+              '}'
+            ].join('\n')
+          });
+          var bhDiskMesh = new THREE.Mesh(new THREE.PlaneGeometry(13.6, 13.6), bhDiskMat);
+          bhDiskMesh.rotation.x = Math.PI / 2;
+          bhTiltedGroup.add(bhDiskMesh);
+
+          // 4c. 标志性引力透镜弯曲光环 (Gravitational Lensing Einstein Arch，始终面向相机)
+          var bhLensMat = new THREE.ShaderMaterial({
+            uniforms: bhUniforms,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            fog: false,
+            vertexShader: [
+              'varying vec2 vUv;',
+              'void main() {',
+              '  vUv = uv;',
+              '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+              '}'
+            ].join('\n'),
+            fragmentShader: [
+              'uniform float uTime;',
+              'varying vec2 vUv;',
+              'void main() {',
+              '  vec2 p = (vUv - 0.5) * 2.0;',
+              '  float r = length(p);',
+              '  if (r < 0.28 || r > 1.0) discard;',
+              '  float ringSharp = exp(-pow((r - 0.345) * 24.0, 2.0));',
+              '  float haloBroad = exp(-pow((r - 0.37) * 6.2, 2.0)) * 0.52;',
+              '  float archBias = 0.55 + 0.45 * abs(p.y / max(r, 0.01));',
+              '  float angle = atan(p.y, p.x);',
+              '  float swirl = 0.85 + 0.15 * sin(angle * 6.0 - uTime * 2.2);',
+              '  float alpha = (ringSharp + haloBroad * archBias) * swirl;',
+              '  vec3 col = mix(vec3(1.0, 0.42, 0.1), vec3(1.0, 0.92, 0.72), ringSharp);',
+              '  gl_FragColor = vec4(col * 1.15, clamp(alpha * 0.9, 0.0, 0.92));',
+              '}'
+            ].join('\n')
+          });
+          var bhLensMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 9.6), bhLensMat);
+          blackHoleSystem.add(bhLensMesh);
+
+          // 4d. 微弱双极相对论喷流 (Relativistic Polar Jets) + 吸入等离子星尘
+          var jetMat = new THREE.MeshBasicMaterial({
+            color: 0x818cf8, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false
+          });
+          var jetTop = new THREE.Mesh(new THREE.ConeGeometry(0.65, 6.2, 20, 1, true), jetMat);
+          jetTop.position.y = 4.3;
+          jetTop.rotation.x = Math.PI;
+          var jetBot = new THREE.Mesh(new THREE.ConeGeometry(0.65, 6.2, 20, 1, true), jetMat);
+          jetBot.position.y = -4.3;
+          bhTiltedGroup.add(jetTop, jetBot);
+
+          var BH_EMBER_COUNT = IS_MOBILE ? 100 : 180;
+          var bhEmberPos = new Float32Array(BH_EMBER_COUNT * 3);
+          var bhEmberData = [];
+          for (var ei = 0; ei < BH_EMBER_COUNT; ei++) {
+            var er = 2.0 + Math.random() * 4.5;
+            var ea = Math.random() * Math.PI * 2;
+            var ey = (Math.random() - 0.5) * 0.35;
+            bhEmberData.push({ r: er, a: ea, y: ey, spd: 0.9 / Math.pow(er, 0.85) });
+            bhEmberPos[ei * 3] = Math.cos(ea) * er;
+            bhEmberPos[ei * 3 + 1] = ey;
+            bhEmberPos[ei * 3 + 2] = Math.sin(ea) * er;
+          }
+          var bhEmberGeo = new THREE.BufferGeometry();
+          bhEmberGeo.setAttribute('position', new THREE.BufferAttribute(bhEmberPos, 3));
+          var bhEmbers = new THREE.Points(
+            bhEmberGeo,
+            new THREE.PointsMaterial({ color: 0xfdba74, size: 0.14, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+          );
+          bhTiltedGroup.add(bhEmbers);
+
+          // 5) 远方旋涡星系 (Distant Spiral Galaxy)
+          distantGalaxy = new THREE.Group();
+          distantGalaxy.rotation.set(0.95, 0.25, -0.45);
+          scene.add(distantGalaxy);
+          var GAL_COUNT = IS_MOBILE ? 240 : 480;
+          var galPos = new Float32Array(GAL_COUNT * 3);
+          var galCol = new Float32Array(GAL_COUNT * 3);
+          var cCore = new THREE.Color(0xfff3c4);
+          var cArm = new THREE.Color(0x818cf8);
+          var cOuter = new THREE.Color(0x38bdf8);
+          var tmpCol = new THREE.Color();
+          for (var gi = 0; gi < GAL_COUNT; gi++) {
+            var frac = Math.pow(Math.random(), 1.35);
+            var gr = frac * 5.8;
+            var arm = gi % 3;
+            var gAng = (arm / 3) * Math.PI * 2 + gr * 0.85 + (Math.random() - 0.5) * (0.45 + frac * 0.55);
+            galPos[gi * 3] = Math.cos(gAng) * gr;
+            galPos[gi * 3 + 1] = (Math.random() - 0.5) * (0.35 * (1 - frac * 0.7));
+            galPos[gi * 3 + 2] = Math.sin(gAng) * gr;
+            tmpCol.copy(cCore).lerp(frac < 0.5 ? cArm : cOuter, Math.min(1, frac * 1.2));
+            galCol[gi * 3] = tmpCol.r;
+            galCol[gi * 3 + 1] = tmpCol.g;
+            galCol[gi * 3 + 2] = tmpCol.b;
+          }
+          var galGeo = new THREE.BufferGeometry();
+          galGeo.setAttribute('position', new THREE.BufferAttribute(galPos, 3));
+          galGeo.setAttribute('color', new THREE.BufferAttribute(galCol, 3));
+          distantGalaxy.add(new THREE.Points(
+            galGeo,
+            new THREE.PointsMaterial({ size: 0.22, vertexColors: true, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+          ));
+
+          // 6) 周期性深空流星 (Shooting Stars)
+          var meteors = [];
+          for (var mi2 = 0; mi2 < 3; mi2++) {
+            var mPos = new Float32Array(6);
+            var mGeo = new THREE.BufferGeometry();
+            mGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3));
+            var mMat = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, fog: false });
+            var mLine = new THREE.Line(mGeo, mMat);
+            scene.add(mLine);
+            meteors.push({
+              line: mLine, geo: mGeo, mat: mMat, pos: mPos,
+              head: new THREE.Vector3(), vel: new THREE.Vector3(),
+              life: 0, maxLife: 1, cooldown: 1.5 + mi2 * 2.8
+            });
+          }
+
+          // 应用所有远景天体的桌面/移动端自适应布局
+          layoutSolarSystem();
+
           var earthOrbitAngle = 0.85;
 
           // 7.3 前景 4 种 3D 粒子形态生成 (ring / globe / infinity / text)
@@ -2994,7 +3436,7 @@
           };
           engineHooks.boom = triggerBoom;
           engineHooks.reset = function () {
-            appState.solarFocused = false;
+            appState.cameraFocus = 'none';
             orbit.targetTheta = 0;
             orbit.targetPhi = Math.PI / 2 - 0.04;
             orbit.targetRadius = IS_MOBILE ? 13.5 : 11.4;
@@ -3010,6 +3452,19 @@
             orbit.targetTheta = 0.35;
             orbit.targetPhi = Math.PI / 2 - 0.22;
             orbit.targetRadius = IS_MOBILE ? 16.5 : 13.8;
+          };
+          engineHooks.focusBlackHole = function () {
+            orbit.targetPanX = blackHoleSystem.position.x;
+            orbit.targetPanY = blackHoleSystem.position.y;
+            orbit.targetPanZ = blackHoleSystem.position.z;
+            orbit.targetTheta = -0.32;
+            orbit.targetPhi = Math.PI / 2 - 0.16;
+            orbit.targetRadius = IS_MOBILE ? 13.5 : 10.8;
+          };
+          engineHooks.focusTiangong = function () {
+            orbit.targetTheta = 0.55;
+            orbit.targetPhi = Math.PI / 2 - 0.18;
+            orbit.targetRadius = IS_MOBILE ? 3.2 : 2.35;
           };
 
           // 7.4 自定义交互事件（鼠标/触摸旋转缩放 + 物理力场 + 双击爆发）
@@ -3054,7 +3509,7 @@
 
           dom.addEventListener('wheel', function (e) {
             e.preventDefault();
-            orbit.targetRadius = Math.max(4.8, Math.min(28, orbit.targetRadius + e.deltaY * 0.009));
+            orbit.targetRadius = Math.max(1.6, Math.min(28, orbit.targetRadius + e.deltaY * 0.009));
           }, { passive: false });
 
           dom.addEventListener('dblclick', triggerBoom);
@@ -3090,7 +3545,7 @@
                 e.touches[0].clientX - e.touches[1].clientX,
                 e.touches[0].clientY - e.touches[1].clientY
               );
-              orbit.targetRadius = Math.max(5.5, Math.min(28, orbit.targetRadius - (d - orbit.pinchDist) * 0.03));
+              orbit.targetRadius = Math.max(1.8, Math.min(28, orbit.targetRadius - (d - orbit.pinchDist) * 0.03));
               orbit.pinchDist = d;
             }
           }, { passive: true });
@@ -3121,6 +3576,7 @@
           var fpsFrames = 0;
           var fpsTime = performance.now();
           var hudFpsEl = document.getElementById('hud-fps');
+          var trackPos = new THREE.Vector3();
 
           function animate() {
             requestAnimationFrame(animate);
@@ -3150,8 +3606,14 @@
             }
 
             // 阻尼相机更新
-            if (appState.autoRotate && !orbit.isDragging && !appState.solarFocused) {
+            if (appState.autoRotate && !orbit.isDragging && appState.cameraFocus === 'none') {
               orbit.targetTheta += dt * 0.22;
+            }
+            if (appState.cameraFocus === 'tiangong') {
+              tiangongAnchor.getWorldPosition(trackPos);
+              orbit.targetPanX = trackPos.x;
+              orbit.targetPanY = trackPos.y;
+              orbit.targetPanZ = trackPos.z;
             }
             orbit.theta += (orbit.targetTheta - orbit.theta) * 0.08;
             orbit.phi += (orbit.targetPhi - orbit.phi) * 0.08;
@@ -3291,6 +3753,67 @@
             earthMesh.rotation.y += dt * 0.28;
             earthClouds.rotation.y += dt * 0.38;
             moonPivot.rotation.y += dt * 0.85;
+
+            // 中国空间站「天宫」绕地飞行 + 朝向切线 + 频闪航行灯
+            if (!appState.solarPaused) {
+              tiangongAngle += dt * 0.52;
+            }
+            tiangongAnchor.position.set(
+              Math.cos(tiangongAngle) * TIANGONG_ORBIT_R,
+              0,
+              Math.sin(tiangongAngle) * TIANGONG_ORBIT_R
+            );
+            tiangongAnchor.rotation.y = -tiangongAngle;
+            for (var swi = 0; swi < tgSolarWingsGroup.length; swi++) {
+              tgSolarWingsGroup[swi].rotation.x = Math.sin(elapsed * 0.6 + swi) * 0.28;
+            }
+            tgBeaconMat.color.setHex(Math.sin(elapsed * 6.5) > 0.2 ? 0x7dd3fc : 0x0c4a6e);
+
+            // 星际黑洞吸积盘流动 + 引力透镜面向相机 + 吸入星尘
+            bhUniforms.uTime.value = elapsed;
+            bhLensMesh.lookAt(camera.position);
+            var ebArr = bhEmberGeo.attributes.position.array;
+            for (var ebi = 0; ebi < BH_EMBER_COUNT; ebi++) {
+              var ed = bhEmberData[ebi];
+              ed.a += dt * ed.spd * 0.85;
+              ed.r -= dt * 0.08;
+              if (ed.r < 1.85) ed.r = 6.2 + Math.random() * 0.6;
+              ebArr[ebi * 3] = Math.cos(ed.a) * ed.r;
+              ebArr[ebi * 3 + 1] = ed.y;
+              ebArr[ebi * 3 + 2] = Math.sin(ed.a) * ed.r;
+            }
+            bhEmberGeo.attributes.position.needsUpdate = true;
+
+            // 远方旋涡星系缓慢自转
+            distantGalaxy.rotation.y += dt * 0.035;
+
+            // 周期性深空流星
+            for (var mIdx = 0; mIdx < meteors.length; mIdx++) {
+              var mt = meteors[mIdx];
+              if (mt.life > 0) {
+                mt.life -= dt;
+                mt.head.addScaledVector(mt.vel, dt);
+                var tailLen = 3.2;
+                mt.pos[0] = mt.head.x;
+                mt.pos[1] = mt.head.y;
+                mt.pos[2] = mt.head.z;
+                mt.pos[3] = mt.head.x - mt.vel.x * 0.14 * tailLen;
+                mt.pos[4] = mt.head.y - mt.vel.y * 0.14 * tailLen;
+                mt.pos[5] = mt.head.z - mt.vel.z * 0.14 * tailLen;
+                mt.geo.attributes.position.needsUpdate = true;
+                mt.mat.opacity = Math.sin(Math.max(0, mt.life / mt.maxLife) * Math.PI) * 0.85;
+              } else {
+                mt.mat.opacity = 0;
+                mt.cooldown -= dt;
+                if (mt.cooldown <= 0) {
+                  mt.maxLife = 0.7 + Math.random() * 0.6;
+                  mt.life = mt.maxLife;
+                  mt.cooldown = 3.5 + Math.random() * 5.5;
+                  mt.head.set((Math.random() - 0.5) * 44, 6 + Math.random() * 14, -32 - Math.random() * 16);
+                  mt.vel.set(-14 - Math.random() * 12, -7 - Math.random() * 7, (Math.random() - 0.5) * 4);
+                }
+              }
+            }
 
             // 360° Barrel Roll 翻滚彩蛋
             if (appState.barrelRoll >= 0) {
