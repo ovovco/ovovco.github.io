@@ -2,18 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>404 - 走错路了 | ovovco</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>404 - 跌入无尽黑洞 | @ovovco</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
-
-    :root {
-      --accent-primary: #38bdf8;
-      --accent-secondary: #1497fc;
-      --accent-glow: rgba(56, 189, 248, 0.32);
-      --panel-border: rgba(56, 189, 248, 0.28);
-    }
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
 
     * {
       box-sizing: border-box;
@@ -24,1760 +17,1126 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, #081633 0%, #030712 86%);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #020308;
       color: #e2e8f0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.7s ease;
     }
 
-    #canvas-container {
+    /* 三套黑洞深空环境微光背景 */
+    body.theme-gargantua {
+      background: radial-gradient(circle at 50% 42%, #1d0e08 0%, #090508 46%, #020205 100%);
+    }
+    body.theme-sagittarius {
+      background: radial-gradient(circle at 50% 42%, #081c36 0%, #050b1c 48%, #02040a 100%);
+    }
+    body.theme-singularity {
+      background: radial-gradient(circle at 50% 42%, #240c38 0%, #0d061b 48%, #030208 100%);
+    }
+
+    #fallback-2d, #webgl-container {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 1;
       touch-action: none;
-      cursor: grab;
     }
 
-    #canvas-container:active {
+    #fallback-2d {
+      z-index: 1;
+      transition: opacity 0.65s ease;
+    }
+
+    #webgl-container {
+      z-index: 2;
+      cursor: grab;
+    }
+    #webgl-container:active {
       cursor: grabbing;
+    }
+
+    /* 电影感暗角与跃迁微光层 */
+    .vignette-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, transparent 40%, rgba(2, 3, 8, 0.72) 100%);
+      transition: box-shadow 0.35s ease;
+    }
+    body.warping .vignette-layer {
+      box-shadow: inset 0 0 110px rgba(251, 146, 60, 0.28);
+    }
+    body.theme-sagittarius.warping .vignette-layer {
+      box-shadow: inset 0 0 110px rgba(56, 189, 248, 0.28);
+    }
+    body.theme-singularity.warping .vignette-layer {
+      box-shadow: inset 0 0 110px rgba(192, 132, 252, 0.3);
     }
 
     .font-orbitron { font-family: 'Orbitron', sans-serif; }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
 
-    /* 玻璃拟态面板（与主页一致） */
     .glass {
-      background: rgba(6, 13, 31, 0.66);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--panel-border);
-      box-shadow:
-        0 10px 32px rgba(0, 0, 0, 0.52),
-        inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    }
-
-    /* 3D 追踪设备对话气泡 */
-    #bubbles-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 15;
-      pointer-events: none;
-      overflow: hidden;
-      transition: opacity 0.25s ease;
-    }
-
-    #bubbles-layer.hidden-bubbles {
-      opacity: 0;
-    }
-
-    .speech-bubble {
-      position: absolute;
-      top: 0;
-      left: 0;
-      max-width: 226px;
-      padding: 9px 12px;
-      border-radius: 13px;
-      background: rgba(6, 14, 34, 0.84);
+      background: rgba(8, 12, 24, 0.56);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(56, 189, 248, 0.16);
-      color: #e2e8f0;
-      font-size: 12px;
-      line-height: 1.46;
-      pointer-events: auto;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .safe-top { top: max(12px, env(safe-area-inset-top)); }
+    .safe-bottom { bottom: max(12px, env(safe-area-inset-bottom)); }
+
+    /* 404 霓虹光晕字效 */
+    .title-404 {
+      letter-spacing: 0.14em;
+      text-shadow: 0 0 26px rgba(251, 146, 60, 0.45), 0 0 60px rgba(239, 68, 68, 0.25);
+    }
+    body.theme-sagittarius .title-404 {
+      text-shadow: 0 0 26px rgba(56, 189, 248, 0.5), 0 0 60px rgba(37, 99, 235, 0.28);
+    }
+    body.theme-singularity .title-404 {
+      text-shadow: 0 0 26px rgba(192, 132, 252, 0.5), 0 0 60px rgba(236, 72, 153, 0.28);
+    }
+
+    .escape-btn {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      box-shadow: 0 0 24px rgba(249, 115, 22, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    body.theme-sagittarius .escape-btn {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      box-shadow: 0 0 24px rgba(14, 165, 233, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    body.theme-singularity .escape-btn {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .escape-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      filter: brightness(1.1);
+    }
+    .escape-btn:active {
+      transform: scale(0.98);
+    }
+
+    .ctrl-btn {
+      transition: all 0.2s ease;
       cursor: pointer;
-      transform: translate(-50%, -100%);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-      will-change: transform;
+      white-space: nowrap;
     }
-
-    .speech-bubble:hover {
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.35);
-    }
-
-    .speech-bubble.router-bubble {
-      border-color: rgba(251, 191, 36, 0.55);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(251, 191, 36, 0.16);
-    }
-
-    .speech-bubble.firewall-bubble {
-      border-color: rgba(249, 115, 22, 0.62);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 20px rgba(239, 68, 68, 0.22);
-    }
-
-    .speech-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -6px;
-      left: 50%;
-      transform: translateX(-50%) rotate(45deg);
-      width: 10px;
-      height: 10px;
-      background: rgba(6, 14, 34, 0.92);
-      border-right: 1px solid inherit;
-      border-bottom: 1px solid inherit;
-      border-color: inherit;
-    }
-
-    .speech-bubble.pop {
-      animation: bubblePop 0.28s ease;
-    }
-
-    @keyframes bubblePop {
-      0% { filter: brightness(1.45); }
-      100% { filter: brightness(1); }
-    }
-
-    /* 控制栏按钮 */
-    .dock-btn {
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      cursor: pointer;
-    }
-
-    .dock-btn:hover {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: rgba(56, 189, 248, 0.6);
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
       color: #ffffff;
     }
-
-    .dock-btn.active {
-      background: linear-gradient(135deg, rgba(20, 151, 252, 0.85), rgba(56, 189, 248, 0.78));
-      border-color: rgba(186, 230, 253, 0.85);
-      color: #ffffff;
-      box-shadow: 0 0 16px var(--accent-glow);
+    .ctrl-btn.active {
+      background: rgba(251, 146, 60, 0.26);
+      border-color: rgba(253, 186, 116, 0.72);
+      color: #ffedd5;
+      box-shadow: 0 0 16px rgba(249, 115, 22, 0.38);
+    }
+    body.theme-sagittarius .ctrl-btn.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: rgba(125, 211, 252, 0.72);
+      color: #e0f2fe;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.38);
+    }
+    body.theme-singularity .ctrl-btn.active {
+      background: rgba(192, 132, 252, 0.25);
+      border-color: rgba(233, 213, 255, 0.72);
+      color: #faf5ff;
+      box-shadow: 0 0 16px rgba(192, 132, 252, 0.4);
     }
 
-    .btn-home-primary {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      box-shadow: 0 0 18px rgba(37, 99, 235, 0.45);
-    }
-
-    .btn-home-primary:hover {
-      filter: brightness(1.12);
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.65);
-    }
-
-    .btn-ping-hot {
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.82), rgba(249, 115, 22, 0.86));
-      border-color: rgba(251, 146, 60, 0.65);
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
-    }
-
-    .btn-ping-hot:hover {
-      filter: brightness(1.12);
-      box-shadow: 0 0 20px rgba(249, 115, 22, 0.6);
-    }
-
-    /* 主题色点 */
     .theme-dot {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
-      border: 2px solid rgba(255, 255, 255, 0.25);
     }
-
-    .theme-dot:hover { transform: scale(1.18); }
+    .theme-dot:hover { transform: scale(1.16); }
     .theme-dot.active {
       border-color: #ffffff;
-      transform: scale(1.18);
       box-shadow: 0 0 12px currentColor;
-    }
-
-    /* CLI 终端抽屉 */
-    #cli-drawer {
-      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
-      user-select: text;
-    }
-
-    #cli-drawer.cli-closed {
-      transform: translateY(120%);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    #cli-drawer.cli-open {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
+      transform: scale(1.15);
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @media (max-width: 640px) {
-      .speech-bubble {
-        max-width: 162px;
-        font-size: 11px;
-        padding: 7px 9px;
-      }
-    }
   </style>
-
-  <!-- Three.js r160 ES Module Importmap -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
 </head>
-<body>
+<body class="theme-gargantua">
 
-  <!-- 3D WebGL 渲染画布 -->
-  <div id="canvas-container"></div>
+  <!-- 首帧 2D 无尽黑洞兜底画布（保证任何设备零白屏） -->
+  <canvas id="fallback-2d"></canvas>
+
+  <!-- 3D WebGL 渲染容器 -->
+  <div id="webgl-container"></div>
+
+  <!-- 电影级暗角层 -->
+  <div class="vignette-layer"></div>
 
   <!-- =========================================================
-       顶部 HUD：左上角品牌与 404 主标题 / 右上角 CLI 与返回主页
+       顶部 HUD：左（事件视界状态 + 迷失路径）/ 右（无尽坠落实时遥测）
        ========================================================= -->
-  <header class="fixed top-3 sm:top-5 left-3 right-3 sm:left-5 sm:right-5 z-20 flex items-start justify-between gap-2 pointer-events-none">
-    <!-- 左上角：品牌状态 + 404 走错路了主标题 -->
-    <div class="glass rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 pointer-events-auto flex flex-col gap-1 max-w-[74vw] sm:max-w-md">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="relative flex h-2.5 w-2.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-80"></span>
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+  <header class="fixed safe-top sm:top-5 left-3 right-3 sm:left-6 sm:right-6 z-20 flex items-start justify-between gap-2 pointer-events-none">
+    <!-- 左上角：状态与请求路径 -->
+    <div class="glass rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 pointer-events-auto flex flex-col gap-0.5 max-w-[54vw] sm:max-w-[320px]">
+      <div class="flex items-center gap-2">
+        <span class="relative flex h-2 w-2 shrink-0">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-85"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
         </span>
-        <span class="font-orbitron text-[11px] sm:text-xs font-bold tracking-wider text-sky-100">ovovco // NODE-404</span>
-        <span class="font-mono-code text-[10px] px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-400/35 text-rose-300 truncate max-w-[160px] sm:max-w-[210px]" id="req-path-badge">
-          GET /404
-        </span>
+        <span class="font-orbitron text-[10px] sm:text-xs font-bold tracking-[0.16em] text-amber-100">EVENT HORIZON // 404</span>
       </div>
-      <h1 class="font-orbitron text-lg sm:text-2xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-amber-300 to-sky-400 leading-tight">
-        404 — 走错路了！
-      </h1>
-      <p class="text-[11px] sm:text-xs text-slate-300/85 leading-snug">
-        数据包依次经过交换机、路由器，最终被防火墙拦截 · 点击设备查看吐槽
-      </p>
+      <div id="lost-path" class="font-mono-code text-[10px] sm:text-[11px] text-slate-300/90 truncate">
+        LOST ROUTE: /404
+      </div>
     </div>
 
-    <!-- 右上角：终端 CLI & 返回主页 -->
-    <nav class="glass rounded-2xl p-1.5 pointer-events-auto flex items-center gap-1.5">
-      <button id="btn-cli-toggle" class="dock-btn px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-mono-code font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-400/35 flex items-center gap-1.5">
-        <span>&gt;_</span>
-        <span class="hidden sm:inline">终端 CLI (~)</span>
-        <span class="sm:hidden">CLI</span>
-      </button>
-      <a href="/" class="btn-home-primary px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1 transition">
-        <span>返回主页</span>
-        <span class="font-mono-code text-[10px] opacity-80 hidden sm:inline">(/)</span>
-      </a>
-    </nav>
+    <!-- 右上角：无尽坠落深度 & 引力时间膨胀实时遥测 -->
+    <div class="glass rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 pointer-events-auto text-right font-mono-code">
+      <div class="flex items-center justify-end gap-2 text-[10px] sm:text-[11px]">
+        <span class="text-slate-400">坠落深度</span>
+        <span id="hud-depth" class="font-bold text-amber-200 tabular-nums">0.00 万 km</span>
+      </div>
+      <div class="flex items-center justify-end gap-2 text-[10px] sm:text-[11px] mt-0.5">
+        <span class="text-slate-400">奇点距离</span>
+        <span class="font-bold text-rose-300">∞ 永无尽头</span>
+      </div>
+      <div class="hidden sm:flex items-center justify-end gap-2 text-[10px] mt-0.5 text-slate-400">
+        <span>时间膨胀</span>
+        <span id="hud-dilation" class="text-sky-300 tabular-nums">1.00x</span>
+      </div>
+    </div>
   </header>
 
   <!-- =========================================================
-       3D 追踪玻璃对话气泡
+       中下方悬浮主视觉文案与逃离按钮（不遮挡中央黑洞核心）
        ========================================================= -->
-  <div id="bubbles-layer">
-    <div id="bubble-switch" class="speech-bubble" data-device="switch">
-      <div class="flex items-center justify-between gap-2 mb-1">
-        <span class="font-mono-code font-bold text-[#38bdf8] text-[10.5px] flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          SW-CORE-01 交换机
-        </span>
-        <span class="text-[9.5px] text-slate-400">点击换句</span>
+  <main class="fixed inset-x-0 bottom-24 sm:bottom-24 z-20 flex flex-col items-center text-center px-4 pointer-events-none">
+    <div class="pointer-events-auto flex flex-col items-center max-w-lg">
+      <div class="font-orbitron text-5xl sm:text-7xl font-black text-white title-404 leading-none select-none">
+        404
       </div>
-      <p id="text-switch" class="m-0 text-slate-100"></p>
-    </div>
+      <h1 class="mt-2 text-base sm:text-xl font-bold tracking-wide text-slate-100">
+        走错路了，你已跌入无尽黑洞视界
+      </h1>
+      <p class="mt-1.5 text-xs sm:text-sm text-slate-300/80 leading-relaxed max-w-md">
+        前方空间被无限折叠，没有尽头也没有你要找的页面。趁引力彻底锁死时空之前，立即启动曲率引擎返回主页。
+      </p>
 
-    <div id="bubble-router" class="speech-bubble router-bubble" data-device="router">
-      <div class="flex items-center justify-between gap-2 mb-1">
-        <span class="font-mono-code font-bold text-[#fbbf24] text-[10.5px] flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-          RTR-EDGE-01 路由器
-        </span>
-        <span class="text-[9.5px] text-slate-400">点击换句</span>
+      <div class="mt-4 sm:mt-5 flex items-center justify-center gap-2.5 flex-wrap">
+        <a href="/" class="escape-btn px-5 py-2.5 sm:px-6 sm:py-3 rounded-2xl text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-2">
+          <span>🚀</span>
+          <span>逃离视界 · 返回主页</span>
+        </a>
+        <button id="btn-warp-main" class="ctrl-btn glass px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl text-xs sm:text-sm font-medium text-slate-100 inline-flex items-center gap-1.5">
+          <span>⚡</span>
+          <span id="warp-label">加速坠落</span>
+        </button>
       </div>
-      <p id="text-router" class="m-0 text-slate-100"></p>
     </div>
-
-    <div id="bubble-firewall" class="speech-bubble firewall-bubble" data-device="firewall">
-      <div class="flex items-center justify-between gap-2 mb-1">
-        <span class="font-mono-code font-bold text-[#fb7185] text-[10.5px] flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
-          FW-SEC-404 防火墙
-        </span>
-        <span class="text-[9.5px] text-slate-400">点击换句</span>
-      </div>
-      <p id="text-firewall" class="m-0 text-slate-100"></p>
-    </div>
-  </div>
+  </main>
 
   <!-- =========================================================
-       底部悬浮区：紧凑实时 Syslog 条 + 统一玻璃控制胶囊
+       底部精简交互控制条（电脑 + 手机单手可点）
        ========================================================= -->
-  <footer class="fixed bottom-3 sm:bottom-5 left-0 right-0 z-20 flex flex-col items-center gap-2 px-2.5 pointer-events-none">
-    <!-- 3 行紧凑实时 Syslog 监控条 -->
-    <div class="glass rounded-xl px-3 py-1.5 w-full max-w-3xl pointer-events-auto">
-      <div class="flex items-center justify-between text-[10px] font-mono-code text-slate-400 mb-0.5">
-        <div class="flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          <span class="ml-1 text-sky-200/80">LIVE SYSLOG</span>
-        </div>
-        <span>DROPPED: <strong id="drop-counter" class="text-rose-400">0</strong></span>
-      </div>
-      <div id="syslog-lines" class="font-mono-code text-[10.5px] sm:text-[11px] leading-snug h-[44px] overflow-y-auto no-scrollbar flex flex-col gap-0.5"></div>
-    </div>
-
-    <!-- 底部统一玻璃控制胶囊 -->
-    <div class="glass rounded-2xl p-1.5 sm:p-2 flex flex-wrap items-center justify-center gap-1.5 pointer-events-auto max-w-[96vw]">
-      <a href="/" class="btn-home-primary px-3 py-1.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-semibold text-white flex items-center gap-1 transition">
-        ← 返回主页
-      </a>
-
-      <button id="btn-ping" class="btn-ping-hot px-3 py-1.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-semibold text-white border flex items-center gap-1 transition cursor-pointer">
-        ⚡ Ping 探测
-      </button>
-
-      <button id="btn-boom" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-semibold border border-rose-400/40 bg-rose-500/15 text-rose-200">
-        💥 冲击波
-      </button>
-
-      <button id="btn-bubbles" class="dock-btn active px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-medium border border-sky-400/25">
-        💬 对话
-      </button>
-
-      <button id="btn-force" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-medium border border-sky-400/25 text-sky-100">
-        🧲 力场: 排斥
-      </button>
-
-      <!-- 4 种主题切换色点 -->
-      <div class="flex items-center gap-1.5 px-2 py-1 bg-slate-950/50 rounded-xl border border-sky-500/20" title="切换配色主题">
-        <button data-theme="aurora" class="theme-dot active" style="background: linear-gradient(135deg, #1497FC, #A855F7); color: #38BDF8;" aria-label="极光蓝"></button>
-        <button data-theme="alert" class="theme-dot" style="background: linear-gradient(135deg, #EF4444, #F97316); color: #F97316;" aria-label="熔岩红"></button>
-        <button data-theme="matrix" class="theme-dot" style="background: linear-gradient(135deg, #10B981, #06B6D4); color: #34D399;" aria-label="黑客绿"></button>
-        <button data-theme="cyber" class="theme-dot" style="background: linear-gradient(135deg, #EC4899, #8B5CF6); color: #EC4899;" aria-label="赛博紫"></button>
+  <footer class="fixed safe-bottom sm:bottom-5 left-0 right-0 z-20 flex flex-col items-center gap-1.5 px-3 pointer-events-none">
+    <div class="glass rounded-2xl p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2 pointer-events-auto max-w-[96vw] overflow-x-auto no-scrollbar">
+      <!-- 3 套黑洞主题配色 -->
+      <div class="flex items-center gap-2 px-2 py-1 rounded-xl bg-black/35 border border-white/10 shrink-0" title="切换黑洞光谱">
+        <button data-theme="gargantua" class="theme-dot active" style="background: linear-gradient(135deg, #FBBF24, #EA580C); color: #F97316;" aria-label="星际烈焰"></button>
+        <button data-theme="sagittarius" class="theme-dot" style="background: linear-gradient(135deg, #38BDF8, #2563EB); color: #38BDF8;" aria-label="深空幽蓝"></button>
+        <button data-theme="singularity" class="theme-dot" style="background: linear-gradient(135deg, #C084FC, #EC4899); color: #C084FC;" aria-label="虚空紫渊"></button>
       </div>
 
-      <button id="btn-rotate" class="dock-btn active px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-medium border border-sky-400/25">
-        🔄 自动环绕
+      <button id="btn-autodrift" class="ctrl-btn active px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium border border-white/15 shrink-0">
+        🌀 自由漂流
       </button>
 
-      <button id="btn-reset" class="dock-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-medium border border-sky-400/25 text-sky-100">
-        🎯 重置
+      <button id="btn-reset" class="ctrl-btn px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium border border-white/15 text-slate-200 shrink-0">
+        🎯 重置视角
       </button>
     </div>
 
-    <p class="text-[10px] text-sky-200/50 tracking-wide text-center hidden sm:block">
-      拖拽旋转 · 滚轮缩放 · WASD / 方向键移动拓扑 (Q/E 升降) · 双击画布触发冲击波 · 按 ~ 键打开 CLI
+    <p class="text-[10px] sm:text-[11px] text-slate-400/75 tracking-wide text-center hidden sm:block">
+      拖拽环视黑洞 · 滚轮/双指缩放 · 按住空格或点击「加速坠落」体验无限时空下坠
     </p>
   </footer>
 
-  <!-- =========================================================
-       极客 CLI 终端抽屉（右下角悬浮，与主页风格统一）
-       ========================================================= -->
-  <section id="cli-drawer" class="cli-closed fixed bottom-36 right-3 sm:right-5 z-30 w-[94vw] max-w-xl glass rounded-2xl overflow-hidden border border-emerald-400/35">
-    <div class="flex items-center justify-between px-4 py-2 bg-slate-950/80 border-b border-emerald-400/20">
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-        <span class="font-mono-code text-xs text-emerald-300/90 ml-1">visitor@ovovco-404:~$</span>
-      </div>
-      <button id="cli-close" class="text-xs font-mono-code text-slate-400 hover:text-white px-2 py-0.5 rounded cursor-pointer">
-        [ESC / 关闭]
-      </button>
-    </div>
+  <script>
+    (function () {
+      'use strict';
 
-    <div id="cli-output" class="font-mono-code text-xs leading-relaxed p-3.5 h-52 overflow-y-auto no-scrollbar space-y-1.5 text-slate-200 bg-slate-950/50">
-      <div class="text-rose-400 font-semibold">[ALERT] 404 Not Found — 你走错路了！</div>
-      <div class="text-slate-400">输入 <span class="text-sky-300">help</span> 查看命令，试试 <span class="text-amber-300">traceroute</span>、<span class="text-amber-300">ping 404</span>、<span class="text-amber-300">route</span>、<span class="text-amber-300">boom</span> 或 <span class="text-amber-300">home</span>。</div>
-    </div>
+      // =========================================================
+      // 1. 基础配置、主题调色板与无尽坠落遥测状态
+      // =========================================================
+      var IS_MOBILE = window.innerWidth <= 768;
+      var lostPath = (window.location.pathname && window.location.pathname !== '/')
+        ? window.location.pathname
+        : '/unknown/singularity-404';
+      var lostPathEl = document.getElementById('lost-path');
+      if (lostPathEl) lostPathEl.textContent = 'LOST ROUTE: ' + lostPath;
 
-    <form id="cli-form" class="flex items-center gap-2 px-4 py-2.5 bg-slate-950/85 border-t border-emerald-400/20">
-      <span class="font-mono-code text-xs text-emerald-400 font-semibold">$</span>
-      <input
-        id="cli-input"
-        type="text"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="输入命令 (help / ping / traceroute / route / boom / theme alert / home)..."
-        class="w-full bg-transparent outline-none font-mono-code text-xs text-white placeholder-slate-500"
-      />
-    </form>
-  </section>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-
-    // =========================================================
-    // 1. 路径检测、设备吐槽语料库（严格使用“走错路了”）与 Syslog
-    // =========================================================
-    const currentPath = window.location.pathname && window.location.pathname !== '/'
-      ? window.location.pathname
-      : '/lost-route/404';
-    document.getElementById('req-path-badge').textContent = `GET ${currentPath}`;
-
-    const DEVICE_QUOTES = {
-      switch: [
-        '兄弟，你走错路了！MAC 表翻了个底朝天也没找到这个页面。',
-        '16 个千兆口全给你泛洪问了一遍，没人认领这地址，快掉头吧！',
-        '二层转发告警：这趟以太网帧不往那边开，别再往里挤啦。',
-        '端口灯都闪冒烟了——确认过眼神，你是走错路的人。'
-      ],
-      router: [
-        '查完整个路由表，去这儿的跳数直接 ∞ —— 你真的走错路了！',
-        'ICMP Destination Unreachable！下一跳我还是给你指回主页吧。',
-        'OSPF 和 BGP 邻居全问了一圈，全网没人宣告过这条路！',
-        'TTL 都快归零了还在绕圈，听我一句劝，赶紧回首页重新导航！'
-      ],
-      firewall: [
-        '站住！走错路了！ACL 规则 #404：前方禁行，数据包已丢弃！',
-        '护盾已拉满！野生 404 数据包撞墙无数次，照样给你 DENY 掉。',
-        '零信任安全策略命中：此路不通，别再 Ping 我啦，原路返回！',
-        '警告：检测到迷路访客试图硬闯 404 禁区，已记入 Syslog。'
-      ]
-    };
-    const quoteIdx = { switch: 0, router: 0, firewall: 0 };
-
-    function updateBubbleText(key, pop = false) {
-      const textEl = document.getElementById(`text-${key}`);
-      const bubbleEl = document.getElementById(`bubble-${key}`);
-      textEl.textContent = DEVICE_QUOTES[key][quoteIdx[key]];
-      if (pop) {
-        bubbleEl.classList.remove('pop');
-        void bubbleEl.offsetWidth;
-        bubbleEl.classList.add('pop');
-      }
-    }
-    updateBubbleText('switch');
-    updateBubbleText('router');
-    updateBubbleText('firewall');
-
-    const syslogEl = document.getElementById('syslog-lines');
-    const dropCounterEl = document.getElementById('drop-counter');
-    let dropCount = 0;
-
-    function addSyslog(tag, msg, colorClass = 'text-sky-300') {
-      const ts = new Date().toTimeString().slice(0, 8);
-      const row = document.createElement('div');
-      row.className = 'truncate';
-      row.innerHTML = `<span class="text-slate-500">[${ts}]</span> <span class="${colorClass} font-semibold">[${tag}]</span> <span class="text-slate-200">${msg}</span>`;
-      syslogEl.appendChild(row);
-      while (syslogEl.children.length > 28) {
-        syslogEl.removeChild(syslogEl.firstChild);
-      }
-      syslogEl.scrollTop = syslogEl.scrollHeight;
-    }
-
-    addSyslog('SW-CORE', `Frame for "${currentPath}" -> MAC miss, forwarding to router...`, 'text-sky-400');
-    addSyslog('RTR-EDGE', `No route to "${currentPath}" (Metric: INF · 走错路了)`, 'text-amber-400');
-    addSyslog('FW-SEC', `ACL #404 DENY -> Hexagonal energy shield active, packet dropped.`, 'text-rose-400');
-
-    // =========================================================
-    // 2. 4 套配色主题定义（与主页同步 + 404 熔岩红告警）
-    // =========================================================
-    const THEMES = {
-      aurora: {
-        label: '极光蓝',
-        c1: new THREE.Color('#1497FC'),
-        c2: new THREE.Color('#38BDF8'),
-        c3: new THREE.Color('#A855F7'),
-        gridMain: 0x1497fc,
-        gridSub: 0x0b1f47,
-        ambientHex: 0x5b8def,
-        cssAccent: '#38bdf8',
-        cssGlow: 'rgba(56, 189, 248, 0.35)',
-        cssBorder: 'rgba(56, 189, 248, 0.28)'
-      },
-      alert: {
-        label: '熔岩红',
-        c1: new THREE.Color('#EF4444'),
-        c2: new THREE.Color('#F97316'),
-        c3: new THREE.Color('#FBBF24'),
-        gridMain: 0xef4444,
-        gridSub: 0x3b0d14,
-        ambientHex: 0xc2410c,
-        cssAccent: '#f97316',
-        cssGlow: 'rgba(249, 115, 22, 0.4)',
-        cssBorder: 'rgba(249, 115, 22, 0.35)'
-      },
-      matrix: {
-        label: '黑客绿',
-        c1: new THREE.Color('#10B981'),
-        c2: new THREE.Color('#34D399'),
-        c3: new THREE.Color('#06B6D4'),
-        gridMain: 0x10b981,
-        gridSub: 0x062c22,
-        ambientHex: 0x10b981,
-        cssAccent: '#34d399',
-        cssGlow: 'rgba(52, 211, 153, 0.35)',
-        cssBorder: 'rgba(52, 211, 153, 0.3)'
-      },
-      cyber: {
-        label: '赛博紫',
-        c1: new THREE.Color('#EC4899'),
-        c2: new THREE.Color('#8B5CF6'),
-        c3: new THREE.Color('#38BDF8'),
-        gridMain: 0xec4899,
-        gridSub: 0x2a103f,
-        ambientHex: 0x8b5cf6,
-        cssAccent: '#ec4899',
-        cssGlow: 'rgba(236, 72, 153, 0.38)',
-        cssBorder: 'rgba(236, 72, 153, 0.32)'
-      }
-    };
-
-    // =========================================================
-    // 3. Three.js 场景、相机、UnrealBloomPass 后期管线与灯光
-    // =========================================================
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x030816);
-    scene.fog = new THREE.FogExp2(0x030816, 0.022);
-
-    const isMobile = window.innerWidth < 680;
-    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 160);
-    const DEFAULT_CAM_POS = new THREE.Vector3(0.3, isMobile ? 6.4 : 5.2, isMobile ? 16.5 : 13.0);
-    const DEFAULT_TARGET = new THREE.Vector3(0, 1.3, -0.6);
-    camera.position.copy(DEFAULT_CAM_POS);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-    container.appendChild(renderer.domElement);
-
-    // HDR 电影级 Bloom 后期管线
-    const composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.82, // strength
-      0.52, // radius
-      0.22  // threshold
-    );
-    composer.addPass(bloomPass);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.copy(DEFAULT_TARGET);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.055;
-    controls.minDistance = 6;
-    controls.maxDistance = 28;
-    controls.maxPolarAngle = Math.PI * 0.48;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.45;
-
-    // 灯光系统
-    const ambientLight = new THREE.AmbientLight(THEMES.aurora.ambientHex, 0.9);
-    scene.add(ambientLight);
-
-    const dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.45);
-    dirLight.position.set(6, 14, 9);
-    scene.add(dirLight);
-
-    const swLight = new THREE.PointLight(0x38bdf8, 2.8, 15);
-    swLight.position.set(-4.6, 3.0, 2.2);
-    scene.add(swLight);
-
-    const rtrLight = new THREE.PointLight(0xfbbf24, 2.5, 15);
-    rtrLight.position.set(0, 3.8, -2.0);
-    scene.add(rtrLight);
-
-    const fwLight = new THREE.PointLight(0xf97316, 3.2, 16);
-    fwLight.position.set(4.6, 2.8, 2.0);
-    scene.add(fwLight);
-
-    // =========================================================
-    // 4. 6,500 颗自定义 GLSL 粒子星云 + 背景巨型全息 "404" 粒子雕塑
-    // =========================================================
-    const PARTICLE_COUNT = 6500;
-    const TEXT_PARTICLE_COUNT = 3400; // 前 3400 颗构成巨型 3D "404"
-    const pPositions = new Float32Array(PARTICLE_COUNT * 3);
-    const pTargets = new Float32Array(PARTICLE_COUNT * 3);
-    const pVelocities = new Float32Array(PARTICLE_COUNT * 3);
-    const pSizes = new Float32Array(PARTICLE_COUNT);
-    const pColorMix = new Float32Array(PARTICLE_COUNT);
-    const pRandoms = new Float32Array(PARTICLE_COUNT);
-
-    // 离屏 2D Canvas 采样巨型 "404" 坐标
-    (function build404Particles() {
-      const c = document.createElement('canvas');
-      c.width = 640;
-      c.height = 240;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.fillStyle = '#fff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '900 185px Orbitron, Arial Black, sans-serif';
-      ctx.fillText('404', c.width / 2, c.height / 2 + 6);
-
-      const data = ctx.getImageData(0, 0, c.width, c.height).data;
-      const pts = [];
-      for (let y = 0; y < c.height; y += 3) {
-        for (let x = 0; x < c.width; x += 3) {
-          if (data[(y * c.width + x) * 4] > 128) {
-            pts.push([
-              (x - c.width / 2) * 0.028,
-              -(y - c.height / 2) * 0.028 + 4.8,
-              -5.8
-            ]);
-          }
+      var THEMES = {
+        gargantua: {
+          bodyCls: 'theme-gargantua',
+          inner: [1.0, 0.94, 0.78],
+          mid: [1.0, 0.50, 0.12],
+          outer: [0.68, 0.14, 0.04],
+          ringHex: 0xfb923c,
+          streakHex: 0xfde68a,
+          emberHex: 0xfdba74,
+          jetHex: 0x60a5fa,
+          fbInner: 'rgba(255, 240, 200, 0.95)',
+          fbMid: 'rgba(249, 115, 22, 0.55)',
+          fbOuter: 'rgba(124, 45, 18, 0)'
+        },
+        sagittarius: {
+          bodyCls: 'theme-sagittarius',
+          inner: [0.90, 0.98, 1.0],
+          mid: [0.16, 0.72, 1.0],
+          outer: [0.08, 0.24, 0.75],
+          ringHex: 0x38bdf8,
+          streakHex: 0xbae6fd,
+          emberHex: 0x7dd3fc,
+          jetHex: 0x818cf8,
+          fbInner: 'rgba(224, 242, 254, 0.95)',
+          fbMid: 'rgba(56, 189, 248, 0.55)',
+          fbOuter: 'rgba(12, 74, 110, 0)'
+        },
+        singularity: {
+          bodyCls: 'theme-singularity',
+          inner: [1.0, 0.92, 1.0],
+          mid: [0.85, 0.30, 0.92],
+          outer: [0.38, 0.08, 0.65],
+          ringHex: 0xc084fc,
+          streakHex: 0xf5d0fe,
+          emberHex: 0xe879f9,
+          jetHex: 0xf472b6,
+          fbInner: 'rgba(250, 232, 255, 0.95)',
+          fbMid: 'rgba(192, 132, 252, 0.55)',
+          fbOuter: 'rgba(88, 28, 135, 0)'
         }
-      }
+      };
 
-      for (let i = 0; i < TEXT_PARTICLE_COUNT; i++) {
-        const pt = pts[i % pts.length];
-        const tx = pt[0] + (Math.random() - 0.5) * 0.1;
-        const ty = pt[1] + (Math.random() - 0.5) * 0.1;
-        const tz = pt[2] + (Math.random() - 0.5) * 0.85;
-        pTargets[i * 3] = tx;
-        pTargets[i * 3 + 1] = ty;
-        pTargets[i * 3 + 2] = tz;
-        // 初始从远处聚拢
-        pPositions[i * 3] = tx + (Math.random() - 0.5) * 12;
-        pPositions[i * 3 + 1] = ty + (Math.random() - 0.5) * 8;
-        pPositions[i * 3 + 2] = tz + (Math.random() - 0.5) * 10;
-        pSizes[i] = 0.85 + Math.random() * 1.45;
-        pColorMix[i] = Math.random();
-        pRandoms[i] = Math.random() * Math.PI * 2;
-      }
+      var state = {
+        theme: 'gargantua',
+        autoDrift: true,
+        warpToggle: false,
+        warpHold: false,
+        warpFactor: 0, // 0 -> 1 平滑过渡
+        depthKm: 12840,
+        webglReady: false
+      };
 
-      // 剩余 3100 颗构成环绕拓扑的赛博星尘星云
-      for (let i = TEXT_PARTICLE_COUNT; i < PARTICLE_COUNT; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const rad = 5.5 + Math.random() * 14.5;
-        const tx = Math.cos(angle) * rad;
-        const ty = Math.random() * 12.0 - 0.5;
-        const tz = Math.sin(angle) * rad - 1.5;
-        pTargets[i * 3] = tx;
-        pTargets[i * 3 + 1] = ty;
-        pTargets[i * 3 + 2] = tz;
-        pPositions[i * 3] = tx;
-        pPositions[i * 3 + 1] = ty;
-        pPositions[i * 3 + 2] = tz;
-        pSizes[i] = 0.5 + Math.random() * 1.1;
-        pColorMix[i] = Math.random();
-        pRandoms[i] = Math.random() * Math.PI * 2;
-      }
-    })();
+      var engineHooks = {
+        setTheme: function () {},
+        resetView: function () {}
+      };
 
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-    particleGeo.setAttribute('aSize', new THREE.BufferAttribute(pSizes, 1));
-    particleGeo.setAttribute('aColorMix', new THREE.BufferAttribute(pColorMix, 1));
-    particleGeo.setAttribute('aRandom', new THREE.BufferAttribute(pRandoms, 1));
-
-    const particleUniforms = {
-      uTime: { value: 0 },
-      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
-      uColor1: { value: THEMES.aurora.c1.clone() },
-      uColor2: { value: THEMES.aurora.c2.clone() },
-      uColor3: { value: THEMES.aurora.c3.clone() }
-    };
-
-    const particleMat = new THREE.ShaderMaterial({
-      uniforms: particleUniforms,
-      vertexShader: `
-        attribute float aSize;
-        attribute float aColorMix;
-        attribute float aRandom;
-        uniform float uTime;
-        uniform float uPixelRatio;
-        varying float vColorMix;
-        varying float vAlpha;
-
-        void main() {
-          vColorMix = aColorMix;
-          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-          float pulse = 0.85 + 0.15 * sin(uTime * 2.4 + aRandom);
-          gl_PointSize = aSize * pulse * uPixelRatio * (46.0 / -mvPosition.z);
-          gl_PointSize = clamp(gl_PointSize, 1.2, 24.0);
-          vAlpha = 0.68 + 0.32 * sin(uTime * 1.7 + aRandom);
-          gl_Position = projectionMatrix * mvPosition;
-        }
-      `,
-      fragmentShader: `
-        uniform vec3 uColor1;
-        uniform vec3 uColor2;
-        uniform vec3 uColor3;
-        varying float vColorMix;
-        varying float vAlpha;
-
-        void main() {
-          float dist = length(gl_PointCoord - vec2(0.5));
-          if (dist > 0.5) discard;
-          float strength = pow(1.0 - dist * 2.0, 2.2);
-          vec3 col = vColorMix < 0.5
-            ? mix(uColor1, uColor2, vColorMix * 2.0)
-            : mix(uColor2, uColor3, (vColorMix - 0.5) * 2.0);
-          col = mix(col, vec3(1.0), smoothstep(0.68, 1.0, strength) * 0.55);
-          gl_FragColor = vec4(col, strength * vAlpha);
-        }
-      `,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    });
-
-    const particleField = new THREE.Points(particleGeo, particleMat);
-    scene.add(particleField);
-
-    // =========================================================
-    // 5. 可移动 3D 网络拓扑容器 (WASD / 方向键 / Q E)
-    // =========================================================
-    const topologyGroup = new THREE.Group();
-    scene.add(topologyGroup);
-    const targetTopoPos = new THREE.Vector3(0, 0, 0);
-
-    // 全息赛博网格地板
-    let floorGrid = new THREE.GridHelper(38, 38, THEMES.aurora.gridMain, THEMES.aurora.gridSub);
-    floorGrid.position.y = -0.02;
-    floorGrid.material.transparent = true;
-    floorGrid.material.opacity = 0.35;
-    topologyGroup.add(floorGrid);
-
-    const floorDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(19, 64),
-      new THREE.MeshStandardMaterial({
-        color: 0x050b1c,
-        roughness: 0.7,
-        metalness: 0.35,
-        transparent: true,
-        opacity: 0.72
-      })
-    );
-    floorDisc.rotation.x = -Math.PI / 2;
-    floorDisc.position.y = -0.04;
-    topologyGroup.add(floorDisc);
-
-    function createPedestal(colorHex, radius = 1.75) {
-      const g = new THREE.Group();
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(radius - 0.08, radius, 48),
-        new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.01;
-      g.add(ring);
-
-      const disc = new THREE.Mesh(
-        new THREE.CircleGeometry(radius - 0.08, 48),
-        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.08 })
-      );
-      disc.rotation.x = -Math.PI / 2;
-      disc.position.y = 0.005;
-      g.add(disc);
-      return g;
-    }
-
-    function addNeonEdges(mesh, colorHex) {
-      const edges = new THREE.EdgesGeometry(mesh.geometry);
-      const line = new THREE.LineSegments(
-        edges,
-        new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.55 })
-      );
-      mesh.add(line);
-    }
-
-    const chassisDark = new THREE.MeshStandardMaterial({ color: 0x131d33, metalness: 0.75, roughness: 0.32 });
-    const chassisAccent = new THREE.MeshStandardMaterial({ color: 0x223250, metalness: 0.65, roughness: 0.35 });
-
-    const deviceRoots = {};
-    const bounceState = {
-      switch: { v: 0, y: 0 },
-      router: { v: 0, y: 0 },
-      firewall: { v: 0, y: 0 }
-    };
-
-    function markInteractive(group, key) {
-      group.traverse((obj) => {
-        if (obj.isMesh) obj.userData.deviceKey = key;
-      });
-    }
-
-    // ---------------------------------------------------------
-    // 5.1 左侧设备：SW-CORE-01 交换机 (1U 16口)
-    // ---------------------------------------------------------
-    const switchPos = new THREE.Vector3(-4.6, 0, 1.2);
-    const switchGroup = new THREE.Group();
-    switchGroup.position.copy(switchPos);
-    switchGroup.rotation.y = 0.32;
-    topologyGroup.add(switchGroup);
-    switchGroup.add(createPedestal(0x38bdf8, 1.85));
-
-    const switchBody = new THREE.Group();
-    switchGroup.add(switchBody);
-
-    const swChassis = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.72, 1.65), chassisDark);
-    swChassis.position.y = 0.72;
-    addNeonEdges(swChassis, 0x38bdf8);
-    switchBody.add(swChassis);
-
-    // 机架挂耳
-    const earGeo = new THREE.BoxGeometry(0.16, 0.62, 0.08);
-    const earL = new THREE.Mesh(earGeo, chassisAccent);
-    earL.position.set(-1.6, 0.72, 0.78);
-    const earR = earL.clone();
-    earR.position.x = 1.6;
-    switchBody.add(earL, earR);
-
-    // 顶部青色发光条
-    const swStrip = new THREE.Mesh(
-      new THREE.BoxGeometry(2.96, 0.06, 0.05),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-    );
-    swStrip.position.set(0, 1.03, 0.83);
-    switchBody.add(swStrip);
-
-    // 16 个 RJ45 端口 (2x8) + 独立闪烁 Bloom LED
-    const switchLeds = [];
-    const portMat = new THREE.MeshStandardMaterial({ color: 0x040812, roughness: 0.8 });
-    for (let row = 0; row < 2; row++) {
-      for (let col = 0; col < 8; col++) {
-        const px = -1.06 + col * 0.26;
-        const py = row === 0 ? 0.80 : 0.56;
-        const port = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.14, 0.08), portMat);
-        port.position.set(px, py, 0.81);
-        switchBody.add(port);
-
-        const ledHex = col % 3 === 0 ? 0x22c55e : 0x38bdf8;
-        const ledMat = new THREE.MeshBasicMaterial({ color: ledHex });
-        const led = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.04, 0.05), ledMat);
-        led.position.set(px, py + 0.1, 0.835);
-        switchBody.add(led);
-        switchLeds.push({ mat: ledMat, baseColor: new THREE.Color(ledHex), phase: Math.random() * 10, speed: 4 + Math.random() * 6 });
-      }
-    }
-
-    // 2 个 SFP 光口
-    for (let i = 0; i < 2; i++) {
-      const sfp = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.08), chassisAccent);
-      sfp.position.set(1.2, 0.8 - i * 0.24, 0.82);
-      switchBody.add(sfp);
-    }
-
-    // 支撑脚
-    const legGeo = new THREE.CylinderGeometry(0.08, 0.11, 0.36, 10);
-    [[-1.1, 0.5], [1.1, 0.5], [-1.1, -0.5], [1.1, -0.5]].forEach(([x, z]) => {
-      const leg = new THREE.Mesh(legGeo, chassisAccent);
-      leg.position.set(x, 0.18, z);
-      switchBody.add(leg);
-    });
-
-    markInteractive(switchBody, 'switch');
-    deviceRoots.switch = { group: switchBody, localAnchor: new THREE.Vector3(-4.6, 2.05, 1.2) };
-
-    // ---------------------------------------------------------
-    // 5.2 中后方设备：RTR-EDGE-01 路由器 + 全息路由罗盘
-    // ---------------------------------------------------------
-    const routerPos = new THREE.Vector3(0, 0, -2.0);
-    const routerGroup = new THREE.Group();
-    routerGroup.position.copy(routerPos);
-    topologyGroup.add(routerGroup);
-    routerGroup.add(createPedestal(0xfbbf24, 1.9));
-
-    const routerBody = new THREE.Group();
-    routerGroup.add(routerBody);
-
-    const rtrBase = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.32, 0.72, 8), chassisDark);
-    rtrBase.position.y = 0.62;
-    addNeonEdges(rtrBase, 0xfbbf24);
-    routerBody.add(rtrBase);
-
-    const rtrCap = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.12, 0.16, 8), chassisAccent);
-    rtrCap.position.y = 1.04;
-    routerBody.add(rtrCap);
-
-    const rtrRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.22, 0.04, 12, 36),
-      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
-    );
-    rtrRing.rotation.x = Math.PI / 2;
-    rtrRing.position.y = 0.72;
-    routerBody.add(rtrRing);
-
-    // 4 根斜向天线 + 发光顶端
-    const antGeo = new THREE.CylinderGeometry(0.04, 0.055, 1.35, 10);
-    const antTipMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
-    [[-0.92, -0.72, -0.18, 0.15], [0.92, -0.72, -0.18, -0.15], [-0.95, 0.65, 0.15, 0.2], [0.95, 0.65, 0.15, -0.2]].forEach(([ax, az, rx, rz]) => {
-      const ag = new THREE.Group();
-      ag.position.set(ax, 0.92, az);
-      ag.rotation.set(rx, 0, rz);
-      const rod = new THREE.Mesh(antGeo, chassisAccent);
-      rod.position.y = 0.62;
-      ag.add(rod);
-      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), antTipMat);
-      tip.position.y = 1.3;
-      ag.add(tip);
-      routerBody.add(ag);
-    });
-
-    // 顶部悬浮双环全息路由罗盘
-    const holoGroup = new THREE.Group();
-    holoGroup.position.y = 2.08;
-    routerBody.add(holoGroup);
-
-    const holoOuter = new THREE.Mesh(
-      new THREE.TorusGeometry(0.86, 0.024, 10, 48),
-      new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.85 })
-    );
-    holoOuter.rotation.x = Math.PI / 2;
-    holoGroup.add(holoOuter);
-
-    const holoInner = new THREE.Mesh(
-      new THREE.TorusGeometry(0.56, 0.02, 10, 36),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 })
-    );
-    holoInner.rotation.x = Math.PI / 2.3;
-    holoGroup.add(holoInner);
-
-    // 迷茫旋转的罗盘指针
-    const needleGroup = new THREE.Group();
-    const n1 = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.68, 4), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
-    n1.rotation.x = Math.PI / 2;
-    n1.position.z = 0.34;
-    const n2 = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.68, 4), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-    n2.rotation.x = -Math.PI / 2;
-    n2.position.z = -0.34;
-    needleGroup.add(n1, n2);
-    holoGroup.add(needleGroup);
-
-    const routerAlertMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
-    const routerCoreOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), routerAlertMat);
-    holoGroup.add(routerCoreOrb);
-
-    markInteractive(routerBody, 'router');
-    deviceRoots.router = { group: routerBody, localAnchor: new THREE.Vector3(0, 3.15, -2.0) };
-
-    // ---------------------------------------------------------
-    // 5.3 右侧设备：FW-SEC-404 防火墙 + 六边形 DENY 404 能量护盾
-    // ---------------------------------------------------------
-    const fwPos = new THREE.Vector3(4.6, 0, 1.2);
-    const fwGroup = new THREE.Group();
-    fwGroup.position.copy(fwPos);
-    fwGroup.rotation.y = -0.36;
-    topologyGroup.add(fwGroup);
-    fwGroup.add(createPedestal(0xf97316, 1.9));
-
-    const fwBody = new THREE.Group();
-    fwGroup.add(fwBody);
-
-    const fwTower = new THREE.Mesh(new THREE.BoxGeometry(1.55, 2.05, 1.45), chassisDark);
-    fwTower.position.y = 1.05;
-    addNeonEdges(fwTower, 0xf97316);
-    fwBody.add(fwTower);
-
-    for (let i = 0; i < 4; i++) {
-      const rib = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.1, 1.52), chassisAccent);
-      rib.position.y = 0.42 + i * 0.44;
-      fwBody.add(rib);
-    }
-
-    const fwBarMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
-    const fwBarL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.78, 0.08), fwBarMat);
-    fwBarL.position.set(-0.68, 1.05, 0.74);
-    const fwBarR = fwBarL.clone();
-    fwBarR.position.x = 0.68;
-    fwBody.add(fwBarL, fwBarR);
-
-    const fwBeaconMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-    const fwBeacon = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.24, 16), fwBeaconMat);
-    fwBeacon.position.y = 2.18;
-    fwBody.add(fwBeacon);
-
-    // 六边形蜂窝 DENY 404 能量护盾纹理
-    function createShieldTexture() {
-      const c = document.createElement('canvas');
-      c.width = c.height = 512;
-      const ctx = c.getContext('2d');
-
-      const grad = ctx.createRadialGradient(256, 256, 25, 256, 256, 250);
-      grad.addColorStop(0, 'rgba(249, 115, 22, 0.44)');
-      grad.addColorStop(0.65, 'rgba(239, 68, 68, 0.26)');
-      grad.addColorStop(1, 'rgba(239, 68, 68, 0.02)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 512, 512);
-
-      // 蜂窝网格
-      ctx.strokeStyle = 'rgba(251, 146, 60, 0.65)';
-      ctx.lineWidth = 2;
-      const r = 26, dx = r * 1.5, dy = r * Math.sqrt(3);
-      for (let gx = -1; gx < 16; gx++) {
-        for (let gy = -1; gy < 14; gy++) {
-          const cx = gx * dx, cy = gy * dy + (gx % 2 === 0 ? 0 : dy / 2);
-          if (Math.hypot(cx - 256, cy - 256) > 235) continue;
-          ctx.beginPath();
-          for (let k = 0; k < 6; k++) {
-            const a = (Math.PI / 3) * k;
-            if (k === 0) ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
-            else ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
-          }
-          ctx.closePath();
-          ctx.stroke();
-        }
-      }
-
-      // 六边形外框
-      ctx.strokeStyle = 'rgba(253, 186, 116, 0.95)';
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      for (let k = 0; k < 6; k++) {
-        const a = (Math.PI / 3) * k - Math.PI / 6;
-        if (k === 0) ctx.moveTo(256 + 228 * Math.cos(a), 256 + 228 * Math.sin(a));
-        else ctx.lineTo(256 + 228 * Math.cos(a), 256 + 228 * Math.sin(a));
-      }
-      ctx.closePath();
-      ctx.stroke();
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.shadowColor = '#ef4444';
-      ctx.shadowBlur = 18;
-      ctx.fillStyle = '#fff7ed';
-      ctx.font = 'bold 64px Orbitron, monospace';
-      ctx.fillText('DENY', 256, 224);
-      ctx.fillStyle = '#fdba74';
-      ctx.font = 'bold 74px Orbitron, monospace';
-      ctx.fillText('404', 256, 298);
-
-      return new THREE.CanvasTexture(c);
-    }
-
-    const shieldLocalPos = new THREE.Vector3(3.05, 1.38, 0.3);
-    const shieldMat = new THREE.MeshBasicMaterial({
-      map: createShieldTexture(),
-      transparent: true,
-      opacity: 0.88,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    });
-    const shieldMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 2.65), shieldMat);
-    shieldMesh.position.copy(shieldLocalPos);
-    shieldMesh.lookAt(routerPos.x, 1.38, routerPos.z);
-    shieldMesh.userData.deviceKey = 'firewall';
-    topologyGroup.add(shieldMesh);
-
-    const rippleMat = new THREE.MeshBasicMaterial({
-      color: 0xfdba74,
-      transparent: true,
-      opacity: 0,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    });
-    const rippleMesh = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.3, 32), rippleMat);
-    rippleMesh.position.copy(shieldLocalPos);
-    rippleMesh.lookAt(routerPos.x, 1.38, routerPos.z);
-    topologyGroup.add(rippleMesh);
-
-    markInteractive(fwBody, 'firewall');
-    deviceRoots.firewall = { group: fwBody, localAnchor: new THREE.Vector3(4.6, 2.95, 1.2) };
-
-    // =========================================================
-    // 6. 发光弯曲光纤链路 (CatmullRomCurve3)
-    // =========================================================
-    const curveIncoming = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-8.2, 0.45, 3.5),
-      new THREE.Vector3(-6.4, 0.55, 2.4),
-      new THREE.Vector3(-4.8, 0.72, 1.3)
-    ]);
-    const curveSwToRtr = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-4.1, 0.72, 0.8),
-      new THREE.Vector3(-2.4, 1.15, -0.5),
-      new THREE.Vector3(-0.6, 0.78, -1.75)
-    ]);
-    const curveRtrToShield = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.65, 0.82, -1.55),
-      new THREE.Vector3(1.85, 1.48, -0.6),
-      shieldLocalPos.clone()
-    ]);
-    const curveShieldToFw = new THREE.CatmullRomCurve3([
-      shieldLocalPos.clone(),
-      new THREE.Vector3(3.85, 1.1, 0.8),
-      new THREE.Vector3(4.3, 0.95, 1.05)
-    ]);
-
-    function buildFiber(curve, coreHex, glowHex, opacity = 0.25) {
-      const core = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 44, 0.045, 8, false),
-        new THREE.MeshBasicMaterial({ color: coreHex })
-      );
-      const glow = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 44, 0.11, 8, false),
-        new THREE.MeshBasicMaterial({
-          color: glowHex,
-          transparent: true,
-          opacity,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        })
-      );
-      topologyGroup.add(core, glow);
-    }
-
-    buildFiber(curveIncoming, 0x7dd3fc, 0x38bdf8, 0.26);
-    buildFiber(curveSwToRtr, 0x38bdf8, 0x0284c7, 0.3);
-    buildFiber(curveRtrToShield, 0xfbbf24, 0xf97316, 0.3);
-    buildFiber(curveShieldToFw, 0xef4444, 0x991b1b, 0.18);
-
-    // =========================================================
-    // 7. 数据包流动、护盾火花与粒子冲击波系统
-    // =========================================================
-    const packets = [];
-    const sparks = [];
-    const sparkGeo = new THREE.SphereGeometry(0.06, 6, 6);
-    let routerAlertFlash = 0;
-    let switchBoostTimer = 0;
-    let shieldRippleProgress = 1;
-
-    function triggerParticleShockwave(originWorld = new THREE.Vector3(0, 3.5, -4), strength = 0.45, radius = 999) {
-      const rSq = radius * radius;
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const ix = i * 3;
-        const dx = pPositions[ix] - originWorld.x;
-        const dy = pPositions[ix + 1] - originWorld.y;
-        const dz = pPositions[ix + 2] - originWorld.z;
-        const dSq = dx * dx + dy * dy + dz * dz;
-        if (dSq > rSq) continue;
-        const dist = Math.sqrt(dSq) || 1;
-        const falloff = radius < 100 ? (1 - dist / radius) : 1;
-        const burst = strength * falloff * (0.6 + Math.random() * 0.9);
-        pVelocities[ix] += (dx / dist) * burst + (Math.random() - 0.5) * 0.12;
-        pVelocities[ix + 1] += (dy / dist) * burst + (Math.random() - 0.5) * 0.12;
-        pVelocities[ix + 2] += (dz / dist) * burst + (Math.random() - 0.5) * 0.12;
-      }
-    }
-
-    function spawnSparks(originLocal, count = 28) {
-      const backDir = new THREE.Vector3().subVectors(routerPos, shieldLocalPos).normalize();
-      for (let i = 0; i < count; i++) {
-        const mat = new THREE.MeshBasicMaterial({
-          color: Math.random() > 0.35 ? 0xf97316 : 0xfef08a,
-          transparent: true,
-          opacity: 1,
-          blending: THREE.AdditiveBlending
+      // =========================================================
+      // 2. 首帧 2D 无尽黑洞兜底动画（零白屏保障）
+      // =========================================================
+      var fbCanvas = document.getElementById('fallback-2d');
+      var fbCtx = fbCanvas.getContext('2d');
+      var fbStars = [];
+      for (var i = 0; i < 120; i++) {
+        fbStars.push({
+          angle: Math.random() * Math.PI * 2,
+          radius: 0.12 + Math.random() * 0.95,
+          speed: 0.002 + Math.random() * 0.005
         });
-        const mesh = new THREE.Mesh(sparkGeo, mat);
-        mesh.position.copy(originLocal);
-        topologyGroup.add(mesh);
-
-        const vel = new THREE.Vector3(
-          (Math.random() - 0.5) * 4.4 + backDir.x * 2.6,
-          Math.random() * 3.6 + 0.6,
-          (Math.random() - 0.5) * 4.4 + backDir.z * 2.6
-        );
-        sparks.push({ mesh, mat, vel, life: 0.55 + Math.random() * 0.45, maxLife: 1.0 });
       }
-    }
 
-    function spawnPacket(isPing = false) {
-      const group = new THREE.Group();
-      const core = new THREE.Mesh(
-        new THREE.OctahedronGeometry(isPing ? 0.18 : 0.14, 0),
-        new THREE.MeshBasicMaterial({ color: 0xffffff })
-      );
-      const halo = new THREE.Mesh(
-        new THREE.SphereGeometry(isPing ? 0.28 : 0.22, 12, 12),
-        new THREE.MeshBasicMaterial({
-          color: isPing ? 0x67e8f9 : 0x38bdf8,
-          transparent: true,
-          opacity: 0.6,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        })
-      );
-      group.add(core, halo);
-      topologyGroup.add(group);
+      function resizeFallback() {
+        fbCanvas.width = window.innerWidth;
+        fbCanvas.height = window.innerHeight;
+      }
+      resizeFallback();
 
-      packets.push({
-        group,
-        haloMat: halo.material,
-        stage: 0,
-        t: 0,
-        speed: isPing ? 0.85 : 0.52,
-        isPing
+      function drawFallback2D(now) {
+        if (state.webglReady) return;
+        requestAnimationFrame(drawFallback2D);
+        var w = fbCanvas.width;
+        var h = fbCanvas.height;
+        var cx = w * 0.5;
+        var cy = h * (w <= 768 ? 0.36 : 0.42);
+        var minDim = Math.min(w, h);
+        var pal = THEMES[state.theme];
+        var t = now * 0.001;
+
+        fbCtx.clearRect(0, 0, w, h);
+
+        // 无尽向内坠落的星轨
+        var speedMul = 1 + state.warpFactor * 4.5;
+        for (var i = 0; i < fbStars.length; i++) {
+          var s = fbStars[i];
+          s.radius -= s.speed * speedMul;
+          s.angle += 0.008 * speedMul;
+          if (s.radius < 0.08) {
+            s.radius = 0.85 + Math.random() * 0.25;
+            s.angle = Math.random() * Math.PI * 2;
+          }
+          var r1 = s.radius * minDim * 0.72;
+          var r2 = (s.radius + 0.03 * speedMul) * minDim * 0.72;
+          fbCtx.strokeStyle = 'rgba(255, 255, 255,' + Math.min(0.85, s.radius).toFixed(2) + ')';
+          fbCtx.lineWidth = 1.2;
+          fbCtx.beginPath();
+          fbCtx.moveTo(cx + Math.cos(s.angle) * r1, cy + Math.sin(s.angle) * r1);
+          fbCtx.lineTo(cx + Math.cos(s.angle - 0.06) * r2, cy + Math.sin(s.angle - 0.06) * r2);
+          fbCtx.stroke();
+        }
+
+        // 外层引力光晕与吸积盘
+        var glowR = minDim * 0.26;
+        var grad = fbCtx.createRadialGradient(cx, cy, glowR * 0.35, cx, cy, glowR);
+        grad.addColorStop(0, pal.fbInner);
+        grad.addColorStop(0.42, pal.fbMid);
+        grad.addColorStop(1, pal.fbOuter);
+        fbCtx.fillStyle = grad;
+        fbCtx.beginPath();
+        fbCtx.arc(cx, cy, glowR, 0, Math.PI * 2);
+        fbCtx.fill();
+
+        // 吸积盘椭圆光带
+        fbCtx.save();
+        fbCtx.translate(cx, cy);
+        fbCtx.rotate(-0.22 + Math.sin(t * 0.5) * 0.03);
+        fbCtx.strokeStyle = pal.fbInner;
+        fbCtx.lineWidth = 5;
+        fbCtx.beginPath();
+        fbCtx.ellipse(0, 0, glowR * 1.15, glowR * 0.24, 0, 0, Math.PI * 2);
+        fbCtx.stroke();
+        fbCtx.restore();
+
+        // 纯黑事件视界内核
+        fbCtx.fillStyle = '#000000';
+        fbCtx.beginPath();
+        fbCtx.arc(cx, cy, glowR * 0.38, 0, Math.PI * 2);
+        fbCtx.fill();
+      }
+      requestAnimationFrame(drawFallback2D);
+
+      // =========================================================
+      // 3. UI 交互与无尽遥测更新
+      // =========================================================
+      var hudDepth = document.getElementById('hud-depth');
+      var hudDilation = document.getElementById('hud-dilation');
+      var btnWarp = document.getElementById('btn-warp-main');
+      var warpLabel = document.getElementById('warp-label');
+      var btnDrift = document.getElementById('btn-autodrift');
+      var btnReset = document.getElementById('btn-reset');
+
+      function updateWarpUI() {
+        var active = state.warpToggle || state.warpHold;
+        document.body.classList.toggle('warping', active);
+        if (btnWarp) btnWarp.classList.toggle('active', active);
+        if (warpLabel) warpLabel.textContent = active ? '全速下坠中...' : '加速坠落';
+      }
+
+      function applyTheme(key) {
+        if (!THEMES[key]) return;
+        state.theme = key;
+        document.body.classList.remove('theme-gargantua', 'theme-sagittarius', 'theme-singularity');
+        document.body.classList.add(THEMES[key].bodyCls);
+        document.querySelectorAll('[data-theme]').forEach(function (dot) {
+          dot.classList.toggle('active', dot.dataset.theme === key);
+        });
+        engineHooks.setTheme(key);
+      }
+
+      document.querySelectorAll('[data-theme]').forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          applyTheme(dot.dataset.theme);
+        });
       });
-    }
 
-    // =========================================================
-    // 8. 交互控制：点击设备/气泡、主题、力场、WASD 移动与 CLI 终端
-    // =========================================================
-    let forceMode = 'repel';
-    let bubblesVisible = true;
-    let isResetting = false;
-
-    function triggerDevice(key) {
-      bounceState[key].v = 5.4;
-      quoteIdx[key] = (quoteIdx[key] + 1) % DEVICE_QUOTES[key].length;
-      updateBubbleText(key, true);
-
-      if (key === 'switch') {
-        switchBoostTimer = 1.2;
-        addSyslog('SW-CORE', DEVICE_QUOTES.switch[quoteIdx.switch], 'text-sky-400');
-      } else if (key === 'router') {
-        routerAlertFlash = 1.0;
-        addSyslog('RTR-EDGE', DEVICE_QUOTES.router[quoteIdx.router], 'text-amber-400');
-      } else if (key === 'firewall') {
-        shieldRippleProgress = 0;
-        spawnSparks(shieldLocalPos, 22);
-        addSyslog('FW-SEC', DEVICE_QUOTES.firewall[quoteIdx.firewall], 'text-rose-400');
+      if (btnWarp) {
+        btnWarp.addEventListener('click', function () {
+          state.warpToggle = !state.warpToggle;
+          updateWarpUI();
+        });
       }
-    }
 
-    function setTheme(themeKey) {
-      if (!THEMES[themeKey]) return;
-      const t = THEMES[themeKey];
-      particleUniforms.uColor1.value.copy(t.c1);
-      particleUniforms.uColor2.value.copy(t.c2);
-      particleUniforms.uColor3.value.copy(t.c3);
-      ambientLight.color.setHex(t.ambientHex);
+      if (btnDrift) {
+        btnDrift.addEventListener('click', function () {
+          state.autoDrift = !state.autoDrift;
+          btnDrift.classList.toggle('active', state.autoDrift);
+        });
+      }
 
-      // 重建网格颜色
-      topologyGroup.remove(floorGrid);
-      floorGrid = new THREE.GridHelper(38, 38, t.gridMain, t.gridSub);
-      floorGrid.position.y = -0.02;
-      floorGrid.material.transparent = true;
-      floorGrid.material.opacity = 0.35;
-      topologyGroup.add(floorGrid);
+      if (btnReset) {
+        btnReset.addEventListener('click', function () {
+          state.warpToggle = false;
+          updateWarpUI();
+          engineHooks.resetView();
+        });
+      }
 
-      document.documentElement.style.setProperty('--accent-primary', t.cssAccent);
-      document.documentElement.style.setProperty('--accent-glow', t.cssGlow);
-      document.documentElement.style.setProperty('--panel-border', t.cssBorder);
-
-      document.querySelectorAll('[data-theme]').forEach((dot) => {
-        dot.classList.toggle('active', dot.dataset.theme === themeKey);
+      // 空格键长按加速坠落
+      window.addEventListener('keydown', function (e) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          state.warpHold = true;
+          updateWarpUI();
+        }
       });
-    }
-
-    function setForceMode(mode) {
-      forceMode = mode;
-      document.getElementById('btn-force').textContent = mode === 'repel' ? '🧲 力场: 排斥' : '🧲 力场: 引力';
-    }
-
-    function setBubblesVisible(show) {
-      bubblesVisible = show;
-      document.getElementById('bubbles-layer').classList.toggle('hidden-bubbles', !show);
-      document.getElementById('btn-bubbles').classList.toggle('active', show);
-    }
-
-    // Raycaster 点击 3D 设备
-    const raycaster = new THREE.Raycaster();
-    const pointerNDC = new THREE.Vector2(999, 999);
-    const forcePlane = new THREE.Plane();
-    const mouse3DWorld = new THREE.Vector3();
-    let isPointerActive = false;
-    let pointerDownPos = { x: 0, y: 0 };
-
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      pointerDownPos = { x: e.clientX, y: e.clientY };
-    });
-
-    renderer.domElement.addEventListener('pointerup', (e) => {
-      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
-      const p = new THREE.Vector2(
-        (e.clientX / window.innerWidth) * 2 - 1,
-        -(e.clientY / window.innerHeight) * 2 + 1
-      );
-      raycaster.setFromCamera(p, camera);
-      const hits = raycaster.intersectObjects(topologyGroup.children, true);
-      for (const h of hits) {
-        if (h.object.userData.deviceKey) {
-          triggerDevice(h.object.userData.deviceKey);
-          break;
+      window.addEventListener('keyup', function (e) {
+        if (e.code === 'Space') {
+          state.warpHold = false;
+          updateWarpUI();
         }
-      }
-    });
+      });
 
-    window.addEventListener('pointermove', (e) => {
-      pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      isPointerActive = true;
-    });
-
-    window.addEventListener('pointerleave', () => {
-      isPointerActive = false;
-    });
-
-    renderer.domElement.addEventListener('dblclick', () => {
-      triggerParticleShockwave(new THREE.Vector3(0, 4.2, -5.5), 0.52, 999);
-    });
-
-    // 绑定气泡点击
-    document.querySelectorAll('.speech-bubble').forEach((el) => {
-      el.addEventListener('click', () => triggerDevice(el.dataset.device));
-    });
-
-    // 绑定控制栏按钮
-    document.getElementById('btn-ping').addEventListener('click', () => {
-      addSyslog('PING', `Injecting 3 probe packets to "${currentPath}"...`, 'text-amber-300');
-      for (let i = 0; i < 3; i++) setTimeout(() => spawnPacket(true), i * 180);
-    });
-
-    document.getElementById('btn-boom').addEventListener('click', () => {
-      triggerParticleShockwave(new THREE.Vector3(0, 4.2, -5.5), 0.55, 999);
-      addSyslog('NEBULA', '404 particle shockwave triggered!', 'text-sky-300');
-    });
-
-    document.getElementById('btn-bubbles').addEventListener('click', () => setBubblesVisible(!bubblesVisible));
-    document.getElementById('btn-force').addEventListener('click', () => setForceMode(forceMode === 'repel' ? 'attract' : 'repel'));
-
-    document.querySelectorAll('[data-theme]').forEach((dot) => {
-      dot.addEventListener('click', () => setTheme(dot.dataset.theme));
-    });
-
-    const btnRotate = document.getElementById('btn-rotate');
-    btnRotate.addEventListener('click', () => {
-      controls.autoRotate = !controls.autoRotate;
-      btnRotate.classList.toggle('active', controls.autoRotate);
-    });
-
-    document.getElementById('btn-reset').addEventListener('click', () => {
-      targetTopoPos.set(0, 0, 0);
-      isResetting = true;
-    });
-
-    // WASD / 方向键移动拓扑
-    const keysPressed = new Set();
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Backquote') {
-        e.preventDefault();
-        toggleCLI();
-        return;
-      }
-      if (e.code === 'Escape') {
-        closeCLI();
-        return;
-      }
-      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-      keysPressed.add(e.code);
-    });
-    window.addEventListener('keyup', (e) => keysPressed.delete(e.code));
-
-    function updateKeyboardMove(dt) {
-      const speed = 5.2 * dt;
-      let moved = false;
-      if (keysPressed.has('KeyW') || keysPressed.has('ArrowUp')) { targetTopoPos.z -= speed; moved = true; }
-      if (keysPressed.has('KeyS') || keysPressed.has('ArrowDown')) { targetTopoPos.z += speed; moved = true; }
-      if (keysPressed.has('KeyA') || keysPressed.has('ArrowLeft')) { targetTopoPos.x -= speed; moved = true; }
-      if (keysPressed.has('KeyD') || keysPressed.has('ArrowRight')) { targetTopoPos.x += speed; moved = true; }
-      if (keysPressed.has('KeyQ')) { targetTopoPos.y += speed; moved = true; }
-      if (keysPressed.has('KeyE')) { targetTopoPos.y -= speed; moved = true; }
-      if (moved) isResetting = false;
-    }
-
-    // =========================================================
-    // 9. 极客 CLI 终端 (visitor@ovovco-404:~$)
-    // =========================================================
-    const cliDrawer = document.getElementById('cli-drawer');
-    const cliOutput = document.getElementById('cli-output');
-    const cliForm = document.getElementById('cli-form');
-    const cliInput = document.getElementById('cli-input');
-    let cliOpen = false;
-
-    function openCLI() {
-      cliOpen = true;
-      cliDrawer.classList.remove('cli-closed');
-      cliDrawer.classList.add('cli-open');
-      setTimeout(() => cliInput.focus(), 100);
-    }
-
-    function closeCLI() {
-      cliOpen = false;
-      cliDrawer.classList.remove('cli-open');
-      cliDrawer.classList.add('cli-closed');
-      cliInput.blur();
-    }
-
-    function toggleCLI() {
-      cliOpen ? closeCLI() : openCLI();
-    }
-
-    document.getElementById('btn-cli-toggle').addEventListener('click', toggleCLI);
-    document.getElementById('cli-close').addEventListener('click', closeCLI);
-
-    function printCLI(html, cls = 'text-slate-200') {
-      const d = document.createElement('div');
-      d.className = cls;
-      d.innerHTML = html;
-      cliOutput.appendChild(d);
-      cliOutput.scrollTop = cliOutput.scrollHeight;
-    }
-
-    cliForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const raw = cliInput.value.trim();
-      if (!raw) return;
-      cliInput.value = '';
-      printCLI(`<span class="text-emerald-400">$</span> ${raw}`, 'text-white');
-
-      const lower = raw.toLowerCase();
-      const parts = lower.split(/\s+/);
-      const cmd = parts[0];
-      const arg = parts[1];
-
-      if (lower === 'show ip route' || cmd === 'route') {
-        printCLI(`<div class="text-sky-300">Kernel IP routing table (RTR-EDGE-01):</div>
-          <div>Destination       Gateway         Metric  Status</div>
-          <div class="text-emerald-300">/                 ovovco.home     1       UP (安全通道)</div>
-          <div class="text-rose-400">${currentPath.padEnd(17, ' ')} *               ∞       UNREACHABLE (走错路了)</div>`);
-        routerAlertFlash = 1.0;
-        return;
-      }
-
-      switch (cmd) {
-        case 'help':
-          printCLI(`
-            <div class="text-sky-300">可用命令：</div>
-            <div>  <span class="text-amber-300">ping [404]</span>           - 发射 3 枚高能探测包</div>
-            <div>  <span class="text-amber-300">traceroute / tracert</span> - 追踪迷路数据包 3 跳轨迹</div>
-            <div>  <span class="text-amber-300">route / show ip route</span>- 查看路由器路由表</div>
-            <div>  <span class="text-amber-300">boom</span>                 - 触发 404 粒子超新星冲击波</div>
-            <div>  <span class="text-amber-300">theme [aurora|alert|matrix|cyber]</span> - 切换主题</div>
-            <div>  <span class="text-amber-300">field [repel|attract]</span>- 切换鼠标排斥 / 引力场</div>
-            <div>  <span class="text-amber-300">bubbles [on|off]</span>     - 显示 / 隐藏设备吐槽气泡</div>
-            <div>  <span class="text-amber-300">whoami</span>               - 查看当前迷路访客状态</div>
-            <div>  <span class="text-amber-300">home / cd /</span>          - 返回 ovovco 主页</div>
-            <div>  <span class="text-amber-300">clear</span>                - 清屏</div>
-          `);
-          break;
-
-        case 'ping':
-          printCLI(`PING ${currentPath}: launching 3 high-energy probe packets...`, 'text-amber-300');
-          for (let i = 0; i < 3; i++) setTimeout(() => spawnPacket(true), i * 180);
-          break;
-
-        case 'traceroute':
-        case 'tracert':
-          printCLI(`traceroute to ${currentPath}, 3 hops max:`, 'text-sky-300');
-          setTimeout(() => {
-            bounceState.switch.v = 5.0;
-            printCLI(' 1  SW-CORE-01 (10.0.0.1)  0.8 ms  MAC miss -> 转发给网关', 'text-cyan-300');
-          }, 220);
-          setTimeout(() => {
-            bounceState.router.v = 5.0;
-            routerAlertFlash = 1.0;
-            printCLI(' 2  RTR-EDGE-01 (10.0.0.254)  2.4 ms  No route to host!', 'text-amber-300');
-          }, 680);
-          setTimeout(() => {
-            bounceState.firewall.v = 5.2;
-            shieldRippleProgress = 0;
-            spawnSparks(shieldLocalPos, 30);
-            printCLI(' 3  FW-SEC-404  * * *  DENIED (ACL #404 — 走错路了！)', 'text-rose-400');
-          }, 1150);
-          break;
-
-        case 'boom':
-          triggerParticleShockwave(new THREE.Vector3(0, 4.2, -5.5), 0.58, 999);
-          printCLI('💥 404 粒子超新星冲击波已释放！', 'text-rose-400');
-          break;
-
-        case 'theme':
-          if (THEMES[arg]) {
-            setTheme(arg);
-            printCLI(`主题已切换为：${THEMES[arg].label}`, 'text-emerald-300');
-          } else {
-            printCLI('用法: theme aurora | alert | matrix | cyber', 'text-amber-300');
-          }
-          break;
-
-        case 'field':
-          if (arg === 'repel' || arg === 'attract') {
-            setForceMode(arg);
-            printCLI(`鼠标力场已切换为：${arg === 'repel' ? '排斥波' : '引力场'}`, 'text-sky-300');
-          } else {
-            printCLI('用法: field repel | attract', 'text-amber-300');
-          }
-          break;
-
-        case 'bubbles':
-          if (arg === 'on' || arg === 'off') {
-            setBubblesVisible(arg === 'on');
-            printCLI(`设备吐槽气泡已${arg === 'on' ? '开启' : '隐藏'}`, 'text-sky-300');
-          } else {
-            printCLI('用法: bubbles on | off', 'text-amber-300');
-          }
-          break;
-
-        case 'whoami':
-          printCLI(`visitor@ovovco-404 — 状态：迷路访客 (当前位于禁行路径 ${currentPath})`, 'text-amber-300');
-          break;
-
-        case 'home':
-          printCLI('正在跳转回 ovovco 主页 (/) ...', 'text-emerald-400');
-          setTimeout(() => { window.location.href = '/'; }, 350);
-          break;
-
-        case 'cd':
-          if (arg === '/' || arg === '~') {
-            printCLI('正在跳转回 ovovco 主页 (/) ...', 'text-emerald-400');
-            setTimeout(() => { window.location.href = '/'; }, 350);
-          } else {
-            printCLI(`cd: ${arg || ''}: 走错路了，只有 "/" 可以回去`, 'text-rose-400');
-          }
-          break;
-
-        case 'clear':
-          cliOutput.innerHTML = '';
-          break;
-
-        default:
-          printCLI(`command not found: ${cmd} (输入 help 查看可用命令)`, 'text-rose-400');
-      }
-    });
-
-    // =========================================================
-    // 10. 3D -> 2D 气泡投影与窗口自适应
-    // =========================================================
-    const projVec = new THREE.Vector3();
-    const bubbleEls = {
-      switch: document.getElementById('bubble-switch'),
-      router: document.getElementById('bubble-router'),
-      firewall: document.getElementById('bubble-firewall')
-    };
-
-    function updateBubbles() {
-      if (!bubblesVisible) return;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      for (const key of ['switch', 'router', 'firewall']) {
-        const anchor = deviceRoots[key].localAnchor;
-        projVec.copy(anchor).add(topologyGroup.position);
-        projVec.y += bounceState[key].y;
-        projVec.project(camera);
-
-        const el = bubbleEls[key];
-        if (projVec.z > 1) {
-          el.style.opacity = '0';
-          continue;
+      function formatDepth(km) {
+        if (km < 1e8) {
+          return (km / 1e4).toFixed(2) + ' 万 km';
         }
-        const sx = Math.max(95, Math.min(w - 95, (projVec.x * 0.5 + 0.5) * w));
-        const sy = Math.max(125, Math.min(h - 175, (-projVec.y * 0.5 + 0.5) * h));
-        el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -100%)`;
-        el.style.opacity = '1';
-      }
-    }
-
-    window.addEventListener('resize', () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      composer.setSize(w, h);
-      bloomPass.setSize(w, h);
-      particleUniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
-    });
-
-    // =========================================================
-    // 11. 主动画循环 (60fps)
-    // =========================================================
-    const clock = new THREE.Clock();
-    const camDir = new THREE.Vector3();
-    const shieldWorldTemp = new THREE.Vector3();
-    let autoSpawnTimer = 0;
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
-
-      particleUniforms.uTime.value = elapsed;
-
-      // 1. 鼠标 3D 力场投影
-      if (isPointerActive) {
-        raycaster.setFromCamera(pointerNDC, camera);
-        camera.getWorldDirection(camDir);
-        forcePlane.setFromNormalAndCoplanarPoint(camDir.negate(), new THREE.Vector3(0, 3.5, -4));
-        raycaster.ray.intersectPlane(forcePlane, mouse3DWorld);
-      }
-
-      // 2. 更新 6,500 颗粒子弹性回位 + 呼吸 + 鼠标力场
-      const stiffness = 0.052;
-      const damping = 0.87;
-      const forceR = 3.2;
-      const forceRSq = forceR * forceR;
-
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const ix = i * 3;
-        let tx = pTargets[ix];
-        let ty = pTargets[ix + 1];
-        let tz = pTargets[ix + 2];
-
-        if (i < TEXT_PARTICLE_COUNT) {
-          ty += Math.sin(elapsed * 1.4 + pRandoms[i]) * 0.14;
-        } else {
-          tx += Math.sin(elapsed * 0.4 + pRandoms[i]) * 0.25;
-          ty += Math.cos(elapsed * 0.35 + pRandoms[i]) * 0.22;
+        var au = km / 1.496e8;
+        if (au < 63241) {
+          return au.toFixed(2) + ' AU';
         }
+        return (au / 63241).toFixed(4) + ' 光年';
+      }
 
-        pVelocities[ix] += (tx - pPositions[ix]) * stiffness;
-        pVelocities[ix + 1] += (ty - pPositions[ix + 1]) * stiffness;
-        pVelocities[ix + 2] += (tz - pPositions[ix + 2]) * stiffness;
+      // =========================================================
+      // 4. 3 路 CDN 容灾加载 Three.js r128 并构建无尽黑洞 3D 场景
+      // =========================================================
+      var THREE_CDNS = [
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+        'https://unpkg.com/three@0.128.0/build/three.min.js'
+      ];
 
-        if (isPointerActive) {
-          const dx = pPositions[ix] - mouse3DWorld.x;
-          const dy = pPositions[ix + 1] - mouse3DWorld.y;
-          const dz = pPositions[ix + 2] - mouse3DWorld.z;
-          const dSq = dx * dx + dy * dy + dz * dz;
-          if (dSq < forceRSq && dSq > 0.0001) {
-            const dist = Math.sqrt(dSq);
-            const str = (1 - dist / forceR) * 0.22;
-            if (forceMode === 'repel') {
-              pVelocities[ix] += (dx / dist) * str;
-              pVelocities[ix + 1] += (dy / dist) * str;
-              pVelocities[ix + 2] += (dz / dist) * str;
-            } else {
-              pVelocities[ix] += (-dx / dist) * str * 0.7 - (dy / dist) * str * 0.3;
-              pVelocities[ix + 1] += (-dy / dist) * str * 0.7 + (dx / dist) * str * 0.3;
-              pVelocities[ix + 2] += (-dz / dist) * str * 0.7;
+      function loadThreeAndBoot(idx) {
+        if (window.THREE) {
+          initBlackHoleEngine();
+          return;
+        }
+        if (idx >= THREE_CDNS.length) return;
+        var s = document.createElement('script');
+        s.src = THREE_CDNS[idx];
+        s.async = true;
+        s.onload = function () {
+          if (window.THREE) initBlackHoleEngine();
+          else loadThreeAndBoot(idx + 1);
+        };
+        s.onerror = function () {
+          loadThreeAndBoot(idx + 1);
+        };
+        document.head.appendChild(s);
+      }
+
+      function initBlackHoleEngine() {
+        try {
+          var THREE = window.THREE;
+          var container = document.getElementById('webgl-container');
+          var scene = new THREE.Scene();
+          scene.fog = new THREE.FogExp2(0x020308, 0.014);
+
+          var camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 220);
+          var renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance'
+          });
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2));
+          container.appendChild(renderer.domElement);
+
+          // -------------------------------------------------------
+          // 4.1 轨道相机参数（桌面端居中偏上，移动端避开底部文案）
+          // -------------------------------------------------------
+          function getDefaultLookY() {
+            return window.innerWidth <= 768 ? -1.35 : -0.65;
+          }
+          function getDefaultRadius() {
+            return window.innerWidth <= 768 ? 17.5 : 13.5;
+          }
+
+          var orbit = {
+            theta: 0,
+            phi: Math.PI / 2 - 0.16,
+            radius: getDefaultRadius(),
+            targetTheta: 0,
+            targetPhi: Math.PI / 2 - 0.16,
+            targetRadius: getDefaultRadius(),
+            lookY: getDefaultLookY(),
+            targetLookY: getDefaultLookY(),
+            isDragging: false,
+            lastX: 0,
+            lastY: 0,
+            pinchDist: 0,
+            mouseNormX: 0,
+            mouseNormY: 0
+          };
+
+          // -------------------------------------------------------
+          // 4.2 共享 GLSL 调色板 Uniforms（支持三套主题平滑插值）
+          // -------------------------------------------------------
+          var initPal = THEMES[state.theme];
+          var curInner = new THREE.Color(initPal.inner[0], initPal.inner[1], initPal.inner[2]);
+          var curMid = new THREE.Color(initPal.mid[0], initPal.mid[1], initPal.mid[2]);
+          var curOuter = new THREE.Color(initPal.outer[0], initPal.outer[1], initPal.outer[2]);
+          var targetInner = curInner.clone();
+          var targetMid = curMid.clone();
+          var targetOuter = curOuter.clone();
+
+          var bhUniforms = {
+            uTime: { value: 0 },
+            uWarp: { value: 0 },
+            uColInner: { value: curInner },
+            uColMid: { value: curMid },
+            uColOuter: { value: curOuter }
+          };
+
+          // -------------------------------------------------------
+          // 4.3 核心黑洞系统 (事件视界 + 光子环 + 漩涡吸积盘 + 引力透镜 + 双极喷流)
+          // -------------------------------------------------------
+          var blackHoleGroup = new THREE.Group();
+          blackHoleGroup.position.set(0, 0.5, -2.5);
+          scene.add(blackHoleGroup);
+
+          var tiltedDiskGroup = new THREE.Group();
+          tiltedDiskGroup.rotation.x = 0.24;
+          tiltedDiskGroup.rotation.z = -0.22;
+          blackHoleGroup.add(tiltedDiskGroup);
+
+          // A. 纯黑事件视界球体 + 锐利光子环 (Photon Ring)
+          var horizonMat = new THREE.ShaderMaterial({
+            uniforms: bhUniforms,
+            vertexShader: [
+              'varying vec3 vWorldNormal;',
+              'varying vec3 vWorldPos;',
+              'void main() {',
+              '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+              '  vWorldPos = wp.xyz;',
+              '  vWorldNormal = normalize(mat3(modelMatrix) * normal);',
+              '  gl_Position = projectionMatrix * viewMatrix * wp;',
+              '}'
+            ].join('\n'),
+            fragmentShader: [
+              'uniform float uTime;',
+              'uniform float uWarp;',
+              'uniform vec3 uColInner;',
+              'uniform vec3 uColMid;',
+              'varying vec3 vWorldNormal;',
+              'varying vec3 vWorldPos;',
+              'void main() {',
+              '  vec3 N = normalize(vWorldNormal);',
+              '  vec3 V = normalize(cameraPosition - vWorldPos);',
+              '  float ndotv = clamp(dot(N, V), 0.0, 1.0);',
+              '  float rim = pow(1.0 - ndotv, 6.2) * (1.55 + uWarp * 0.7);',
+              '  float hotEdge = pow(1.0 - ndotv, 11.0);',
+              '  float pulse = 0.92 + 0.08 * sin(uTime * 4.0 + N.y * 9.0);',
+              '  vec3 col = mix(uColMid, uColInner, hotEdge) * rim * pulse;',
+              '  gl_FragColor = vec4(col, 1.0);',
+              '}'
+            ].join('\n')
+          });
+          var horizonMesh = new THREE.Mesh(new THREE.SphereGeometry(2.15, 56, 56), horizonMat);
+          tiltedDiskGroup.add(horizonMesh);
+
+          // B. GLSL 漩涡主吸积盘（无缝极坐标扭曲 fBM + 相对论多普勒增亮）
+          var diskMat = new THREE.ShaderMaterial({
+            uniforms: bhUniforms,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            blending: THREE.AdditiveBlending,
+            vertexShader: [
+              'varying vec2 vUv;',
+              'void main() {',
+              '  vUv = uv;',
+              '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+              '}'
+            ].join('\n'),
+            fragmentShader: [
+              'uniform float uTime;',
+              'uniform float uWarp;',
+              'uniform vec3 uColInner;',
+              'uniform vec3 uColMid;',
+              'uniform vec3 uColOuter;',
+              'varying vec2 vUv;',
+              'float hash21(vec2 p) {',
+              '  p = fract(p * vec2(123.34, 456.21));',
+              '  p += dot(p, p + 45.32);',
+              '  return fract(p.x * p.y);',
+              '}',
+              'float noise21(vec2 p) {',
+              '  vec2 i = floor(p);',
+              '  vec2 f = fract(p);',
+              '  f = f * f * (3.0 - 2.0 * f);',
+              '  float a = hash21(i);',
+              '  float b = hash21(i + vec2(1.0, 0.0));',
+              '  float c = hash21(i + vec2(0.0, 1.0));',
+              '  float d = hash21(i + vec2(1.0, 1.0));',
+              '  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);',
+              '}',
+              'float fbm21(vec2 p) {',
+              '  float v = 0.0, a = 0.5;',
+              '  for (int i = 0; i < 4; i++) {',
+              '    v += a * noise21(p);',
+              '    p = p * 2.06 + vec2(1.7, 9.2);',
+              '    a *= 0.5;',
+              '  }',
+              '  return v;',
+              '}',
+              'void main() {',
+              '  vec2 p = (vUv - 0.5) * 2.0;',
+              '  float r = length(p);',
+              '  if (r < 0.21 || r > 1.0) discard;',
+              '  float spin = uTime * (0.65 + uWarp * 1.1);',
+              '  float twist = -spin + 3.6 / (r + 0.14);',
+              '  float ct = cos(twist), st = sin(twist);',
+              '  vec2 q = mat2(ct, -st, st, ct) * p;',
+              '  float plasma = fbm21(q * 4.4 + vec2(uTime * 0.14, -uTime * 0.09));',
+              '  float rings = 0.56 + 0.44 * sin(r * 52.0 - uTime * (3.2 + uWarp * 4.0) + plasma * 5.2);',
+              '  float innerEdge = smoothstep(0.21, 0.27, r);',
+              '  float outerFade = 1.0 - smoothstep(0.42, 1.0, r);',
+              '  float iscoBoost = exp(-pow((r - 0.265) * 18.0, 2.0)) * 0.85;',
+              '  float density = innerEdge * outerFade * (0.45 + 0.98 * plasma) * rings + iscoBoost;',
+              '  float doppler = 0.76 + 0.38 * clamp(-p.x / max(r, 0.01), -1.0, 1.0);',
+              '  float heat = clamp(1.0 - (r - 0.21) * 1.38, 0.0, 1.0);',
+              '  vec3 col = mix(uColOuter, uColMid, smoothstep(0.0, 0.48, heat));',
+              '  col = mix(col, uColInner, smoothstep(0.45, 0.92, heat));',
+              '  col += vec3(0.95, 0.98, 1.0) * iscoBoost * 0.45;',
+              '  gl_FragColor = vec4(col * doppler * (1.22 + uWarp * 0.35), clamp(density * 1.2, 0.0, 0.96));',
+              '}'
+            ].join('\n')
+          });
+          var diskMesh = new THREE.Mesh(new THREE.PlaneGeometry(19.2, 19.2), diskMat);
+          diskMesh.rotation.x = Math.PI / 2;
+          tiltedDiskGroup.add(diskMesh);
+
+          // C. 引力透镜爱因斯坦弯曲光环 (Billboard 始终面向相机)
+          var lensMat = new THREE.ShaderMaterial({
+            uniforms: bhUniforms,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            vertexShader: [
+              'varying vec2 vUv;',
+              'void main() {',
+              '  vUv = uv;',
+              '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+              '}'
+            ].join('\n'),
+            fragmentShader: [
+              'uniform float uTime;',
+              'uniform float uWarp;',
+              'uniform vec3 uColInner;',
+              'uniform vec3 uColMid;',
+              'varying vec2 vUv;',
+              'void main() {',
+              '  vec2 p = (vUv - 0.5) * 2.0;',
+              '  float r = length(p);',
+              '  if (r < 0.28 || r > 1.0) discard;',
+              '  float sharp = exp(-pow((r - 0.345) * 25.0, 2.0));',
+              '  float halo = exp(-pow((r - 0.375) * 5.8, 2.0)) * (0.52 + uWarp * 0.24);',
+              '  float arch = 0.56 + 0.44 * abs(p.y / max(r, 0.01));',
+              '  float swirl = 0.86 + 0.14 * sin(atan(p.y, p.x) * 6.0 - uTime * (2.4 + uWarp * 3.0));',
+              '  float alpha = (sharp + halo * arch) * swirl;',
+              '  vec3 col = mix(uColMid, uColInner, sharp);',
+              '  gl_FragColor = vec4(col * 1.2, clamp(alpha * 0.92, 0.0, 0.95));',
+              '}'
+            ].join('\n')
+          });
+          var lensMesh = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 13.2), lensMat);
+          blackHoleGroup.add(lensMesh);
+
+          // D. 微弱相对论双极喷流
+          var jetMat = new THREE.MeshBasicMaterial({
+            color: initPal.jetHex,
+            transparent: true,
+            opacity: 0.14,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          });
+          var jetTop = new THREE.Mesh(new THREE.ConeGeometry(0.95, 11, 24, 1, true), jetMat);
+          jetTop.position.y = 7.4;
+          jetTop.rotation.x = Math.PI;
+          var jetBot = new THREE.Mesh(new THREE.ConeGeometry(0.95, 11, 24, 1, true), jetMat);
+          jetBot.position.y = -7.4;
+          tiltedDiskGroup.add(jetTop, jetBot);
+
+          // -------------------------------------------------------
+          // 4.4 无尽时空引力井隧道（26 层扭曲空间圆环无限向奇点坍缩）
+          // -------------------------------------------------------
+          var TUNNEL_RING_COUNT = IS_MOBILE ? 20 : 28;
+          var tunnelGroup = new THREE.Group();
+          tunnelGroup.position.copy(blackHoleGroup.position);
+          scene.add(tunnelGroup);
+
+          var tunnelRings = [];
+          var baseRingGeo = new THREE.TorusGeometry(1, 0.008, 6, 72);
+          for (var rIdx = 0; rIdx < TUNNEL_RING_COUNT; rIdx++) {
+            var rMat = new THREE.MeshBasicMaterial({
+              color: initPal.ringHex,
+              transparent: true,
+              opacity: 0.25,
+              blending: THREE.AdditiveBlending,
+              depthWrite: false
+            });
+            var rMesh = new THREE.Mesh(baseRingGeo, rMat);
+            tunnelGroup.add(rMesh);
+            tunnelRings.push({
+              mesh: rMesh,
+              mat: rMat,
+              phase: rIdx / TUNNEL_RING_COUNT // 0(远处入口) -> 1(被吸入奇点)
+            });
+          }
+
+          // -------------------------------------------------------
+          // 4.5 无尽坠落星尘流光（LineSegments 模拟光速拉伸与空间下坠）
+          // -------------------------------------------------------
+          var STREAK_COUNT = IS_MOBILE ? 480 : 950;
+          var streakPositions = new Float32Array(STREAK_COUNT * 6);
+          var streakMeta = [];
+          for (var si = 0; si < STREAK_COUNT; si++) {
+            streakMeta.push({
+              angle: Math.random() * Math.PI * 2,
+              radius: 4.5 + Math.random() * 22,
+              z: -35 + Math.random() * 68, // 从镜头后方无限延伸到深渊
+              speed: 6 + Math.random() * 14,
+              spin: (Math.random() > 0.5 ? 1 : -1) * (0.15 + Math.random() * 0.45)
+            });
+          }
+          var streakGeo = new THREE.BufferGeometry();
+          streakGeo.setAttribute('position', new THREE.BufferAttribute(streakPositions, 3));
+          var streakMat = new THREE.LineBasicMaterial({
+            color: initPal.streakHex,
+            transparent: true,
+            opacity: 0.62,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          var streakLines = new THREE.LineSegments(streakGeo, streakMat);
+          scene.add(streakLines);
+
+          // -------------------------------------------------------
+          // 4.6 无尽螺旋吞噬等离子余烬（吸积盘外围持续盘旋吸入）
+          // -------------------------------------------------------
+          var EMBER_COUNT = IS_MOBILE ? 650 : 1350;
+          var emberPos = new Float32Array(EMBER_COUNT * 3);
+          var emberMeta = [];
+          for (var ei = 0; ei < EMBER_COUNT; ei++) {
+            var er = 2.6 + Math.random() * 9.8;
+            var ea = Math.random() * Math.PI * 2;
+            var ey = (Math.random() - 0.5) * (0.35 + (er - 2.6) * 0.08);
+            emberMeta.push({ r: er, a: ea, y: ey, baseSpd: 1.5 / Math.pow(er, 0.85) });
+            emberPos[ei * 3] = Math.cos(ea) * er;
+            emberPos[ei * 3 + 1] = ey;
+            emberPos[ei * 3 + 2] = Math.sin(ea) * er;
+          }
+          var emberGeo = new THREE.BufferGeometry();
+          emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPos, 3));
+          var emberMat = new THREE.PointsMaterial({
+            color: initPal.emberHex,
+            size: IS_MOBILE ? 0.14 : 0.11,
+            transparent: true,
+            opacity: 0.82,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          var emberPoints = new THREE.Points(emberGeo, emberMat);
+          tiltedDiskGroup.add(emberPoints);
+
+          // 背景深空远星
+          var BG_STAR_COUNT = IS_MOBILE ? 500 : 1100;
+          var bgPos = new Float32Array(BG_STAR_COUNT * 3);
+          for (var bi = 0; bi < BG_STAR_COUNT; bi++) {
+            var br = 45 + Math.random() * 85;
+            var bth = Math.random() * Math.PI * 2;
+            var bph = Math.acos(2 * Math.random() - 1);
+            bgPos[bi * 3] = br * Math.sin(bph) * Math.cos(bth);
+            bgPos[bi * 3 + 1] = br * Math.cos(bph);
+            bgPos[bi * 3 + 2] = br * Math.sin(bph) * Math.sin(bth);
+          }
+          var bgGeo = new THREE.BufferGeometry();
+          bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+          var bgStars = new THREE.Points(
+            bgGeo,
+            new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.22, transparent: true, opacity: 0.65, fog: false })
+          );
+          scene.add(bgStars);
+
+          // -------------------------------------------------------
+          // 4.7 注册主题切换与视角重置回调
+          // -------------------------------------------------------
+          engineHooks.setTheme = function (key) {
+            var pal = THEMES[key];
+            targetInner.setRGB(pal.inner[0], pal.inner[1], pal.inner[2]);
+            targetMid.setRGB(pal.mid[0], pal.mid[1], pal.mid[2]);
+            targetOuter.setRGB(pal.outer[0], pal.outer[1], pal.outer[2]);
+            streakMat.color.setHex(pal.streakHex);
+            emberMat.color.setHex(pal.emberHex);
+            jetMat.color.setHex(pal.jetHex);
+            for (var ri = 0; ri < tunnelRings.length; ri++) {
+              tunnelRings[ri].mat.color.setHex(pal.ringHex);
             }
+          };
+
+          engineHooks.resetView = function () {
+            orbit.targetTheta = 0;
+            orbit.targetPhi = Math.PI / 2 - 0.16;
+            orbit.targetRadius = getDefaultRadius();
+            orbit.targetLookY = getDefaultLookY();
+          };
+
+          // -------------------------------------------------------
+          // 4.8 电脑鼠标 & 移动端触摸手势交互
+          // -------------------------------------------------------
+          var dom = renderer.domElement;
+          dom.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+          dom.addEventListener('mousedown', function (e) {
+            orbit.isDragging = true;
+            orbit.lastX = e.clientX;
+            orbit.lastY = e.clientY;
+          });
+          window.addEventListener('mousemove', function (e) {
+            orbit.mouseNormX = (e.clientX / window.innerWidth) * 2 - 1;
+            orbit.mouseNormY = (e.clientY / window.innerHeight) * 2 - 1;
+            if (!orbit.isDragging) return;
+            orbit.targetTheta -= (e.clientX - orbit.lastX) * 0.0058;
+            orbit.targetPhi = Math.max(0.32, Math.min(Math.PI - 0.32, orbit.targetPhi - (e.clientY - orbit.lastY) * 0.0058));
+            orbit.lastX = e.clientX;
+            orbit.lastY = e.clientY;
+          });
+          window.addEventListener('mouseup', function () {
+            orbit.isDragging = false;
+          });
+
+          dom.addEventListener('wheel', function (e) {
+            e.preventDefault();
+            orbit.targetRadius = Math.max(6.2, Math.min(28, orbit.targetRadius + e.deltaY * 0.01));
+          }, { passive: false });
+
+          // 移动端单指环视 + 双指缩放
+          dom.addEventListener('touchstart', function (e) {
+            if (e.touches.length === 1) {
+              orbit.isDragging = true;
+              orbit.lastX = e.touches[0].clientX;
+              orbit.lastY = e.touches[0].clientY;
+            } else if (e.touches.length === 2) {
+              orbit.isDragging = false;
+              orbit.pinchDist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+              );
+            }
+          }, { passive: true });
+
+          dom.addEventListener('touchmove', function (e) {
+            if (e.touches.length === 1 && orbit.isDragging) {
+              var tx = e.touches[0].clientX;
+              var ty = e.touches[0].clientY;
+              orbit.targetTheta -= (tx - orbit.lastX) * 0.0065;
+              orbit.targetPhi = Math.max(0.32, Math.min(Math.PI - 0.32, orbit.targetPhi - (ty - orbit.lastY) * 0.0065));
+              orbit.lastX = tx;
+              orbit.lastY = ty;
+            } else if (e.touches.length === 2) {
+              var d = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+              );
+              orbit.targetRadius = Math.max(7.2, Math.min(28, orbit.targetRadius - (d - orbit.pinchDist) * 0.035));
+              orbit.pinchDist = d;
+            }
+          }, { passive: true });
+
+          dom.addEventListener('touchend', function () {
+            orbit.isDragging = false;
+          });
+
+          window.addEventListener('resize', function () {
+            IS_MOBILE = window.innerWidth <= 768;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2));
+            orbit.targetLookY = getDefaultLookY();
+            resizeFallback();
+          });
+
+          // WebGL 启动成功，淡出 2D 兜底画布
+          state.webglReady = true;
+          fbCanvas.style.opacity = '0';
+          setTimeout(function () { fbCanvas.style.display = 'none'; }, 700);
+
+          // -------------------------------------------------------
+          // 4.9 主 60FPS 无尽动画循环
+          // -------------------------------------------------------
+          var clock = new THREE.Clock();
+
+          function animate() {
+            requestAnimationFrame(animate);
+            var dt = Math.min(clock.getDelta(), 0.05);
+            var elapsed = clock.getElapsedTime();
+
+            // 1. 跃迁系数平滑过渡
+            var targetWarp = (state.warpToggle || state.warpHold) ? 1.0 : 0.0;
+            state.warpFactor += (targetWarp - state.warpFactor) * Math.min(1, dt * 4.5);
+            bhUniforms.uTime.value = elapsed;
+            bhUniforms.uWarp.value = state.warpFactor;
+
+            // 2. 主题色平滑插值
+            curInner.lerp(targetInner, 0.08);
+            curMid.lerp(targetMid, 0.08);
+            curOuter.lerp(targetOuter, 0.08);
+
+            // 3. 无尽坠落深度与时间膨胀遥测（永不封顶）
+            var speedKmPerSec = 4200 + state.warpFactor * 680000;
+            state.depthKm += speedKmPerSec * dt;
+            if (hudDepth) hudDepth.textContent = formatDepth(state.depthKm);
+            if (hudDilation) {
+              var dil = 1.12 + Math.sin(elapsed * 1.4) * 0.06 + state.warpFactor * (48.5 + Math.sin(elapsed * 9) * 2.4);
+              hudDilation.textContent = dil.toFixed(2) + 'x';
+            }
+
+            // 4. 镜头阻尼环绕 + 鼠标轻微视差 + 加速坠落 FOV 拉伸与微震
+            if (state.autoDrift && !orbit.isDragging) {
+              orbit.targetTheta += dt * (0.11 + state.warpFactor * 0.25);
+            }
+            orbit.theta += (orbit.targetTheta - orbit.theta) * 0.06;
+            orbit.phi += (orbit.targetPhi - orbit.phi) * 0.06;
+            orbit.radius += (orbit.targetRadius - orbit.radius) * 0.06;
+            orbit.lookY += (orbit.targetLookY - orbit.lookY) * 0.06;
+
+            var targetFov = 56 + state.warpFactor * 18;
+            if (Math.abs(camera.fov - targetFov) > 0.05) {
+              camera.fov += (targetFov - camera.fov) * 0.08;
+              camera.updateProjectionMatrix();
+            }
+
+            var shake = state.warpFactor * 0.075;
+            var sx = (Math.random() - 0.5) * shake;
+            var sy = (Math.random() - 0.5) * shake;
+            var parallaxX = !IS_MOBILE ? orbit.mouseNormX * 0.55 : 0;
+            var parallaxY = !IS_MOBILE ? -orbit.mouseNormY * 0.35 : 0;
+
+            camera.position.set(
+              blackHoleGroup.position.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta) + parallaxX + sx,
+              blackHoleGroup.position.y + orbit.radius * Math.cos(orbit.phi) + parallaxY + sy,
+              blackHoleGroup.position.z + orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta)
+            );
+            camera.lookAt(
+              blackHoleGroup.position.x,
+              blackHoleGroup.position.y + orbit.lookY,
+              blackHoleGroup.position.z
+            );
+
+            // 引力透镜始终正对相机
+            lensMesh.lookAt(camera.position);
+
+            // 5. 更新无尽时空引力井隧道圆环（从相机外围持续收缩坠向事件视界）
+            tunnelGroup.lookAt(camera.position);
+            var ringSpeed = 0.14 + state.warpFactor * 0.42;
+            for (var ri = 0; ri < TUNNEL_RING_COUNT; ri++) {
+              var tr = tunnelRings[ri];
+              tr.phase += dt * ringSpeed;
+              if (tr.phase >= 1.0) tr.phase -= 1.0;
+
+              // phase: 0（靠近相机的大圆环）-> 1（坠入黑洞奇点的微缩圆环）
+              var zPos = 22.0 * (1.0 - tr.phase) - 0.4;
+              var scaleR = 2.05 + Math.pow(1.0 - tr.phase, 2.05) * 18.5;
+              tr.mesh.position.z = zPos;
+              tr.mesh.scale.set(scaleR, scaleR, 1);
+              tr.mesh.rotation.z = elapsed * 0.25 + tr.phase * 4.2;
+
+              // 两端柔和淡入淡出，形成无缝无限循环
+              var fadeIn = Math.min(1, tr.phase * 4.5);
+              var fadeOut = Math.min(1, (1.0 - tr.phase) * 5.0);
+              tr.mat.opacity = fadeIn * fadeOut * (0.22 + state.warpFactor * 0.24);
+            }
+
+            // 6. 更新无尽坠落星尘流光（被黑洞引力不断向中心弯曲吞噬）
+            var sArr = streakGeo.attributes.position.array;
+            var sMul = 1.0 + state.warpFactor * 3.8;
+            for (var sj = 0; sj < STREAK_COUNT; sj++) {
+              var sm = streakMeta[sj];
+              sm.z -= sm.speed * sMul * dt;
+              sm.angle += sm.spin * (1.0 + state.warpFactor * 1.4) * dt;
+
+              // 无限循环重置到远处入口
+              if (sm.z < -26) {
+                sm.z = 26 + Math.random() * 14;
+                sm.radius = 4.2 + Math.random() * 22;
+                sm.angle = Math.random() * Math.PI * 2;
+              }
+
+              // 越接近黑洞，轨道越向中心收缩弯曲
+              var progress = Math.max(0, Math.min(1, (26 - sm.z) / 52));
+              var bendR = sm.radius * (1.0 - progress * 0.72) + 2.1;
+              var hx = blackHoleGroup.position.x + Math.cos(sm.angle) * bendR;
+              var hy = blackHoleGroup.position.y + Math.sin(sm.angle) * bendR;
+              var hz = blackHoleGroup.position.z + sm.z;
+
+              var tailZ = sm.z + (1.1 + state.warpFactor * 4.2) * (sm.speed * 0.12);
+              var tailProg = Math.max(0, Math.min(1, (26 - tailZ) / 52));
+              var tailR = sm.radius * (1.0 - tailProg * 0.72) + 2.1;
+              var tx = blackHoleGroup.position.x + Math.cos(sm.angle - sm.spin * 0.05) * tailR;
+              var ty = blackHoleGroup.position.y + Math.sin(sm.angle - sm.spin * 0.05) * tailR;
+              var tz = blackHoleGroup.position.z + tailZ;
+
+              var idx6 = sj * 6;
+              sArr[idx6] = hx;
+              sArr[idx6 + 1] = hy;
+              sArr[idx6 + 2] = hz;
+              sArr[idx6 + 3] = tx;
+              sArr[idx6 + 4] = ty;
+              sArr[idx6 + 5] = tz;
+            }
+            streakGeo.attributes.position.needsUpdate = true;
+
+            // 7. 更新吸积盘螺旋吸入等离子余烬
+            var eArr = emberGeo.attributes.position.array;
+            for (var ej = 0; ej < EMBER_COUNT; ej++) {
+              var em = emberMeta[ej];
+              em.a += dt * em.baseSpd * (1.0 + state.warpFactor * 2.2);
+              em.r -= dt * (0.26 + state.warpFactor * 1.15);
+              if (em.r < 2.35) {
+                em.r = 9.5 + Math.random() * 2.8;
+                em.a = Math.random() * Math.PI * 2;
+              }
+              eArr[ej * 3] = Math.cos(em.a) * em.r;
+              eArr[ej * 3 + 1] = em.y * (em.r / 7.0);
+              eArr[ej * 3 + 2] = Math.sin(em.a) * em.r;
+            }
+            emberGeo.attributes.position.needsUpdate = true;
+
+            // 8. 远空背景星场缓慢自转
+            bgStars.rotation.y = elapsed * 0.015;
+            bgStars.rotation.z = elapsed * 0.008;
+
+            renderer.render(scene, camera);
           }
-        }
 
-        pVelocities[ix] *= damping;
-        pVelocities[ix + 1] *= damping;
-        pVelocities[ix + 2] *= damping;
-
-        pPositions[ix] += pVelocities[ix];
-        pPositions[ix + 1] += pVelocities[ix + 1];
-        pPositions[ix + 2] += pVelocities[ix + 2];
-      }
-      particleGeo.attributes.position.needsUpdate = true;
-
-      // 3. 交换机 LED 闪烁
-      if (switchBoostTimer > 0) switchBoostTimer = Math.max(0, switchBoostTimer - dt);
-      const swSpeedMult = switchBoostTimer > 0 ? 2.6 : 1.0;
-      for (const led of switchLeds) {
-        const on = Math.sin(elapsed * led.speed * swSpeedMult + led.phase) > -0.15 ? 1.0 : 0.16;
-        led.mat.color.copy(led.baseColor).multiplyScalar(on);
-      }
-
-      // 4. 路由器全息罗盘 & 告警闪烁
-      holoOuter.rotation.z = elapsed * 0.55;
-      holoInner.rotation.z = -elapsed * 0.95;
-      needleGroup.rotation.y = Math.sin(elapsed * 2.5) * 1.8 + elapsed * 0.75;
-      routerCoreOrb.rotation.y = elapsed * 1.8;
-      if (routerAlertFlash > 0) {
-        routerAlertFlash = Math.max(0, routerAlertFlash - dt * 1.8);
-        routerCoreOrb.scale.setScalar(1 + routerAlertFlash * 0.45);
-        routerAlertMat.color.setHex(routerAlertFlash > 0.25 ? 0xef4444 : 0xfbbf24);
-      } else {
-        routerCoreOrb.scale.setScalar(1);
-        routerAlertMat.color.setHex(0xfbbf24);
-      }
-
-      // 5. 防火墙护盾呼吸、警示灯 & 撞击波纹
-      shieldMat.opacity = 0.74 + Math.sin(elapsed * 3.6) * 0.14;
-      fwBeaconMat.color.setHex(Math.sin(elapsed * 7.5) > 0 ? 0xef4444 : 0x7f1d1d);
-      if (shieldRippleProgress < 1) {
-        shieldRippleProgress = Math.min(1, shieldRippleProgress + dt * 2.2);
-        rippleMesh.scale.setScalar(0.6 + shieldRippleProgress * 4.5);
-        rippleMat.opacity = (1 - shieldRippleProgress) * 0.92;
-      } else {
-        rippleMat.opacity = 0;
-      }
-
-      // 6. 设备弹跳物理
-      for (const key of ['switch', 'router', 'firewall']) {
-        const b = bounceState[key];
-        if (b.y > 0 || b.v !== 0) {
-          b.y += b.v * dt;
-          b.v -= 22 * dt;
-          if (b.y <= 0) { b.y = 0; b.v = 0; }
-          deviceRoots[key].group.position.y = b.y;
+          animate();
+        } catch (err) {
+          // WebGL 不可用时平滑保持 2D 无尽黑洞动画
+          fbCanvas.style.display = 'block';
+          fbCanvas.style.opacity = '1';
         }
       }
 
-      // 7. 自动数据包流动与护盾拦截
-      autoSpawnTimer += dt;
-      if (autoSpawnTimer >= 2.1) {
-        autoSpawnTimer = 0;
-        spawnPacket(false);
-      }
-
-      for (let i = packets.length - 1; i >= 0; i--) {
-        const pk = packets[i];
-        pk.t += dt * pk.speed;
-        pk.group.rotation.y += dt * 4.2;
-        pk.group.rotation.x += dt * 2.6;
-
-        if (pk.t >= 1) {
-          pk.t = 0;
-          pk.stage++;
-          if (pk.stage === 1) {
-            switchBoostTimer = 0.6;
-          } else if (pk.stage === 2) {
-            routerAlertFlash = 1.0;
-            pk.haloMat.color.setHex(0xfbbf24);
-            if (pk.isPing) addSyslog('RTR-EDGE', `No route for "${currentPath}" -> forwarding to FW.`, 'text-amber-400');
-          } else if (pk.stage >= 3) {
-            shieldRippleProgress = 0;
-            dropCount++;
-            dropCounterEl.textContent = dropCount;
-            spawnSparks(shieldLocalPos, pk.isPing ? 34 : 24);
-            bounceState.firewall.v = Math.max(bounceState.firewall.v, 2.3);
-
-            // 局部微冲击波扰动护盾附近星云粒子
-            shieldWorldTemp.copy(shieldLocalPos).add(topologyGroup.position);
-            triggerParticleShockwave(shieldWorldTemp, 0.28, 6.5);
-
-            addSyslog('FW-SEC', `${pk.isPing ? 'PING_DENY' : 'ACL_DROP'} "${currentPath}" -> 走错路了！`, 'text-rose-400');
-            topologyGroup.remove(pk.group);
-            packets.splice(i, 1);
-            continue;
-          }
-        }
-
-        const curve = pk.stage === 0 ? curveIncoming : pk.stage === 1 ? curveSwToRtr : curveRtrToShield;
-        curve.getPointAt(Math.min(pk.t, 1), pk.group.position);
-      }
-
-      // 8. 火花粒子物理
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const sp = sparks[i];
-        sp.life -= dt;
-        if (sp.life <= 0) {
-          topologyGroup.remove(sp.mesh);
-          sp.mat.dispose();
-          sparks.splice(i, 1);
-          continue;
-        }
-        sp.vel.y -= 7.8 * dt;
-        sp.mesh.position.addScaledVector(sp.vel, dt);
-        sp.mat.opacity = Math.max(0, sp.life / sp.maxLife);
-      }
-
-      // 9. 键盘移动与视角重置
-      updateKeyboardMove(dt);
-      topologyGroup.position.lerp(targetTopoPos, 0.1);
-
-      if (isResetting) {
-        camera.position.lerp(DEFAULT_CAM_POS, 0.08);
-        controls.target.lerp(DEFAULT_TARGET, 0.08);
-        if (camera.position.distanceTo(DEFAULT_CAM_POS) < 0.06 && topologyGroup.position.length() < 0.05) {
-          isResetting = false;
-        }
-      }
-
-      controls.update();
-      updateBubbles();
-      composer.render();
-    }
-
-    window.addEventListener('load', () => {
-      spawnPacket(false);
-      animate();
-    });
+      window.addEventListener('load', function () {
+        loadThreeAndBoot(0);
+      });
+    })();
   </script>
 </body>
 </html>
