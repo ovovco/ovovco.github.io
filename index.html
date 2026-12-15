@@ -363,15 +363,15 @@
         Ovov Here!
       </h1>
       <p class="font-mono-code text-[10.5px] tracking-[0.2em] text-sky-200/75 mt-1">
-        Personal Web · Interactive 3D Space
-      </p>
-    </div>
-
-    <!-- 右上角导航：仅保留 GitHub @ovovco 与 终端 CLI (~) -->
+    <!-- 右上角导航：GitHub @ovovco、10 大玩法实验室与终端 CLI (~) -->
     <nav class="collapsible-ui glass rounded-2xl p-1.5 pointer-events-auto flex items-center gap-1.5">
       <a href="https://github.com/ovovco" target="_blank" rel="noopener noreferrer" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-medium text-sky-100 border border-transparent inline-flex items-center gap-1">
         <span>GitHub</span>
         <span class="hidden sm:inline text-sky-300">@ovovco</span>
+      </a>
+      <a href="playground.html" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-semibold text-amber-200 bg-amber-500/15 border border-amber-400/45 inline-flex items-center gap-1 shadow-[0_0_14px_rgba(251,191,36,0.24)]" title="进入 10 大进阶玩法实验室">
+        <span>🚀</span>
+        <span>玩法实验室</span>
       </a>
       <button id="btn-cli-toggle" class="nav-btn relative px-3 py-1.5 sm:px-3.5 rounded-xl text-xs font-mono-code font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/45 flex items-center gap-1.5 shadow-[0_0_14px_rgba(16,185,129,0.28)]">
         <span>&gt;_</span>
@@ -1140,6 +1140,7 @@
           { label: 'boom', cmd: 'boom', cls: 'bg-rose-500/15 border-rose-400/35 text-rose-300' }
         ],
         fun: [
+          { label: 'lab 🚀', cmd: 'lab', cls: 'bg-amber-500/20 border-amber-400/55 text-amber-200 font-semibold' },
           { label: 'rm -rf * ⚠️', cmd: 'rm -rf *', cls: 'bg-rose-500/25 border-rose-400/60 text-rose-200 font-semibold' },
           { label: 'hack', cmd: 'hack', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
           { label: 'sl 🚂', cmd: 'sl', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-300' },
@@ -1307,20 +1308,20 @@
                 '[文件/目录]  ls ll cd pwd tree cat head tail tac nl wc grep find',
                 '             touch mkdir cp mv rm rmdir chmod chown tar gzip zip',
                 '[文本/工具]  echo printf sort uniq cut tr rev awk sed base64 bc seq',
-                '             md5sum sha256sum date cal history alias which man clear',
-                '[系统监控]  uname whoami id hostname uptime w who last ps top htop',
-                '             free df du lscpu lsblk dmesg systemctl env export kill',
-                '[网络排错]  netinfo myip latency ip ifconfig ss netstat ping traceroute',
-                '             dig nslookup whois curl wget tcpdump ssh scp git docker',
-                '[3D 控制台]  solar [focus|reset|fast|slow|pause|resume]',
-                '             tiangong / css [focus|reset] · blackhole / bh [focus|reset]',
-                '             morph [ring|globe|infinity|text] · theme [aurora|matrix|cyber]',
-                '             field [repel|attract] · boom · gravity · reset',
-                '[趣味彩蛋]  neofetch hack sl disco barrel cowsay coffee sudo rm -rf *',
+                '[趣味彩蛋]  lab [1-10] · neofetch hack sl disco barrel cowsay coffee sudo rm -rf *',
                 '提示：支持 | 管道（如 ps aux | grep nginx）、; / && 串行、Tab 补全与 Ctrl+C/L'
               ].join('\n'),
               cls: 'text-sky-200'
             };
+
+          case 'lab':
+          case 'play':
+          case 'playground': {
+            var targetLab = posArgs[0] ? ('#' + posArgs[0]) : '';
+            printCLI('🚀 正在启动 Ovov Space Lab（10 大进阶玩法实验室）...', 'text-amber-300 font-semibold');
+            setTimeout(function () { window.location.href = 'playground.html' + targetLab; }, 550);
+            return { text: '', suppress: true };
+          }
 
           case 'clear':
             cliOutput.innerHTML = '';
@@ -2044,8 +2045,8 @@
         'hostname', 'ps', 'top', 'htop', 'free', 'df', 'du', 'lscpu', 'lsblk', 'dmesg', 'systemctl', 'env',
         'netinfo', 'myip', 'latency', 'ip', 'ifconfig', 'ss', 'netstat', 'ping', 'traceroute', 'dig', 'curl',
         'wget', 'tcpdump', 'git', 'docker', 'kubectl', 'solar', 'sun', 'blackhole', 'bh', 'tiangong', 'css',
-        'station', 'morph', 'theme', 'field', 'boom', 'reset', 'gravity', 'neofetch', 'hack', 'sl', 'disco',
-        'barrel', 'cowsay', 'coffee', 'sudo', 'clear', 'exit'
+        'station', 'morph', 'theme', 'field', 'boom', 'reset', 'gravity', 'lab', 'play', 'playground',
+        'neofetch', 'hack', 'sl', 'disco', 'barrel', 'cowsay', 'coffee', 'sudo', 'clear', 'exit'
       ];
 
       cliInput.addEventListener('keydown', function (e) {
