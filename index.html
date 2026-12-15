@@ -363,11 +363,19 @@
         Ovov Here!
       </h1>
       <p class="font-mono-code text-[10.5px] tracking-[0.2em] text-sky-200/75 mt-1">
-    <!-- 右上角导航：GitHub @ovovco、10 大玩法实验室与终端 CLI (~) -->
+        3D NEBULA · SOLAR SYSTEM · GEEK TERMINAL
+      </p>
+    </div>
+
+    <!-- 右上角导航：GitHub @ovovco、吃鸡战场、10 大玩法实验室与终端 CLI (~) -->
     <nav class="collapsible-ui glass rounded-2xl p-1.5 pointer-events-auto flex items-center gap-1.5">
       <a href="https://github.com/ovovco" target="_blank" rel="noopener noreferrer" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-medium text-sky-100 border border-transparent inline-flex items-center gap-1">
         <span>GitHub</span>
         <span class="hidden sm:inline text-sky-300">@ovovco</span>
+      </a>
+      <a href="pubg.html" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-semibold text-orange-200 bg-orange-500/15 border border-orange-400/45 inline-flex items-center gap-1 shadow-[0_0_14px_rgba(249,115,22,0.24)]" title="进入 OVOV 绝地求生网页吃鸡">
+        <span>🪂</span>
+        <span>吃鸡</span>
       </a>
       <a href="playground.html" class="nav-btn px-2.5 py-1.5 sm:px-3 rounded-xl text-xs font-semibold text-amber-200 bg-amber-500/15 border border-amber-400/45 inline-flex items-center gap-1 shadow-[0_0_14px_rgba(251,191,36,0.24)]" title="进入 10 大进阶玩法实验室">
         <span>🚀</span>
@@ -1140,6 +1148,7 @@
           { label: 'boom', cmd: 'boom', cls: 'bg-rose-500/15 border-rose-400/35 text-rose-300' }
         ],
         fun: [
+          { label: 'pubg 🪂', cmd: 'pubg', cls: 'bg-orange-500/20 border-orange-400/55 text-orange-200 font-semibold' },
           { label: 'lab 🚀', cmd: 'lab', cls: 'bg-amber-500/20 border-amber-400/55 text-amber-200 font-semibold' },
           { label: 'rm -rf * ⚠️', cmd: 'rm -rf *', cls: 'bg-rose-500/25 border-rose-400/60 text-rose-200 font-semibold' },
           { label: 'hack', cmd: 'hack', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' },
@@ -1320,6 +1329,13 @@
             var targetLab = posArgs[0] ? ('#' + posArgs[0]) : '';
             printCLI('🚀 正在启动 Ovov Space Lab（10 大进阶玩法实验室）...', 'text-amber-300 font-semibold');
             setTimeout(function () { window.location.href = 'playground.html' + targetLab; }, 550);
+            return { text: '', suppress: true };
+          }
+
+          case 'pubg':
+          case 'chicken': {
+            printCLI('🪂 正在登机前往 OVOV BATTLEGROUNDS（绝地求生网页吃鸡战场）...', 'text-orange-300 font-semibold');
+            setTimeout(function () { window.location.href = 'pubg.html'; }, 550);
             return { text: '', suppress: true };
           }
 
@@ -2045,8 +2061,8 @@
         'hostname', 'ps', 'top', 'htop', 'free', 'df', 'du', 'lscpu', 'lsblk', 'dmesg', 'systemctl', 'env',
         'netinfo', 'myip', 'latency', 'ip', 'ifconfig', 'ss', 'netstat', 'ping', 'traceroute', 'dig', 'curl',
         'wget', 'tcpdump', 'git', 'docker', 'kubectl', 'solar', 'sun', 'blackhole', 'bh', 'tiangong', 'css',
-        'station', 'morph', 'theme', 'field', 'boom', 'reset', 'gravity', 'lab', 'play', 'playground',
-        'neofetch', 'hack', 'sl', 'disco', 'barrel', 'cowsay', 'coffee', 'sudo', 'clear', 'exit'
+        'station', 'morph', 'theme', 'field', 'boom', 'reset', 'gravity', 'lab', 'play', 'playground', 'pubg',
+        'chicken', 'neofetch', 'hack', 'sl', 'disco', 'barrel', 'cowsay', 'coffee', 'sudo', 'clear', 'exit'
       ];
 
       cliInput.addEventListener('keydown', function (e) {
