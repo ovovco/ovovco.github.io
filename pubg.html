@@ -48,7 +48,7 @@
     }
 
     .tac-btn {
-      transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.16s ease;
       cursor: pointer;
     }
     .tac-btn:hover {
@@ -56,66 +56,109 @@
       transform: translateY(-1px);
     }
     .tac-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
     }
 
     .pubg-gold {
-      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
       box-shadow: 0 6px 24px rgba(245, 158, 11, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
-    .weapon-slot {
-      transition: all 0.15s ease;
-    }
     .weapon-slot.active {
-      border-color: rgba(251, 191, 36, 0.95);
-      background: rgba(245, 158, 11, 0.22);
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.3);
-      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.92);
+      background: rgba(245, 158, 11, 0.2);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.32);
     }
 
-    /* 毒圈外屏幕蓝光告警 + 受击红光告警 */
-    #zone-vignette {
+    /* 毒圈边缘蓝光与受击红光警示 */
+    #zone-vignette, #damage-vignette {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 10;
+      z-index: 15;
       opacity: 0;
-      box-shadow: inset 0 0 95px rgba(56, 189, 248, 0.78);
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
+    }
+    #zone-vignette {
+      box-shadow: inset 0 0 90px rgba(14, 165, 233, 0.72);
+      background: radial-gradient(circle at center, transparent 58%, rgba(14, 165, 233, 0.26) 100%);
     }
     #damage-vignette {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 11;
-      opacity: 0;
-      box-shadow: inset 0 0 110px rgba(239, 68, 68, 0.85);
-      transition: opacity 0.12s ease;
+      box-shadow: inset 0 0 100px rgba(239, 68, 68, 0.85);
+      background: radial-gradient(circle at center, transparent 52%, rgba(239, 68, 68, 0.32) 100%);
     }
 
-    /* 移动端双摇杆样式 */
+    /* 移动端双摇杆样式（纯 CSS 锁定层级与横竖屏布局，兼容 Opera 手机端） */
+    #mobile-controls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(136px + env(safe-area-inset-bottom));
+      z-index: 35;
+      padding: 0 14px;
+      display: none;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    #mobile-controls.mobile-show {
+      display: flex !important;
+    }
+    @media (max-height: 540px) {
+      /* 手机横屏模式：摇杆贴底左右两侧，底部血条栏居中收窄互不遮挡 */
+      #mobile-controls {
+        bottom: max(12px, env(safe-area-inset-bottom));
+        padding: 0 18px;
+      }
+      #bottom-hud > div.tac-glass {
+        max-width: 310px;
+        padding: 6px 8px;
+      }
+    }
+
     .joy-base {
-      width: 116px;
-      height: 116px;
+      width: 108px;
+      height: 108px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.42);
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.58);
+      border: 2px solid rgba(251, 191, 36, 0.48);
+      box-shadow: 0 0 22px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(251, 191, 36, 0.14);
       position: relative;
       touch-action: none;
     }
     .joy-knob {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 999px;
-      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.9), rgba(251,191,36,0.72));
-      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.95), rgba(251,191,36,0.82));
+      border: 2px solid rgba(255, 255, 255, 0.85);
       position: absolute;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
       pointer-events: none;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    }
+    .mobile-fire-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #fb7185, #e11d48);
+      border: 2px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 6px 22px rgba(225, 29, 72, 0.55);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      touch-action: none;
+    }
+    .mobile-fire-btn.firing {
+      transform: scale(0.92);
+      box-shadow: 0 0 28px rgba(251, 113, 133, 0.95);
     }
 
     @keyframes popFade {
@@ -149,7 +192,10 @@
           <span class="hidden sm:inline">返回主页</span>
         </a>
         <button id="btn-mute" class="tac-btn tac-glass rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs text-slate-200" title="开关音效">🔊</button>
-        <button id="btn-touch-toggle" class="tac-btn tac-glass rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs text-slate-200" title="切换触控摇杆">🎮</button>
+        <button id="btn-touch-toggle" class="tac-btn tac-glass rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-amber-200 inline-flex items-center gap-1" title="切换触控摇杆">
+          <span>🎮</span>
+          <span id="touch-toggle-label">摇杆</span>
+        </button>
       </div>
       <!-- 实时击杀播报 (Kill Feed) -->
       <div id="kill-feed" class="flex flex-col gap-1 w-full"></div>
@@ -192,7 +238,7 @@
   </header>
 
   <!-- 中央动态事件横幅（空投来袭 / 缩毒警告 / 淘汰提示） -->
-  <div id="event-banner" class="hidden fixed top-24 sm:top-28 left-1/2 -translate-x-1/2 z-25 pointer-events-none px-4 py-1.5 rounded-xl tac-glass border-amber-400/60 font-semibold text-xs sm:text-sm text-amber-200 whitespace-nowrap"></div>
+  <div id="event-banner" class="hidden fixed top-24 sm:top-28 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-4 py-1.5 rounded-xl tac-glass border-amber-400/60 font-semibold text-xs sm:text-sm text-amber-200 whitespace-nowrap"></div>
 
   <!-- 底部中央：交互拾取提示 + 进度条 + 血量/能量 + 武器与补给栏 -->
   <footer id="bottom-hud" class="hidden fixed inset-x-0 bottom-0 z-20 px-2 pb-[max(10px,env(safe-area-inset-bottom))] flex flex-col items-center gap-1.5 pointer-events-none">
@@ -262,24 +308,28 @@
         </div>
       </div>
     </div>
-
-    <div class="hidden md:block text-[10.5px] font-mono-code text-slate-300/75 bg-slate-950/55 px-3 py-0.5 rounded-full">
-      WASD 移动 · 鼠标瞄准射击 · R 换弹 · 1/2 切枪 · F 换地上枪 · H 医疗包 · Q 饮料 · G 手雷
-    </div>
   </footer>
 
-  <!-- 移动端双摇杆控制层（触屏设备自动显示，桌面端可点右上角 🎮 开启体验） -->
-  <div id="mobile-controls" class="hidden fixed inset-x-0 bottom-28 z-25 px-4 flex items-end justify-between pointer-events-none">
+  <!-- 移动端双摇杆 + 独立开火控制层（Opera/Safari/Chrome 触屏自动显示，顶部 🎮 可随时开关） -->
+  <div id="mobile-controls">
+    <!-- 左下：移动虚拟摇杆 -->
     <div id="joy-move-base" class="joy-base pointer-events-auto">
       <div id="joy-move-knob" class="joy-knob"></div>
-      <div class="absolute -top-5 left-1/2 -translate-x-1/2 font-mono-code text-[9.5px] text-slate-300/80">移动</div>
+      <div class="absolute -top-5 left-1/2 -translate-x-1/2 font-mono-code text-[10px] font-bold text-amber-200/95 bg-slate-950/60 px-1.5 rounded">移动</div>
     </div>
 
-    <div class="flex flex-col items-end gap-2 pointer-events-auto">
-      <button id="btn-mobile-reload" class="tac-btn tac-glass w-12 h-12 rounded-full flex items-center justify-center text-sm font-bold text-amber-300 border-amber-400/50">R</button>
-      <div id="joy-aim-base" class="joy-base border-rose-400/45">
-        <div id="joy-aim-knob" class="joy-knob" style="background: radial-gradient(circle at 35% 35%, #fff, rgba(244,63,94,0.85));"></div>
-        <div class="absolute -top-5 left-1/2 -translate-x-1/2 font-mono-code text-[9.5px] text-rose-300/90 whitespace-nowrap">瞄准 / 推满开火</div>
+    <!-- 右下：独立开火键 + 换弹键 + 瞄准摇杆 -->
+    <div class="flex items-end gap-2.5 pointer-events-auto">
+      <div class="flex flex-col items-center gap-2 pb-1">
+        <button id="btn-mobile-reload" type="button" class="tac-btn tac-glass w-12 h-12 rounded-full flex items-center justify-center text-sm font-bold text-amber-300 border-amber-400/60">R</button>
+        <button id="btn-mobile-fire" type="button" class="mobile-fire-btn">
+          <span>🔥</span>
+          <span>开火</span>
+        </button>
+      </div>
+      <div id="joy-aim-base" class="joy-base" style="border-color: rgba(244, 63, 94, 0.65);">
+        <div id="joy-aim-knob" class="joy-knob" style="background: radial-gradient(circle at 35% 35%, #fff, rgba(244,63,94,0.9));"></div>
+        <div class="absolute -top-5 left-1/2 -translate-x-1/2 font-mono-code text-[10px] font-bold text-rose-200 bg-slate-950/60 px-1.5 rounded whitespace-nowrap">瞄准 / 推满开火</div>
       </div>
     </div>
   </div>
@@ -544,10 +594,21 @@
       // 输入状态
       const keys = {};
       const mouse = { x: viewW / 2, y: viewH / 2, down: false, worldX: 0, worldY: 0 };
+
+      function detectMobileDevice() {
+        const ua = navigator.userAgent || '';
+        const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|OPR|Mobile|Tablet/i.test(ua);
+        const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0);
+        const coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        return hasTouch || coarsePointer || isMobileUA || window.innerWidth <= 960;
+      }
+
       const mobileState = {
-        enabled: ('ontouchstart' in window) || window.innerWidth <= 820,
+        enabled: detectMobileDevice(),
+        userOverridden: false,
+        lastTouchTs: 0,
         moveX: 0, moveY: 0,
-        aimX: 0, aimY: 0, aimActive: false, firing: false
+        aimX: 1, aimY: 0, aimActive: false, firing: false, fireBtnDown: false
       };
 
       // =========================================================
@@ -1307,25 +1368,25 @@
               vy: -26 - Math.random() * 20,
               color: 'rgba(239, 68, 68, 0.72)',
               size: 7 + Math.random() * 6,
-              life: 0.9, maxLife: 0.9
+              life: 0.9,
+              maxLife: 0.9
             });
           }
         }
 
-        // 3. 玩家输入控制
-        if (player.alive && !game.finished) {
+        // 3. 玩家输入控制（键鼠 + 移动端双摇杆 + 独立开火按钮）
+        if (player.alive) {
           let mx = 0, my = 0;
           if (keys.KeyW || keys.ArrowUp) my -= 1;
           if (keys.KeyS || keys.ArrowDown) my += 1;
           if (keys.KeyA || keys.ArrowLeft) mx -= 1;
           if (keys.KeyD || keys.ArrowRight) mx += 1;
-          if (Math.abs(mobileState.moveX) > 0.08 || Math.abs(mobileState.moveY) > 0.08) {
-            mx = mobileState.moveX;
-            my = mobileState.moveY;
+          if (mobileState.enabled) {
+            mx += mobileState.moveX;
+            my += mobileState.moveY;
           }
           const mLen = Math.hypot(mx, my);
-          let baseSpd = 235 + (player.boost > 20 ? 28 : 0);
-          if (player.action && player.action.type === 'medkit') baseSpd *= 0.45;
+          const baseSpd = (player.action && player.action.type === 'medkit') ? 105 : (player.boost > 20 ? 255 : 228);
           if (mLen > 0.05) {
             const norm = Math.min(1, mLen);
             player.vx = (mx / mLen) * baseSpd * norm;
@@ -1335,9 +1396,37 @@
             player.vy = 0;
           }
 
-          if (mobileState.aimActive) {
-            player.angle = Math.atan2(mobileState.aimY, mobileState.aimX);
-            if (mobileState.firing && game.parachuteTimer <= 0) fireWeapon(player);
+          if (mobileState.enabled) {
+            if (mobileState.aimActive) {
+              player.angle = Math.atan2(mobileState.aimY, mobileState.aimX);
+            } else if (mLen > 0.25 && !mobileState.fireBtnDown) {
+              // 未拨动右摇杆时，角色自然朝向移动方向
+              player.angle = Math.atan2(my, mx);
+            }
+
+            const wantFire = mobileState.firing || mobileState.fireBtnDown;
+            if (wantFire && game.parachuteTimer <= 0) {
+              // 移动端轻度辅助瞄准：前方 ±24° 且 520px 内的最近敌人自动吸附微调
+              let assistTarget = null;
+              let bestScore = Infinity;
+              for (const other of game.agents) {
+                if (!other.alive || other.id === player.id) continue;
+                const d = Math.hypot(other.x - player.x, other.y - player.y);
+                if (d > 520) continue;
+                const angTo = Math.atan2(other.y - player.y, other.x - player.x);
+                let diff = angTo - player.angle;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                if (Math.abs(diff) < 0.42 && d < bestScore) {
+                  bestScore = d;
+                  assistTarget = angTo;
+                }
+              }
+              if (assistTarget !== null) {
+                player.angle = assistTarget;
+              }
+              fireWeapon(player);
+            }
           } else {
             mouse.worldX = game.camera.x + (mouse.x - viewW / 2) / game.camera.zoom;
             mouse.worldY = game.camera.y + (mouse.y - viewH / 2) / game.camera.zoom;
@@ -1989,20 +2078,46 @@
       // =========================================================
       function updateMobileVisibility() {
         const mc = document.getElementById('mobile-controls');
-        if (running && mobileState.enabled) mc.classList.remove('hidden');
-        else mc.classList.add('hidden');
+        const toggleBtn = document.getElementById('btn-touch-toggle');
+        const toggleLbl = document.getElementById('touch-toggle-label');
+        const shouldShow = running && mobileState.enabled;
+        mc.classList.toggle('mobile-show', shouldShow);
+        mc.style.display = shouldShow ? 'flex' : 'none';
+        if (toggleBtn && toggleLbl) {
+          toggleLbl.textContent = mobileState.enabled ? '摇杆:开' : '摇杆:关';
+          toggleBtn.style.borderColor = mobileState.enabled ? 'rgba(251, 191, 36, 0.78)' : 'rgba(148, 163, 184, 0.35)';
+        }
       }
 
+      // 任意触屏操作（适配 Opera 手机端/桌面模式）自动激活触控控制器
+      function autoEnableOnTouch() {
+        mobileState.lastTouchTs = Date.now();
+        if (!mobileState.enabled && !mobileState.userOverridden) {
+          mobileState.enabled = true;
+          updateMobileVisibility();
+        }
+      }
+      window.addEventListener('touchstart', autoEnableOnTouch, { passive: true });
+      window.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') autoEnableOnTouch();
+      }, { passive: true });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+          resizeCanvas();
+          if (!mobileState.userOverridden && detectMobileDevice()) mobileState.enabled = true;
+          updateMobileVisibility();
+        }, 180);
+      });
       window.addEventListener('keydown', (e) => {
         keys[e.code] = true;
-        if (!running || !game || !game.player.alive || game.finished) return;
+        if (!running || !game || !game.player.alive) return;
         const p = game.player;
-        if (e.code === 'KeyR') startReload(p);
-        else if (e.code === 'Digit1') { p.activeSlot = 0; p.action = null; }
+        if (e.code === 'Digit1') { p.activeSlot = 0; p.action = null; }
         else if (e.code === 'Digit2' && p.weapons[1]) { p.activeSlot = 1; p.action = null; }
-        else if (e.code === 'KeyH' || e.code === 'KeyE' || e.code === 'Digit5') startHeal(p, 'medkit');
-        else if (e.code === 'KeyQ' || e.code === 'Digit6') startHeal(p, 'drink');
-        else if (e.code === 'KeyG' || e.code === 'Digit4') throwGrenade(p);
+        else if (e.code === 'KeyR') startReload(p);
+        else if (e.code === 'KeyH') startHeal(p, 'medkit');
+        else if (e.code === 'KeyQ') startHeal(p, 'drink');
+        else if (e.code === 'KeyG') throwGrenade(p);
         else if (e.code === 'KeyF' && game.nearbySwapLoot) {
           const idx = game.map.loots.findIndex((l) => l.id === game.nearbySwapLoot.id);
           if (idx !== -1 && pickupLoot(p, game.nearbySwapLoot, true)) {
@@ -2015,10 +2130,12 @@
       window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
       canvas.addEventListener('mousemove', (e) => {
+        if (Date.now() - mobileState.lastTouchTs < 650) return;
         mouse.x = e.clientX;
         mouse.y = e.clientY;
       });
       canvas.addEventListener('mousedown', (e) => {
+        if (Date.now() - mobileState.lastTouchTs < 650) return;
         if (e.button === 0) { SFX.init(); mouse.down = true; }
       });
       window.addEventListener('mouseup', () => { mouse.down = false; });
@@ -2045,6 +2162,7 @@
         this.textContent = SFX.isMuted() ? '🔇' : '🔊';
       });
       document.getElementById('btn-touch-toggle').addEventListener('click', () => {
+        mobileState.userOverridden = true;
         mobileState.enabled = !mobileState.enabled;
         updateMobileVisibility();
       });
@@ -2052,12 +2170,27 @@
       document.getElementById('btn-start-game').addEventListener('click', startNewMatch);
       document.getElementById('btn-restart-game').addEventListener('click', startNewMatch);
 
-      // 双虚拟摇杆触摸驱动
+      // 独立开火按钮（支持触屏与鼠标按住连发）
+      (function bindFireButton() {
+        const btn = document.getElementById('btn-mobile-fire');
+        function setFiring(v) {
+          mobileState.fireBtnDown = v;
+          btn.classList.toggle('firing', v);
+        }
+        btn.addEventListener('touchstart', (e) => { e.preventDefault(); SFX.init(); setFiring(true); }, { passive: false });
+        btn.addEventListener('touchend', (e) => { e.preventDefault(); setFiring(false); }, { passive: false });
+        btn.addEventListener('touchcancel', () => setFiring(false));
+        btn.addEventListener('mousedown', (e) => { e.preventDefault(); SFX.init(); setFiring(true); });
+        window.addEventListener('mouseup', () => { if (mobileState.fireBtnDown) setFiring(false); });
+      })();
+
+      // 双虚拟摇杆驱动（同时兼容 Touch Events 与 Pointer/Mouse Events，适配 Opera 手机与桌面调试）
       function bindJoystick(baseId, knobId, onUpdate) {
         const base = document.getElementById(baseId);
         const knob = document.getElementById(knobId);
-        let activeId = null;
-        const maxR = 42;
+        let activeTouchId = null;
+        let mouseDragging = false;
+        const maxR = 40;
 
         function handlePos(clientX, clientY) {
           const rect = base.getBoundingClientRect();
@@ -2071,32 +2204,55 @@
           onUpdate(dx / maxR, dy / maxR, true, dist / maxR);
         }
 
+        function resetKnob() {
+          knob.style.transform = 'translate(-50%, -50%)';
+          onUpdate(0, 0, false, 0);
+        }
+
         base.addEventListener('touchstart', (e) => {
           e.preventDefault();
           SFX.init();
+          mobileState.lastTouchTs = Date.now();
           const t = e.changedTouches[0];
-          activeId = t.identifier;
+          activeTouchId = t.identifier;
           handlePos(t.clientX, t.clientY);
         }, { passive: false });
 
         base.addEventListener('touchmove', (e) => {
           e.preventDefault();
           for (const t of e.changedTouches) {
-            if (t.identifier === activeId) handlePos(t.clientX, t.clientY);
+            if (t.identifier === activeTouchId) handlePos(t.clientX, t.clientY);
           }
         }, { passive: false });
 
         function endTouch(e) {
           for (const t of e.changedTouches) {
-            if (t.identifier === activeId) {
-              activeId = null;
-              knob.style.transform = 'translate(-50%, -50%)';
-              onUpdate(0, 0, false, 0);
+            if (t.identifier === activeTouchId) {
+              activeTouchId = null;
+              resetKnob();
             }
           }
         }
         base.addEventListener('touchend', endTouch);
         base.addEventListener('touchcancel', endTouch);
+
+        // 兼容 Opera / 部分 WebView 仅派发鼠标/指针事件的情况
+        base.addEventListener('mousedown', (e) => {
+          if (Date.now() - mobileState.lastTouchTs < 650) return;
+          e.preventDefault();
+          SFX.init();
+          mouseDragging = true;
+          handlePos(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!mouseDragging) return;
+          handlePos(e.clientX, e.clientY);
+        });
+        window.addEventListener('mouseup', () => {
+          if (!mouseDragging) return;
+          mouseDragging = false;
+          resetKnob();
+        });
       }
 
       bindJoystick('joy-move-base', 'joy-move-knob', (nx, ny) => {
